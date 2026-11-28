@@ -1,0 +1,537 @@
+# arch-menu as one spot menu (needs a spot with menus, newer than 0.9.3).
+#
+#   spot arch-menu.toml                  the menu
+#   spot --page setup arch-menu.toml     one page of it
+#
+# Bookmarks and Remote still open the old script: their entries come from files,
+# which needs menu pages fed by mods.
+
+anchor   = "center"
+width    = 320
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+title    = "Menu"
+
+[opacity]
+outside = 100
+
+[menu]
+placeholder = "Search…"
+height      = 480
+terminal    = "uwsm-app -- xdg-terminal-exec"
+
+[page.main]
+title = "Menu"
+
+[[page.main.entry]]
+label = "  Apps"
+exec = "arch-launch-apps"
+
+[[page.main.entry]]
+label = "  Webapps"
+page = "webapps"
+
+[[page.main.entry]]
+label = "  Install"
+page = "install"
+
+[[page.main.entry]]
+label = "  Update"
+terminal = "fish -c update"
+hold = true
+
+[[page.main.entry]]
+label = "  Remove"
+page = "remove"
+
+[[page.main.entry]]
+label = "  Capture"
+page = "capture"
+
+[[page.main.entry]]
+label = "  Toggle"
+page = "toggle"
+
+[[page.main.entry]]
+label = "  Setup"
+page = "setup"
+
+[[page.main.entry]]
+label = "  Bookmarks"
+exec = "arch-menu bookmarks"
+
+[[page.main.entry]]
+label = "  System"
+page = "system"
+
+[[page.main.entry]]
+label = "  Remote"
+exec = "arch-menu remote"
+
+[[page.main.entry]]
+label = "  Work"
+page = "work"
+
+[[page.main.entry]]
+label = "  Keybinds"
+exec = "arch-keybinds"
+
+[[page.main.entry]]
+label = "  Learn"
+page = "learn"
+
+[[page.main.entry]]
+label = "  Power"
+exec = "arch-power-menu"
+back = true
+
+[page.learn]
+title = "Learn"
+
+[[page.learn.entry]]
+label = "  Arch Wiki"
+exec = "uwsm-app -- chromium https://wiki.archlinux.org/title/Main_page"
+
+[[page.learn.entry]]
+label = "  Hyprland Wiki"
+exec = "uwsm-app -- chromium https://wiki.hypr.land/"
+
+[[page.learn.entry]]
+label = "  Waybar Wiki"
+exec = "uwsm-app -- chromium https://github.com/Alexays/Waybar/wiki"
+
+[[page.learn.entry]]
+label = "  Spot"
+exec = "uwsm-app -- chromium https://github.com/KopyTKG/spot/tree/main/docs"
+
+[[page.learn.entry]]
+label = "  Bash cheatsheet"
+exec = "uwsm-app -- chromium https://devhints.io/bash"
+
+[page.capture]
+title = "Capture"
+
+[[page.capture.entry]]
+label = "  Region"
+exec = "hyprshot -m region"
+
+[[page.capture.entry]]
+label = "  Window"
+exec = "hyprshot -m window"
+
+[[page.capture.entry]]
+label = "  Output"
+exec = "hyprshot -m output"
+
+[[page.capture.entry]]
+label = "  Color Picker"
+exec = "pkill hyprpicker || hyprpicker -a"
+
+[page.toggle]
+title = "Toggle"
+
+[[page.toggle.entry]]
+label = "  Waybar"
+exec = "arch-toggle-waybar"
+
+[[page.toggle.entry]]
+label = "  Nightlight"
+exec = "arch-toggle-nightlight"
+
+[[page.toggle.entry]]
+label = "  Idle lock"
+exec = "arch-toggle-idle"
+
+[[page.toggle.entry]]
+label = "  Notifications"
+exec = "arch-toggle-notification-silencing"
+
+[[page.toggle.entry]]
+label = "  Touchpad"
+exec = "arch-toggle-touchpad"
+
+[[page.toggle.entry]]
+label = "  Window transparency"
+exec = "arch-toggle-window-transparency"
+
+[[page.toggle.entry]]
+label = "  Window gaps"
+exec = "arch-toggle-window-gaps"
+
+[[page.toggle.entry]]
+label = "  Wallpaper on battery"
+exec = "arch-wallpaper battery toggle"
+
+[page.setup]
+title = "Setup"
+
+[[page.setup.entry]]
+label = "  Hyprland"
+terminal = "nvim ~/.config/hypr/hyprland.lua"
+
+[[page.setup.entry]]
+label = "  Bindings"
+terminal = "nvim ~/.config/hypr/bindings.lua"
+
+[[page.setup.entry]]
+label = "󰍹  Display"
+exec = "arch-display"
+back = true
+
+[[page.setup.entry]]
+label = "  Reload"
+page = "reload"
+
+[[page.setup.entry]]
+label = "󰍹  Wallpaper"
+exec = "arch-wallpaper pick"
+back = true
+
+[[page.setup.entry]]
+label = "  Waybar"
+terminal = "nvim ~/.config/waybar/config.jsonc"
+
+[[page.setup.entry]]
+label = "  Hypridle"
+terminal = "nvim ~/.config/hypr/hypridle.conf"
+
+[[page.setup.entry]]
+label = "  Hyprlock"
+terminal = "nvim ~/.config/hypr/hyprlock.conf"
+
+[page.reload]
+title = "Reload"
+
+[[page.reload.entry]]
+label = "  Hyprland"
+exec = "arch-reload hyprland"
+
+[[page.reload.entry]]
+label = "  Waybar"
+exec = "arch-reload waybar"
+
+[[page.reload.entry]]
+label = "  Mako"
+exec = "arch-reload mako"
+
+[[page.reload.entry]]
+label = "  Hypridle"
+exec = "arch-reload hypridle"
+
+[[page.reload.entry]]
+label = "  Wallpaper"
+exec = "arch-reload wallpaper"
+
+[[page.reload.entry]]
+label = "  All"
+exec = "arch-reload all"
+
+[page.install]
+title = "Install"
+
+[[page.install.entry]]
+label = "  Pacman"
+exec = "arch-floatterm arch-installer arch-pacman-install"
+
+[[page.install.entry]]
+label = "  AUR"
+exec = "arch-floatterm arch-installer arch-aur-install"
+
+[[page.install.entry]]
+label = "  Development"
+exec = "arch-floatterm arch-installer arch-mise-install"
+
+[[page.install.entry]]
+label = "  Gaming"
+page = "install-gaming"
+
+[[page.install.entry]]
+label = "  Terminal"
+page = "install-terminal"
+
+[[page.install.entry]]
+label = "  Font"
+page = "install-font"
+
+[[page.install.entry]]
+label = "  ProtonGE"
+exec = "arch-floatterm arch-installer arch-protonge-install"
+
+[page.install-terminal]
+title = "Terminal"
+
+[[page.install-terminal.entry]]
+label = "  Alacritty"
+terminal = "yay -S alacritty"
+hold = true
+
+[[page.install-terminal.entry]]
+label = "  Foot"
+terminal = "yay -S foot"
+hold = true
+
+[[page.install-terminal.entry]]
+label = "  Ghostty"
+terminal = "yay -S ghostty"
+hold = true
+
+[[page.install-terminal.entry]]
+label = "  Kitty"
+terminal = "yay -S kitty"
+hold = true
+
+[page.install-gaming]
+title = "Gaming"
+
+[[page.install-gaming.entry]]
+label = "  Steam"
+terminal = "yay -S steam"
+hold = true
+
+[[page.install-gaming.entry]]
+label = "  RetroArch"
+terminal = "yay -S retroarch"
+hold = true
+
+[[page.install-gaming.entry]]
+label = "  Minecraft"
+terminal = "yay -S minecraft-launcher"
+hold = true
+
+[[page.install-gaming.entry]]
+label = "  Moonlight"
+terminal = "yay -S moonlight-qt"
+hold = true
+
+[[page.install-gaming.entry]]
+label = "  Lutris"
+terminal = "yay -S lutris"
+hold = true
+
+[[page.install-gaming.entry]]
+label = "  Heroic"
+terminal = "yay -S heroic-games-launcher-bin"
+hold = true
+
+[page.install-font]
+title = "Font"
+
+[[page.install-font.entry]]
+label = "  Cascadia Mono"
+terminal = "yay -S ttf-cascadia-mono-nerd"
+hold = true
+
+[[page.install-font.entry]]
+label = "  Meslo LG Mono"
+terminal = "yay -S ttf-meslo-nerd"
+hold = true
+
+[[page.install-font.entry]]
+label = "  Fira Code"
+terminal = "yay -S ttf-firacode-nerd"
+hold = true
+
+[[page.install-font.entry]]
+label = "  Victor Mono"
+terminal = "yay -S ttf-victor-mono-nerd"
+hold = true
+
+[[page.install-font.entry]]
+label = "  Bitstream Vera"
+terminal = "yay -S ttf-bitstream-vera-mono-nerd"
+hold = true
+
+[[page.install-font.entry]]
+label = "  Iosevka"
+terminal = "yay -S ttf-iosevka-nerd"
+hold = true
+
+[page.webapps]
+title = "Webapps"
+
+[[page.webapps.entry]]
+label = "  Install"
+exec = "arch-floatterm arch-installer arch-webapp-install"
+
+[[page.webapps.entry]]
+label = "  Edit"
+exec = "arch-floatterm arch-installer arch-webapp-edit"
+
+[[page.webapps.entry]]
+label = "  Remove"
+exec = "arch-floatterm arch-installer arch-webapp-remove"
+
+[page.system]
+title = "System"
+
+[[page.system.entry]]
+label = "  Lock"
+exec = "hyprlock"
+
+[[page.system.entry]]
+label = "  Battery"
+exec = "arch-floatterm arch-jolt jolt"
+
+[[page.system.entry]]
+label = "  Time"
+exec = "notify-send -u low \"$(date +\"%A %H:%M  ·  %d %B %Y  ·  Week %V\")\""
+
+[[page.system.entry]]
+label = "  Power menu"
+exec = "arch-power-menu"
+back = true
+
+[[page.system.entry]]
+label = "  Info"
+terminal = "fastfetch"
+hold = true
+
+[[page.system.entry]]
+label = "  Files"
+exec = "arch-floatterm yazi yazi"
+
+[[page.system.entry]]
+label = "  Firewall"
+exec = "arch-firewall"
+back = true
+
+[[page.system.entry]]
+label = "  Disk"
+exec = "arch-floatterm arch-installer arch-disk"
+
+[[page.system.entry]]
+label = "  Sockets"
+exec = "arch-sockets"
+back = true
+
+[page.remove]
+title = "Remove"
+
+[[page.remove.entry]]
+label = "  Pacman"
+exec = "arch-floatterm arch-installer arch-pacman-remove"
+
+[[page.remove.entry]]
+label = "  AUR"
+exec = "arch-floatterm arch-installer arch-aur-remove"
+
+[[page.remove.entry]]
+label = "  Development"
+exec = "arch-floatterm arch-installer arch-mise-remove"
+
+[[page.remove.entry]]
+label = "  Gaming"
+page = "remove-gaming"
+
+[[page.remove.entry]]
+label = "  Terminal"
+page = "remove-terminal"
+
+[[page.remove.entry]]
+label = "  Font"
+page = "remove-font"
+
+[[page.remove.entry]]
+label = "  ProtonGE"
+exec = "arch-floatterm arch-installer arch-protonge-remove"
+
+[[page.remove.entry]]
+label = "  Cache"
+exec = "arch-floatterm arch-installer arch-cache-clean"
+
+[page.remove-gaming]
+title = "Gaming"
+
+[[page.remove-gaming.entry]]
+label = "  Steam"
+terminal = "sudo pacman -Rns steam"
+hold = true
+
+[[page.remove-gaming.entry]]
+label = "  RetroArch"
+terminal = "sudo pacman -Rns retroarch"
+hold = true
+
+[[page.remove-gaming.entry]]
+label = "  Minecraft"
+terminal = "sudo pacman -Rns minecraft-launcher"
+hold = true
+
+[[page.remove-gaming.entry]]
+label = "  Moonlight"
+terminal = "sudo pacman -Rns moonlight-qt"
+hold = true
+
+[[page.remove-gaming.entry]]
+label = "  Lutris"
+terminal = "sudo pacman -Rns lutris"
+hold = true
+
+[[page.remove-gaming.entry]]
+label = "  Heroic"
+terminal = "sudo pacman -Rns heroic-games-launcher-bin"
+hold = true
+
+[page.remove-terminal]
+title = "Terminal"
+
+[[page.remove-terminal.entry]]
+label = "  Alacritty"
+terminal = "sudo pacman -Rns alacritty"
+hold = true
+
+[[page.remove-terminal.entry]]
+label = "  Foot"
+terminal = "sudo pacman -Rns foot"
+hold = true
+
+[[page.remove-terminal.entry]]
+label = "  Ghostty"
+terminal = "sudo pacman -Rns ghostty"
+hold = true
+
+[[page.remove-terminal.entry]]
+label = "  Kitty"
+terminal = "sudo pacman -Rns kitty"
+hold = true
+
+[page.remove-font]
+title = "Font"
+
+[[page.remove-font.entry]]
+label = "  Cascadia Mono"
+terminal = "sudo pacman -Rns ttf-cascadia-mono-nerd"
+hold = true
+
+[[page.remove-font.entry]]
+label = "  Meslo LG Mono"
+terminal = "sudo pacman -Rns ttf-meslo-nerd"
+hold = true
+
+[[page.remove-font.entry]]
+label = "  Fira Code"
+terminal = "sudo pacman -Rns ttf-firacode-nerd"
+hold = true
+
+[[page.remove-font.entry]]
+label = "  Victor Mono"
+terminal = "sudo pacman -Rns ttf-victor-mono-nerd"
+hold = true
+
+[[page.remove-font.entry]]
+label = "  Bitstream Vera"
+terminal = "sudo pacman -Rns ttf-bitstream-vera-mono-nerd"
+hold = true
+
+[[page.remove-font.entry]]
+label = "  Iosevka"
+terminal = "sudo pacman -Rns ttf-iosevka-nerd"
+hold = true
+
+[page.work]
+title = "Work"
+
+[[page.work.entry]]
+label = "  API gen"
+exec = "arch-floatterm arch-installer \"$HOME/Projects/hypr-setup/work-scripts/work-apigen\""
