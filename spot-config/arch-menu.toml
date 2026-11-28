@@ -1,4 +1,4 @@
-# arch-menu as one spot menu (needs a spot with menus, newer than 0.9.3).
+# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.0).
 #
 #   spot arch-menu.toml                  the menu
 #   spot --page setup arch-menu.toml     one page of it

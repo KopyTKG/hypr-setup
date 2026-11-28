@@ -142,11 +142,13 @@ Host *
   AddKeysToAgent yes
 ```
 
-## arch-menu (SUPER+ALT+SPACE)
+## The menu (SUPER+ALT+SPACE)
 
-Hierarchical menu rendered by `spot` (type to filter; smart matching understands abbreviations — `rmt` → Remote, `sys` → System) (TOML+CSS layer-shell dialog runtime, from the `spot-bin` AUR package — github.com/KopyTKG/spot). Top level: **Apps · Webapps · Install · Remove · Capture · Toggle · Setup · Bookmarks · System · Remote · Keybinds · Learn · Power**.
+One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.0): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Webapps · Install · Update · Remove · Capture · Toggle · Setup · Bookmarks · System · Remote · Work · Keybinds · Learn · Power**.
 
-**One window, with Back.** With the spot daemon (`spot daemon`, started from `hypr/defaults/autostart.lua`; it also starts itself on first use) every menu step reuses one window, so moving between menus does not flicker. Every submenu has a **‹ Back** button (also **Backspace** on an empty search, **Alt+Left**); **Esc** still closes everything. Scripts the menu launches inherit `SPOT_BACK`, so their dialogs get a Back that returns to the menu: **Setup → Display** goes back to Setup, **System → Power menu** to System. The same dialogs opened from a keybind (SUPER+SHIFT+P, SUPER+ESC) have no Back. `arch-menu <name>` opens a submenu directly (`arch-menu setup`); that is what Back runs. An older spot without Back or the daemon still works: the menu falls back to a "Back" row and one window per step.
+Typing shows the matches on the page first, then those on pages below it with the way to them (*Install › Terminal › Kitty*). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page setup ~/.config/spot/arch-menu.toml` opens one page.
+
+**Bookmarks** and **Remote** read your files through parser mods that can touch nothing. Approve them once per machine: `spot mods allow bookmarks`, `ssh-groups`, `ssh-hosts`.
 
 Notable submenus:
 
@@ -165,7 +167,6 @@ All under `bin/`, linked into `~/.local/bin/`. Examples:
 
 | script                          | purpose                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
-| `arch-menu`                     | the hierarchical launcher (SUPER+ALT+SPACE)                        |
 | `arch-pacman-install`           | fzf-pick a pacman package from the package list                    |
 | `arch-aur-install`              | fzf-pick an AUR package                                            |
 | `arch-pacman-remove`            | fzf-pick installed package(s); `sudo pacman -Rns`                  |

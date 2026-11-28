@@ -11,7 +11,7 @@ end
 -- Keybinds
 bind("SUPER + F1", exec "arch-keybinds", "Keybinds")
 
-bind("SUPER + ALT + SPACE", exec "arch-menu", "Arch menu")
+bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
 bind("SUPER + SHIFT + P", exec "arch-display", "Display settings")
 
 -- Cleanup: drop defaults that get rebound below
