@@ -1,0 +1,10 @@
+type        = "parser"
+api         = 1
+version     = "1.0.0"
+description = "Hosts from SSH config files, with their group"
+input       = "SSH config files, each after a line: ### file <its path>"
+
+[returns]
+label = "string" # for a menu
+key   = "string" # the host alias
+group = "string" # "# group: NAME" above it, else the folder of its file

@@ -1,0 +1,10 @@
+### file /home/u/.ssh/config
+Include ~/.ssh/*/config
+Host *
+  User u
+### file /home/u/.ssh/home/config
+Host nas box
+  HostName 10.0.0.2
+# group: Cloud
+Host web
+Host github.com

@@ -3,8 +3,12 @@
 #   spot arch-menu.toml                  the menu
 #   spot --page setup arch-menu.toml     one page of it
 #
-# Bookmarks and Remote still open the old script: their entries come from files,
-# which needs menu pages fed by mods.
+# Bookmarks and Remote read files of yours: the menu runs `cat`, and a parser mod,
+# which can touch nothing, turns the text into rows. Once per machine:
+#   spot mods allow bookmarks
+#   spot mods allow ssh-hosts
+#   spot mods allow ssh-groups
+# ssh-hosts needs its own approval, although ssh-groups uses it.
 
 anchor   = "center"
 width    = 320
@@ -59,7 +63,7 @@ page = "setup"
 
 [[page.main.entry]]
 label = "  Bookmarks"
-exec = "arch-menu bookmarks"
+page = "bookmarks"
 
 [[page.main.entry]]
 label = "  System"
@@ -67,7 +71,7 @@ page = "system"
 
 [[page.main.entry]]
 label = "  Remote"
-exec = "arch-menu remote"
+page = "remote"
 
 [[page.main.entry]]
 label = "  Work"
@@ -535,3 +539,26 @@ title = "Work"
 [[page.work.entry]]
 label = "  API gen"
 exec = "arch-floatterm arch-installer \"$HOME/Projects/hypr-setup/work-scripts/work-apigen\""
+
+[page.bookmarks]
+title = "Bookmarks"
+run   = 'cat "$HOME/.config/arch-menu/bookmarks.conf"'
+parse = "bookmarks"
+exec  = 'uwsm-app -- chromium "$SPOT_VALUE"'
+
+[page.remote]
+title = "Remote"
+run   = '''for f in "$HOME/.ssh/config" "$HOME"/.ssh/*/config; do [ -f "$f" ] && { printf '### file %s\n' "$f"; cat "$f"; echo; }; done'''
+parse = "ssh-groups"
+then  = "remote-hosts"
+
+[[page.remote.entry]]
+label    = "  Custom..."
+exec     = "arch-floatterm arch-installer arch-remote-custom"
+
+[page.remote-hosts]
+title = "Hosts"
+run   = '''for f in "$HOME/.ssh/config" "$HOME"/.ssh/*/config; do [ -f "$f" ] && { printf '### file %s\n' "$f"; cat "$f"; echo; }; done'''
+parse = "ssh-hosts"
+group = true
+exec  = 'arch-floatterm ssh-session ssh "$SPOT_VALUE"'

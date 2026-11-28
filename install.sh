@@ -230,12 +230,15 @@ mods_notice() {
   local names list name waiting=()
   names=$(python3 -I -c 'import sys, tomllib; print(*tomllib.load(open(sys.argv[1], "rb")).get("mods", []), sep="\n")' \
     "$REPO/spot-config/mods.toml" 2>/dev/null) || { red "spot mods: could not read spot-config/mods.toml"; return 0; }
+  # Parsers that dialogs and menus use directly need approving too.
+  names+=" $(sed -n 's/^parse *= *"\([a-z0-9_-]*\)".*/\1/p' "$REPO"/spot-config/*.toml 2>/dev/null)"
+  names=$(printf '%s\n' $names | sort -u)
   list=$(spot mods 2>/dev/null) || list=
   for name in $names; do
-    grep -Eq "^$name +provider +approved [0-9]" <<<"$list" || waiting+=("$name")
+    grep -Eq "^$name +(provider|parser) +approved [0-9]" <<<"$list" || waiting+=("$name")
   done
   (( ${#waiting[@]} )) || return 0
-  red "spot mods waiting for your approval (until then their bar modules show nothing useful):"
+  red "spot mods waiting for your approval (until then bar modules and menu pages that use them are empty):"
   for name in "${waiting[@]}"; do red "      spot mods allow $name"; done
   red "      then restart waybar. 'spot mods' shows their state."
 }

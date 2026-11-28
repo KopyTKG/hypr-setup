@@ -1,0 +1,10 @@
+type        = "parser"
+api         = 1
+version     = "1.0.0"
+description = "The groups of the hosts in SSH config files"
+input       = "the same as ssh-hosts"
+uses        = ["ssh-hosts"]
+
+[returns]
+label = "string"
+key   = "string" # the group's name

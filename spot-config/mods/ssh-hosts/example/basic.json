@@ -1,0 +1,17 @@
+[
+  {
+    "label": "  box",
+    "key": "box",
+    "group": "home"
+  },
+  {
+    "label": "  nas",
+    "key": "nas",
+    "group": "home"
+  },
+  {
+    "label": "  web",
+    "key": "web",
+    "group": "Cloud"
+  }
+]

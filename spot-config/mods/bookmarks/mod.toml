@@ -1,0 +1,9 @@
+type        = "parser"
+api         = 1
+version     = "1.0.0"
+description = "Bookmarks from lines: Label | URL"
+input       = "arch-menu/bookmarks.conf"
+
+[returns]
+label = "string"
+key   = "string" # the URL
