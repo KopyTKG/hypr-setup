@@ -144,19 +144,20 @@ Host *
 
 ## The menu (SUPER+ALT+SPACE)
 
-One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.0): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Webapps · Install · Update · Remove · Capture · Toggle · Setup · Bookmarks · System · Remote · Work · Keybinds · Learn · Power**.
+One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.1): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · System · Packages · Config · Links · Remote · Work · Power**.
 
-Typing shows the matches on the page first, then those on pages below it with the way to them (*Install › Terminal › Kitty*). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page setup ~/.config/spot/arch-menu.toml` opens one page.
+Typing shows the matches on the page first, then those on pages below it with the way to them (*Packages › Install › Fonts*). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Toggle, Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page packages ~/.config/spot/arch-menu.toml` opens one page.
 
 **Bookmarks** and **Remote** read your files through parser mods that can touch nothing. Approve them once per machine: `spot mods allow bookmarks`, `ssh-groups`, `ssh-hosts`.
 
-Notable submenus:
+The pages:
 
-- **Webapps** (top level) — everything about chromium `--app` launchers in one place: **Install** (create one from a URL), **Edit** (change a launcher's name, URL or icon; `arch-webapp-edit`), **Remove**. Back returns to the main menu; `arch-menu webapps` opens it directly.
-- **Install** — fzf-driven installers for Pacman / AUR / Development (mise) / Gaming / Terminal / Font / **ProtonGE** (fzf-pick any GE-Proton release, download into `~/.steam/root/compatibilitytools.d/`)
-- **Remove** — mirrors Install: Pacman (fzf over `pacman -Qq`) / AUR (foreign packages only, `pacman -Qqm`) / Development (`mise uninstall`) / Gaming/Terminal/Font (curated `pacman -Rns`) / ProtonGE (rm from `compatibilitytools.d/`) / **Cache** (`arch-cache-clean`: shows the sizes, then cleans yay's build dirs and the pacman package cache)
-- **Bookmarks** — reads `~/.config/arch-menu/bookmarks.conf` (one `Label | URL` per line, `#` comments OK). Selecting opens the URL in chromium.
-- **System** — TUI control panels via a floating kitty: bluetui, impala, wiremix, jolt, btop · **Disk** (`arch-disk`: filesystems + btrfs allocation + biggest folders in `~`, then `gdu` to explore) · **Sockets** (`arch-sockets`: a searchable table of every TCP/UDP socket in a spot dialog; the waybar socket count comes from the `sockets` spot mod, so run `spot mods allow sockets` once per machine) · **Firewall** (`arch-firewall`: a spot GUI over `ufw` — searchable rules table, add / delete / enable / reload / reset; the old fzf TUI is `arch-firewall-tui`)
+- **Toggle** — a grid of tiles ([`spot-config/quick.toml`](spot-config/quick.toml)) that light up when on and flip in place, with battery and disk meters.
+- **Display** — monitors (`arch-display`), wallpaper, nightlight temperature.
+- **System** — Firewall (`arch-firewall`: a spot GUI over `ufw`; the old fzf TUI is `arch-firewall-tui`) · Sockets (`arch-sockets`: a searchable table; the waybar count comes from the `sockets` spot mod, `spot mods allow sockets` once per machine) · Disk (`arch-disk`) · Files (yazi) · Battery (jolt) · Info (fastfetch).
+- **Packages** — Update (the `update` shell command) · Install and Remove: fzf pickers for the official repos, the AUR and mise, with **`shelly`** doing the installing and removing; Nerd Fonts; Remove also cleans the package caches · Webapps: install, edit (`arch-webapp-edit`), remove.
+- **Config** — open the Hyprland, bindings, Waybar, Hypridle and Hyprlock files · Keybinds · Reload one piece of the desktop.
+- **Links** — Bookmarks from `~/.config/arch-menu/bookmarks.conf` (one `Label | URL` per line) · documentation. Both open in chromium.
 - **Remote** — reads `~/.ssh/config` and everything it `Include`s; a host's group is its nearest `# group: NAME` marker, else the folder its config lives in (`~/.ssh/infra/config` → *infra*); git forges (github/gitlab/bitbucket/aur) are skipped; picks a group, then a host, and spawns ssh in a tiled `ssh-session` terminal. **Custom…** gum-prompts for User/Host/Port.
 - **Keybinds** — also bound to SUPER+F1; a searchable, **collapsible** spot list (`spot-config/keybinds.toml`: one folded group per scope, Enter or Left/Right folds it, typing searches inside folded groups) of **every** keybind, not just Hyprland's: the live Hyprland binds (grouped, with key combinations that two binds share marked ⚠), dialogs and menus, waybar clicks (generated from the waybar config), and the keys of installed apps read from the apps themselves — fish, kitty, yazi, mpv and nvim — plus a curated list for lazygit, lazydocker, btop, zathura and gdu (`arch-menu/keybinds.conf`; only shown when the app is installed). Smart matching: every word has to match (`yazi seek`, `fish ctrl r`, `nvim lsp`), and you can search by the key combination itself, typed any way (`super+3`, `ctrl+shift+c`, `alt tab`). The same data as a document: [`KEYBINDS.md`](KEYBINDS.md)
 - **Power** — sleep / lock / logout / restart / shutdown
@@ -167,10 +168,10 @@ All under `bin/`, linked into `~/.local/bin/`. Examples:
 
 | script                          | purpose                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
-| `arch-pacman-install`           | fzf-pick a pacman package from the package list                    |
-| `arch-aur-install`              | fzf-pick an AUR package                                            |
-| `arch-pacman-remove`            | fzf-pick installed package(s); `sudo pacman -Rns`                  |
-| `arch-aur-remove`               | fzf-pick AUR-installed (foreign) package(s); `sudo pacman -Rns`    |
+| `arch-pacman-install`           | fzf-pick official-repo packages; `shelly install standard`         |
+| `arch-aur-install`              | fzf-pick AUR packages; `shelly install aur` (shows each PKGBUILD)  |
+| `arch-pacman-remove`            | fzf-pick installed package(s); `shelly remove standard`            |
+| `arch-aur-remove`               | fzf-pick AUR-installed (foreign) package(s); `shelly remove aur`   |
 | `arch-cache-clean`              | Remove → Cache. Shows what `~/.cache/yay` and `/var/cache/pacman/pkg` cost, then cleans them: yay's per-package build dirs (keeps `completion.cache` and `vcs.json`), and `paccache` (keeps the newest 2 versions, drops uninstalled packages, removes leftover `download-*` dirs). `--dry-run` shows what would go; `yay`, `pacman` or `all` (with `-y`) for scripts |
 | `arch-disk`                     | System → Disk. Overview (filesystems via `duf`/`df`, the btrfs pool, biggest folders in `~` via `dust`), then pick a place to explore with `gdu` (falls back to `dust`). `arch-disk <path>` jumps straight in, `--overview` prints and exits. Note: on btrfs, snapper snapshots hold space `du` can't see |
 | `arch-sockets`                  | `ss` with a GUI. `arch-sockets` opens a spot table of every TCP/UDP socket (proto, state, local, peer, process) with smart matching (`tcp listen 22`, `ssh estab`); Enter copies the local `addr:port`. `--listening` filters to listeners; `--root` (or the first row of the dialog) names every socket's process (sudo, with the password asked in a spot dialog); `count` prints the waybar JSON (total + breakdown tooltip); `list` / `header` print the table. Without root, process names show only for your own sockets. Config: `spot-config/sockets.toml` |
@@ -187,8 +188,6 @@ All under `bin/`, linked into `~/.local/bin/`. Examples:
 | `arch-sudo-askpass`             | The `SUDO_ASKPASS` helper behind `arch-root`: the spot password dialog, "Wrong password — try again" on a retry, never stores the password (unlike `arch-askpass`, which caches SSH key passphrases) |
 | `arch-webapp-migrate`           | Rewrites Omarchy-style web app launchers (`Exec=omarchy-launch-webapp <url>`) in `~/.local/share/applications` to `arch-launch-webapp <class> <url>` (+ `StartupWMClass`), keeping `.bak.<timestamp>` copies; run by `install.sh`, safe to repeat, `--dry-run` previews. The URLs stay in your files, not the repo |
 | `arch-mise-remove`              | fzf-pick installed mise tool@version; `mise uninstall`             |
-| `arch-protonge-install`         | fzf-pick a GE-Proton release; downloads + sha512-verifies + extracts |
-| `arch-protonge-remove`          | fzf-pick a GE-Proton release in `compatibilitytools.d/`; `rm -rf`  |
 | `arch-webapp-install`           | gum prompt → desktop launcher for any URL via chromium `--app`     |
 | `arch-webapp-edit`              | Menu → Webapps → Edit. Pick a web app and change its name, URL or icon (favicon / icon URL / file); renaming also renames the file, icon and window class. Rewrites only Name/Comment/Exec/Icon/StartupWMClass, keeps the rest. Flags for scripts: `arch-webapp-edit <name> [--name N] [--url U] [--icon favicon\|URL\|FILE]`, `--list` |
 | `arch-webapp "<Name>"`          | launch a webapp by Name (matches `Name=` in any `~/.local/share/applications/*.desktop` whose Exec calls `arch-launch-webapp`); no args → spot picker over all discovered webapps |

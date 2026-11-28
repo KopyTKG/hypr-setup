@@ -30,8 +30,7 @@ function update --description 'Update system (pacman/AUR) + flatpak + AppImages,
     end
 
     echo
-    echo "Note: ProtonGE and Chromium web-apps update on their own schedule —"
-    echo "      re-run their installers from SUPER+ALT+SPACE › Install to bump them."
+    echo "Note: Chromium web-apps update on their own schedule."
 
     # --- snapper post snapshot ---------------------------------------------
     if set -q pre[1]; and test -n "$pre"

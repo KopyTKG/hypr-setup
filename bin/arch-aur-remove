@@ -1,7 +1,7 @@
 #!/bin/bash
 # arch-aur-remove — fzf-driven picker over AUR-installed (foreign) packages.
 # Uses `pacman -Qqm` which lists only packages not from any sync database
-# (i.e. AUR/local builds). Removal still uses sudo pacman -Rns.
+# (i.e. AUR/local builds). shelly removes them, with the dependencies nothing else needs.
 
 set -e
 
@@ -12,13 +12,13 @@ pkgs=$(pacman -Qqm \
         --height=100% --reverse --border \
         --preview='pacman -Qi {} 2>/dev/null' \
         --preview-window=right:50%:wrap \
-        --header='Tab to multi-select · Enter to remove (Rns) · Esc to cancel')
+        --header='Tab to multi-select · Enter to remove · Esc to cancel')
 [[ -z $pkgs ]] && { echo "Cancelled."; exit 0; }
 
 echo
 echo "Removing AUR packages: $(echo "$pkgs" | tr '\n' ' ')"
 echo
-sudo pacman -Rns $pkgs
+shelly remove aur --cascade $pkgs || echo "shelly failed (exit $?)"
 
 echo
 read -r -p "[Enter to close]"
