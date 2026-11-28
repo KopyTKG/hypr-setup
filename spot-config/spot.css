@@ -367,3 +367,23 @@
   outline-color: #fab387;
   background: rgba(250, 179, 135, 0.14);
 }
+
+/* Tiles that show a state (quick.toml): lit while on, dim when it cannot be told. */
+.spot-tile.spot-on {
+  background: rgba(166, 227, 161, 0.16);
+  border-color: rgba(166, 227, 161, 0.55);
+  box-shadow: none;
+}
+.spot-tile.spot-on .spot-tile-icon,
+.spot-tile.spot-on .spot-tile-state { color: #a6e3a1; }
+.spot-tile.spot-unknown { opacity: 0.5; }
+.spot-tile.spot-busy { opacity: 0.7; }
+.spot-tile-state {
+  font-size: 8pt;
+  color: rgba(214, 211, 209, 0.6);
+}
+
+/* Meters (battery, disk). */
+.spot-meter trough { min-height: 8px; border-radius: 4px; background: rgba(245, 245, 244, 0.08); }
+.spot-meter progress { min-height: 8px; border-radius: 4px; background: #a6c8ff; }
+.spot-meter-text { font-size: 9pt; color: #d6d3d1; min-width: 48px; }

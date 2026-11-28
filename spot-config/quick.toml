@@ -1,0 +1,92 @@
+# Quick settings: tiles that show whether something is on, and flip it in place.
+# Needs a spot newer than 0.10.0 (tile states and meters).
+#
+#   spot ~/.config/spot/quick.toml
+#
+# The states come from quick.sh beside this file. "Transparency" belongs to one
+# window, so it is a plain tile: it closes the dialog and applies to that window.
+
+title    = "Toggle"
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[opacity]
+outside = 100
+
+[[items]]
+type    = "tiles"
+id      = "q"
+columns = 4
+
+[[items.tiles]]
+icon      = ""
+label     = "Waybar"
+value     = "waybar"
+state     = "~/.config/spot/quick.sh state waybar"
+on_change = "~/.config/spot/quick.sh set waybar {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "Nightlight"
+value     = "nightlight"
+state     = "~/.config/spot/quick.sh state nightlight"
+on_change = "~/.config/spot/quick.sh set nightlight {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "Idle lock"
+value     = "idle"
+state     = "~/.config/spot/quick.sh state idle"
+on_change = "~/.config/spot/quick.sh set idle {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "Notifications"
+value     = "notifications"
+state     = "~/.config/spot/quick.sh state notifications"
+on_change = "~/.config/spot/quick.sh set notifications {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "Touchpad"
+value     = "touchpad"
+state     = "~/.config/spot/quick.sh state touchpad"
+on_change = "~/.config/spot/quick.sh set touchpad {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "Gaps"
+value     = "gaps"
+state     = "~/.config/spot/quick.sh state gaps"
+on_change = "~/.config/spot/quick.sh set gaps {value}"
+
+[[items.tiles]]
+icon      = ""
+label     = "On battery"
+value     = "battery-wallpaper"
+state     = "~/.config/spot/quick.sh state battery-wallpaper"
+on_change = "~/.config/spot/quick.sh set battery-wallpaper {value}"
+
+[[items.tiles]]
+icon  = ""
+label = "Transparency"
+value = "transparency"
+
+[[items]]
+type   = "meter"
+label  = "Battery"
+state  = "cat /sys/class/power_supply/BAT0/capacity"
+format = "{value} %"
+
+[[items]]
+type   = "meter"
+label  = "Disk /"
+state  = "df --output=pcent / | tail -n 1 | tr -d ' '"
+format = "{value} %"
+
+[submit]
+exec  = '[ "$SPOT_VALUE_Q" = transparency ] && arch-toggle-window-transparency'
+spawn = true
