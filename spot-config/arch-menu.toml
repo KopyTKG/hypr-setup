@@ -55,7 +55,8 @@ page = "capture"
 
 [[page.main.entry]]
 label = "  Toggle"
-page = "toggle"
+exec = "spot ~/.config/spot/quick.toml"
+back = true
 
 [[page.main.entry]]
 label = "  Setup"
@@ -131,41 +132,6 @@ exec = "hyprshot -m output"
 [[page.capture.entry]]
 label = "  Color Picker"
 exec = "pkill hyprpicker || hyprpicker -a"
-
-[page.toggle]
-title = "Toggle"
-
-[[page.toggle.entry]]
-label = "  Waybar"
-exec = "arch-toggle-waybar"
-
-[[page.toggle.entry]]
-label = "  Nightlight"
-exec = "arch-toggle-nightlight"
-
-[[page.toggle.entry]]
-label = "  Idle lock"
-exec = "arch-toggle-idle"
-
-[[page.toggle.entry]]
-label = "  Notifications"
-exec = "arch-toggle-notification-silencing"
-
-[[page.toggle.entry]]
-label = "  Touchpad"
-exec = "arch-toggle-touchpad"
-
-[[page.toggle.entry]]
-label = "  Window transparency"
-exec = "arch-toggle-window-transparency"
-
-[[page.toggle.entry]]
-label = "  Window gaps"
-exec = "arch-toggle-window-gaps"
-
-[[page.toggle.entry]]
-label = "  Wallpaper on battery"
-exec = "arch-wallpaper battery toggle"
 
 [page.setup]
 title = "Setup"
