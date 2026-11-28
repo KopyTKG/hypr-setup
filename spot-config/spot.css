@@ -387,3 +387,9 @@
 .spot-meter trough { min-height: 8px; border-radius: 4px; background: rgba(245, 245, 244, 0.08); }
 .spot-meter progress { min-height: 8px; border-radius: 4px; background: #a6c8ff; }
 .spot-meter-text { font-size: 9pt; color: #d6d3d1; min-width: 48px; }
+
+/* Where the keyboard is, on switches, segments, buttons and sliders. */
+.spot-control:focus-visible, .spot-scale:focus-visible, .spot-toggle:focus-visible, .spot-select:focus-within {
+  outline: 2px solid #7aa2f7;
+  outline-offset: 2px;
+}
