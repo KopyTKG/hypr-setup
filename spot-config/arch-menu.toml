@@ -150,6 +150,11 @@ hold = true
 title = "Packages"
 
 [[page.packages.entry]]
+label = "  Search"
+exec  = "spot ~/.config/spot/pkg.toml"
+back  = true
+
+[[page.packages.entry]]
 label = "  Update"
 terminal = "fish -c update"
 hold = true
