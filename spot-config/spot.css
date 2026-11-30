@@ -60,6 +60,24 @@
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
+/* Buttons inside a dialog, like Back. */
+.spot-button {
+  background: rgba(245, 245, 244, 0.07);
+  background-image: none;
+  color: #e7e5e4;
+  border: 1px solid rgba(245, 245, 244, 0.18);
+  border-radius: 10px;
+  box-shadow: none;
+  text-shadow: none;
+  padding: 6px 14px;
+}
+
+.spot-button:hover,
+.spot-button:focus-visible {
+  background: rgba(122, 162, 247, 0.16);
+  border-color: rgba(122, 162, 247, 0.6);
+}
+
 .spot-label {
   /* No explicit size: labels inherit the same size as list rows, so a monospace
      table header (sockets.toml) lines up with the rows under it. */

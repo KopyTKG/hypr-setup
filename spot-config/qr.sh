@@ -37,8 +37,9 @@ make() {
   png=$(mktemp "${XDG_RUNTIME_DIR:?}/qr-XXXXXX.png") || return 1
   printf %s "$text" | qrencode -t PNG -s 12 -m 4 -l M -o "$png" || { rm -f "$png"; return 1; }
   remember "$text"
-  # The picture lives in memory and goes when the viewer closes.
-  setsid -f sh -c 'swayimg "$1"; rm -f "$1"' sh "$png" >/dev/null 2>&1
+  # The picture lives in memory and goes when its dialog closes. Back there runs
+  # this app again.
+  QR_PNG=$png SPOT_BACK=$(printf %q "$(dirname "$config")/qr.sh") setsid -f sh -c 'spot "$1"; rm -f "$QR_PNG"' sh "$(dirname "$config")/qr-show.toml" >/dev/null 2>&1
 }
 
 case ${1:-} in

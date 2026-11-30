@@ -1,7 +1,7 @@
 # QR code from a line of text, with the last ones kept: Enter makes the code and
-# shows it in swayimg. Opened by qr.sh beside this file, which feeds the history:
+# shows it in a dialog (qr-show.toml; spot >= 0.10.12). Opened by qr.sh beside this file, which feeds the history:
 #
-#   ~/.config/spot/qr.sh                  needs qrencode and swayimg
+#   ~/.config/spot/qr.sh                  needs qrencode (and wl-copy to copy it)
 #
 # Type something new, or pick an earlier one with Up and Down and press Enter.
 # What is typed wins over the picked row. Wi-Fi codes with a password are not

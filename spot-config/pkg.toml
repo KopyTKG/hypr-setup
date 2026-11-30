@@ -7,7 +7,7 @@
 
 title    = "Search packages"
 anchor   = "center"
-width    = 760
+width    = 1140
 style    = "spot.css"
 keyboard = "exclusive"
 toggle   = true
@@ -18,6 +18,9 @@ id          = "pkg"
 check       = true          # Tab ticks several; ticks stay across searches (spot >= 0.10.4)
 placeholder = "Type a package name or what it does…"
 height      = 460
+# What the selected package is, beside the list (spot >= 0.10.12).
+preview       = "~/.config/spot/pkg.sh preview"
+preview_width = 420
 
 [apps]
 icon_size          = 32

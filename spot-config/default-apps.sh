@@ -133,12 +133,16 @@ set_for() {
 case ${1:-} in
   rows) rows ;;
   "")
+    last="" # the types of the line chosen before: the tree reopens there
     while true; do
       table=$(rows)
-      picked=$(awk -F'\t' '{ print $2 "\t" $1 }' <<<"$table" | spot "$here/default-apps.toml") || exit 0
+      at=""
+      [[ -z $last ]] || at=$(awk -F'\t' -v t="$last" '$3 == t { print $1; exit }' <<<"$table")
+      picked=$(awk -F'\t' '{ print $2 "\t" $1 }' <<<"$table" | SPOT_DEFAULT_PICK=$at spot "$here/default-apps.toml") || exit 0
       [[ -n $picked ]] || exit 0
       types=$(awk -F'\t' -v r="$picked" '$1 == r { print $3; exit }' <<<"$table")
       [[ -n $types ]] || exit 0
+      last=$types
       title=$(trim "${picked:0:22}")
       # shellcheck disable=SC2086 # one argument per type
       id=$(SPOT_BACK= SPOT_TITLE=$title SPOT_MIME=${types%% *} SPOT_TARGET=. spot --back "$here/default-app-pick.toml")

@@ -182,6 +182,25 @@ case ${1:-} in
     good_tool "$tool" && good_version "$version" || { echo "pkg.sh: not a tool and version: $tool $version" >&2; exit 2; }
     mise use --global "$tool@$version" || echo "mise failed (exit $?)"
     echo; read -r -p "Press Enter to close." ;;
+  preview)
+    # of the row in $SPOT_VALUE: "<source> <name>"
+    read -r source name rest <<<"${SPOT_VALUE:-}"
+    [[ -z $rest ]] && good_name "$name" || exit 0
+    case $source in
+      standard)
+        LC_ALL=C pacman -Si -- "$name" 2>/dev/null |
+          sed -nE 's/^(Name|Version|Repository|Description|URL|Licenses|Depends On|Optional Deps|Download Size|Installed Size|Packager|Build Date) *: /\1: /p; /^ {8,}/p' ;;
+      aur)
+        timeout 8 shelly search aur "$name" --json 2>/dev/null |
+          jq -r --arg n "$name" '[.[] | select(.Name == $n)][0] // empty
+            | "Name: \(.Name)", "Version: \(.Version)", "Repository: AUR",
+              "Description: \(.Description // "")", "URL: \(.Url // "")",
+              "Maintainer: \(.Maintainer // "none (orphaned)")",
+              "Votes: \(.NumVotes // 0)   Popularity: \(.Popularity // 0)",
+              (if .OutOfDate then "Flagged out of date" else empty end),
+              "Depends: \((.Depends // []) | join("  "))"' ;;
+    esac
+    pacman -Qq -- "$name" >/dev/null 2>&1 && echo && echo "✓ installed: $(pacman -Q -- "$name")" ;;
   activate)
     pairs "${@:2}" || { notify-send "Package search" "not a package: ${*:2}"; exit 1; }
     exec uwsm-app -- xdg-terminal-exec "$self" install "${@:2}" ;;

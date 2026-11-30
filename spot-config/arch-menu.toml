@@ -22,7 +22,7 @@ outside = 100
 
 [menu]
 placeholder = "Search…"
-height      = 480
+height      = 580         # the longest page (Packages) without scrolling
 terminal    = "uwsm-app -- xdg-terminal-exec"
 
 [page.main]
@@ -212,9 +212,9 @@ keywords = "upgrade"
 heading = "Install"
 
 [[page.packages.entry]]
-label    = "  Search"
+label    = "  Install packages"
 dialog   = "pkg.toml"
-keywords = "install packages pacman aur"
+keywords = "search add apps pacman aur"
 
 [[page.packages.entry]]
 label    = "  Install dev tools"

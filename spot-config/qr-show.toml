@@ -1,0 +1,23 @@
+# The QR code that qr.sh just made ($QR_PNG, in memory), shown in a dialog.
+# Enter or Esc closes; Back returns to the text.
+
+title    = "QR code"
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[opacity]
+outside = 100
+
+[[items]]
+type   = "image"
+id     = "code"
+state  = 'printf %s "$QR_PNG"'
+height = 440
+
+[[items]]
+type  = "button"
+id    = "copy"
+label = "Copy picture"
+exec  = 'wl-copy --type image/png < "$QR_PNG"'
