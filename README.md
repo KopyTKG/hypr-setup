@@ -145,18 +145,18 @@ Host *
 
 ## The menu (SUPER+ALT+SPACE)
 
-One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.1): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · System · Packages · Config · Links · Remote · Work · Power**.
+One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.5): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · System · Packages · Config · Links · Remote · Work · Power**.
 
-Typing shows the matches on the page first, then those on pages below it with the way to them (*Packages › Install › Fonts*). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Toggle, Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page packages ~/.config/spot/arch-menu.toml` opens one page.
+Typing shows the matches on the page first, then those on pages below it with the way to them (*Packages › Install fonts*), also by words that are not shown (`uninstall`, `screenshot`). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Toggle, Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page packages ~/.config/spot/arch-menu.toml` opens one page.
 
 **Bookmarks** and **Remote** read your files through parser mods that can touch nothing. Approve them once per machine: `spot mods allow bookmarks`, `ssh-groups`, `ssh-hosts`.
 
 The pages:
 
 - **Toggle** — a grid of tiles ([`spot-config/quick.toml`](spot-config/quick.toml)) that light up when on and flip in place, with battery and disk meters.
-- **Display** — monitors (`arch-display`), wallpaper, nightlight temperature.
+- **Display** — switches for **Nightlight** and **Wallpaper on battery** that flip in place · monitors (`arch-display`), wallpaper, nightlight temperature.
 - **System** — Firewall (`arch-firewall`: a spot GUI over `ufw`; the old fzf TUI is `arch-firewall-tui`) · Sockets (`arch-sockets`: a searchable table; the waybar count comes from the `sockets` spot mod, `spot mods allow sockets` once per machine) · Disk (`arch-disk`) · Files (yazi) · Battery (jolt) · Info (fastfetch).
-- **Packages** — Update (the `update` shell command) · Install, in `spot`: **Packages** (repos and AUR in one search as you type), **Dev tools** (mise tool, then version), **Fonts** (every font package); the install itself runs in a terminal with `shelly` or `mise` · Remove, the same way: **Packages** (what you installed first, then dependencies), **Dev tools**, **Fonts**, each confirmed in the terminal; and cleaning the package caches · Webapps: install, edit (`arch-webapp-edit`), remove.
+- **Packages** — Update (the `update` shell command) · under **Install**, in `spot`: **Search** (repos and AUR as you type), **Install dev tools** (mise tool, then version), **Install fonts**; the install itself runs in a terminal with `shelly` or `mise` · under **Remove**: **Remove packages** (what you installed first, then dependencies), **Remove dev tools**, **Remove fonts**, each confirmed in the terminal, and **Clean cache** · **Webapps**: install, edit (`arch-webapp-edit`), remove.
 - **Config** — open the Hyprland, bindings, Waybar, Hypridle and Hyprlock files · Keybinds · Reload one piece of the desktop.
 - **Links** — Bookmarks from `~/.config/arch-menu/bookmarks.conf` (one `Label | URL` per line) · documentation. Both open in chromium.
 - **Remote** — reads `~/.ssh/config` and everything it `Include`s; a host's group is its nearest `# group: NAME` marker, else the folder its config lives in (`~/.ssh/infra/config` → *infra*); git forges (github/gitlab/bitbucket/aur) are skipped; picks a group, then a host, and spawns ssh in a tiled `ssh-session` terminal. **Custom…** gum-prompts for User/Host/Port.

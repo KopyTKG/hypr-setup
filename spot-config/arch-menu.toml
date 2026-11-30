@@ -1,4 +1,4 @@
-# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.1).
+# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.5).
 #
 #   spot arch-menu.toml                  the menu
 #   spot --page packages arch-menu.toml     one page of it
@@ -31,6 +31,7 @@ title = "Menu"
 [[page.main.entry]]
 label = "  Apps"
 exec = "arch-launch-apps"
+keywords = "launcher run program"
 
 [[page.main.entry]]
 label = "  Capture"
@@ -40,6 +41,7 @@ page = "capture"
 label = "  Toggle"
 exec = "spot ~/.config/spot/quick.toml"
 back = true
+keywords = "waybar nightlight idle notifications touchpad gaps transparency"
 
 [[page.main.entry]]
 label = "󰍹  Display"
@@ -73,143 +75,186 @@ page = "work"
 label = "  Power"
 exec = "arch-power-menu"
 back = true
+keywords = "shutdown reboot restart logout suspend lock"
 
 [page.capture]
 title = "Capture"
 
 [[page.capture.entry]]
-label = "  Region"
-exec = "hyprshot -m region"
+label    = "  Region"
+exec     = "hyprshot -m region"
+keywords = "screenshot snip"
 
 [[page.capture.entry]]
-label = "  Window"
-exec = "hyprshot -m window"
+label    = "  Window"
+exec     = "hyprshot -m window"
+keywords = "screenshot"
 
 [[page.capture.entry]]
-label = "  Output"
-exec = "hyprshot -m output"
+label    = "  Output"
+exec     = "hyprshot -m output"
+keywords = "screenshot screen monitor"
 
 [[page.capture.entry]]
-label = "  Color Picker"
-exec = "pkill hyprpicker || hyprpicker -a"
+label    = "  Color Picker"
+exec     = "pkill hyprpicker || hyprpicker -a"
+keywords = "colour pipette hex"
 
 [[page.capture.entry]]
-label = "  QR code"
-exec = "~/.config/spot/qr.sh"
-back = true
+label    = "  QR code"
+exec     = "~/.config/spot/qr.sh"
+back     = true
+keywords = "qrcode"
 
 [page.display]
 title = "Display"
 
 [[page.display.entry]]
-label = "󰍹  Monitors"
-exec = "arch-display"
-back = true
+heading = "Switches"
 
 [[page.display.entry]]
-label = "󰍹  Wallpaper"
-exec = "arch-wallpaper pick"
-back = true
+label     = "  Nightlight"
+state     = "~/.config/spot/quick.sh state nightlight"
+on_change = "~/.config/spot/quick.sh set nightlight {value}"
+on        = "on"
+off       = "off"
+keywords  = "blue light warm sunset"
 
 [[page.display.entry]]
-label = "  Nightlight temperature"
-exec = "arch-nightlight"
-back = true
+label     = "  Wallpaper on battery"
+state     = "~/.config/spot/quick.sh state battery-wallpaper"
+on_change = "~/.config/spot/quick.sh set battery-wallpaper {value}"
+on        = "on"
+off       = "off"
+keywords  = "animated power saving"
+
+[[page.display.entry]]
+heading = "Settings"
+
+[[page.display.entry]]
+label    = "󰍹  Monitors"
+exec     = "arch-display"
+back     = true
+keywords = "screen resolution scale"
+
+[[page.display.entry]]
+label    = "󰍹  Wallpaper"
+exec     = "arch-wallpaper pick"
+back     = true
+keywords = "background"
+
+[[page.display.entry]]
+label    = "  Nightlight temperature"
+exec     = "arch-nightlight"
+back     = true
+keywords = "kelvin"
 
 [page.system]
 title = "System"
 
 [[page.system.entry]]
-label = "  Firewall"
-exec = "arch-firewall"
-back = true
+heading = "Network"
 
 [[page.system.entry]]
-label = "  Sockets"
-exec = "arch-sockets"
-back = true
+label    = "  Firewall"
+exec     = "arch-firewall"
+back     = true
+keywords = "ufw rules ports"
 
 [[page.system.entry]]
-label = "  Disk"
-exec = "arch-floatterm arch-installer arch-disk"
+label    = "  Sockets"
+exec     = "arch-sockets"
+back     = true
+keywords = "ports listening connections"
 
 [[page.system.entry]]
-label = "  Files"
-exec = "arch-floatterm yazi yazi"
+heading = "Storage"
 
 [[page.system.entry]]
-label = "  Battery"
-exec = "arch-floatterm arch-jolt jolt"
+label    = "  Disk"
+exec     = "arch-floatterm arch-installer arch-disk"
+keywords = "space usage"
 
 [[page.system.entry]]
-label = "  Info"
+label    = "  Files"
+exec     = "arch-floatterm yazi yazi"
+keywords = "yazi folders"
+
+[[page.system.entry]]
+heading = "Machine"
+
+[[page.system.entry]]
+label    = "  Battery"
+exec     = "arch-floatterm arch-jolt jolt"
+keywords = "jolt power"
+
+[[page.system.entry]]
+label    = "  Info"
 terminal = "fastfetch"
-hold = true
+hold     = true
+keywords = "fastfetch hardware"
 
 [page.packages]
 title = "Packages"
 
 [[page.packages.entry]]
-label = "  Search"
-exec  = "spot ~/.config/spot/pkg.toml"
-back  = true
-
-[[page.packages.entry]]
-label = "  Update"
+label    = "  Update"
 terminal = "fish -c update"
-hold = true
+hold     = true
+keywords = "upgrade"
 
 [[page.packages.entry]]
-label = "  Install"
-page = "install"
+heading = "Install"
 
 [[page.packages.entry]]
-label = "  Remove"
-page = "remove"
+label    = "  Search"
+exec     = "spot ~/.config/spot/pkg.toml"
+back     = true
+keywords = "install packages pacman aur"
 
 [[page.packages.entry]]
-label = "  Webapps"
-page = "webapps"
+label    = "  Install dev tools"
+exec     = "~/.config/spot/pkg.sh tools"
+back     = true
+keywords = "mise"
 
-[page.install]
-title = "Install"
-
-[[page.install.entry]]
-label = "  Packages"
-exec  = "spot ~/.config/spot/pkg.toml"
-back  = true
-
-[[page.install.entry]]
-label = "  Dev tools"
-exec  = "~/.config/spot/pkg.sh tools"
-back  = true
-
-[[page.install.entry]]
-label = "  Fonts"
+[[page.packages.entry]]
+label = "  Install fonts"
 exec  = "~/.config/spot/pkg.sh fonts"
 back  = true
 
-[page.remove]
-title = "Remove"
+[[page.packages.entry]]
+heading = "Remove"
 
-[[page.remove.entry]]
-label = "  Packages"
-exec  = "~/.config/spot/pkg.sh remove"
-back  = true
+[[page.packages.entry]]
+label    = "  Remove packages"
+exec     = "~/.config/spot/pkg.sh remove"
+back     = true
+keywords = "uninstall delete"
 
-[[page.remove.entry]]
-label = "  Dev tools"
-exec  = "~/.config/spot/pkg.sh remove-tools"
-back  = true
+[[page.packages.entry]]
+label    = "  Remove dev tools"
+exec     = "~/.config/spot/pkg.sh remove-tools"
+back     = true
+keywords = "uninstall delete mise"
 
-[[page.remove.entry]]
-label = "  Fonts"
-exec  = "~/.config/spot/pkg.sh remove-fonts"
-back  = true
+[[page.packages.entry]]
+label    = "  Remove fonts"
+exec     = "~/.config/spot/pkg.sh remove-fonts"
+back     = true
+keywords = "uninstall delete"
 
-[[page.remove.entry]]
-label = "  Cache"
-exec  = "arch-floatterm arch-installer arch-cache-clean"
+[[page.packages.entry]]
+label    = "  Clean cache"
+exec     = "arch-floatterm arch-installer arch-cache-clean"
+keywords = "free space delete"
+
+[[page.packages.entry]]
+heading = "Apps from websites"
+
+[[page.packages.entry]]
+label = "  Webapps"
+page  = "webapps"
 
 [page.webapps]
 title = "Webapps"
