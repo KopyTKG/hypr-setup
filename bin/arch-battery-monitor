@@ -1,0 +1,40 @@
+#!/bin/bash
+# arch-battery-monitor — warn when the battery runs low. Run by
+# arch-battery-monitor.timer (systemd/user) once a minute.
+#
+# Once at LOW percent and once more, urgently, at CRITICAL; warned again only
+# after charging or after rising back above LOW.
+# LOW, CRITICAL, POWER_SUPPLY_DIR and XDG_RUNTIME_DIR can be set from outside.
+
+LOW=${LOW:-15}
+CRITICAL=${CRITICAL:-7}
+supply=${POWER_SUPPLY_DIR:-/sys/class/power_supply}
+flag=${XDG_RUNTIME_DIR:?}/arch-battery-warned
+
+# The mean of the batteries; none, or none readable: nothing to say.
+total=0 count=0 discharging=0
+for battery in "$supply"/BAT*; do
+  [[ -r $battery/capacity ]] || continue
+  read -r level < "$battery/capacity"
+  [[ $level =~ ^[0-9]+$ ]] || continue
+  total=$((total + level)) count=$((count + 1))
+  [[ $(cat "$battery/status" 2>/dev/null) == Discharging ]] && discharging=1
+done
+(( count )) || exit 0
+level=$((total / count))
+
+if (( ! discharging || level > LOW )); then
+  rm -f -- "$flag"
+  exit 0
+fi
+want=low
+(( level <= CRITICAL )) && want=critical
+had=$(cat "$flag" 2>/dev/null)
+[[ $had == "$want" || $had == critical ]] && exit 0
+
+if [[ $want == critical ]]; then
+  notify-send -u critical -a battery "Battery almost empty: ${level}%" "Plug in now." || exit 1
+else
+  notify-send -u critical -a battery "Battery low: ${level}%" "Plug in soon." || exit 1
+fi
+echo "$want" > "$flag"

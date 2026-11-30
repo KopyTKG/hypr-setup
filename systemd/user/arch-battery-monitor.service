@@ -1,0 +1,7 @@
+[Unit]
+Description=Warn when the battery is low
+
+[Service]
+Type=oneshot
+# Full path: systemd user services don't inherit the interactive-shell PATH.
+ExecStart=%h/.local/bin/arch-battery-monitor

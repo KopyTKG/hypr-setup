@@ -22,6 +22,7 @@ applications/              .desktop launchers linked into ~/.local/share/applica
 plymouth-theme-arch-stone/ boot/shutdown splash (Arch logo on stone-950)
 sddm-theme-stone/          Qt6 login-screen theme
 swayosd/                   audio/brightness OSD
+hyprland-preview-share-picker/  the window shown when an app asks to share the screen
 uwsm/                      session environment (PATH, TERMINAL, EDITOR, mise)
 waybar/                    status bar + tray-menu CSS
 bash/                      interactive bash config — boot .bashrc + 8 topic files (env, shell opts, aliases, dev stack, utils, tools, prompt)
@@ -168,6 +169,7 @@ All under `bin/`, linked into `~/.local/bin/`. Examples:
 
 | script                          | purpose                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
+| `arch-battery-monitor`          | warns at 15 % and 7 % battery (`arch-battery-monitor.timer`, once a minute) |
 | `arch-pacman-install`           | fzf-pick official-repo packages; `shelly install standard`         |
 | `arch-aur-install`              | fzf-pick AUR packages; `shelly install aur` (shows each PKGBUILD)  |
 | `arch-pacman-remove`            | fzf-pick installed package(s); `shelly remove standard`            |

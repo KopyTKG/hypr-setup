@@ -1,8 +1,8 @@
 # Third-party licenses
 
 Parts of this repository come from [Omarchy](https://github.com/basecamp/omarchy), or were adapted from it:
-among them `chromium/extensions/copy-url/`, images and the script in `plymouth-theme-arch-stone/` and
-the layout in `mako/config`. Its license:
+among them `chromium/extensions/copy-url/`, images and the script in `plymouth-theme-arch-stone/` the
+layout in `mako/config` and in `hyprland-preview-share-picker/style.css`. Its license:
 
 ```
 Copyright (c) David Heinemeier Hansson

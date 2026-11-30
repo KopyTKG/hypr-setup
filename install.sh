@@ -24,7 +24,7 @@ link_to() {
 }
 
 cyan "[1/7] Link config dirs into ~/.config/"
-for name in kitty arch-menu btop environment.d fastfetch fish hypr mako nvim swayosd uwsm waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser yazi; do
+for name in kitty arch-menu btop environment.d fastfetch fish hypr hyprland-preview-share-picker mako nvim swayosd uwsm waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser yazi; do
   link_to "$REPO/$name" "$HOME/.config/$name"
 done
 
@@ -110,9 +110,11 @@ if [[ -d "$REPO/systemd/user" ]]; then
     link_to "$unit" "$HOME/.config/systemd/user/$(basename "$unit")"
   done
   systemctl --user daemon-reload 2>/dev/null || true
-  systemctl --user enable --now arch-update-check.timer 2>/dev/null \
-    && gray "  arch-update-check.timer enabled" \
-    || gray "  arch-update-check.timer: enable failed (check 'systemctl --user status arch-update-check.timer')"
+  for timer in arch-update-check.timer arch-battery-monitor.timer; do
+    systemctl --user enable --now "$timer" 2>/dev/null \
+      && gray "  $timer enabled" \
+      || gray "  $timer: enable failed (check 'systemctl --user status $timer')"
+  done
 fi
 
 # GTK / libadwaita theme
