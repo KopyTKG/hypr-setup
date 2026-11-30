@@ -1,0 +1,17 @@
+# One of the lines on stdin; the caller sets SPOT_TITLE and SPOT_PLACEHOLDER.
+# Used by pkg.sh for fonts and dev tools.
+
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type   = "list"
+id     = "pick"
+match  = "smart"
+stdin  = true
+height = 460
+
+[submit]
+stdout = "{pick}"

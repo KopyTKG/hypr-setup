@@ -328,3 +328,9 @@
   outline: 2px solid #7aa2f7;
   outline-offset: 2px;
 }
+
+/* Tick boxes and the line saying what is ticked (pkg.toml, pick-many.toml). */
+.spot-checked { font-size: 9pt; color: #a6c8ff; margin: 4px 2px 0 2px; }
+.spot-check { margin-left: 10px; }
+.spot-check check { border-radius: 4px; border: 1px solid #78716c; background: transparent; min-width: 14px; min-height: 14px; }
+.spot-check check:checked { background: #a6c8ff; border-color: #a6c8ff; color: #1c1917; }

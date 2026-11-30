@@ -1,0 +1,35 @@
+# Package search: type, and the repositories and the AUR are searched as you go.
+# Tab ticks packages, also across searches. Enter opens a terminal that installs
+# the ticked ones (or the selected one) with shelly (it asks for
+# your password, and shows an AUR package's PKGBUILD before building it).
+#
+#   spot ~/.config/spot/pkg.toml
+
+title    = "Search packages"
+anchor   = "center"
+width    = 760
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[[items]]
+type        = "apps"
+id          = "pkg"
+check       = true          # Tab ticks several; ticks stay across searches (spot >= 0.10.4)
+placeholder = "Type a package name or what it does…"
+height      = 460
+
+[apps]
+icon_size          = 32
+icon_size_selected = 32
+show_comment       = true
+
+[[sources]]
+name      = "packages"
+default   = true             # everything typed is the search
+icon      = "system-software-install"
+exec      = "~/.config/spot/pkg.sh search {query}"
+activate  = "~/.config/spot/pkg.sh activate {value}"
+min_chars = 2
+delay     = 400              # the AUR is asked over the network: not on every key
+timeout   = 10000

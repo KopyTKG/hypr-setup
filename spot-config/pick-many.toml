@@ -1,0 +1,18 @@
+# Like pick.toml with tick boxes: Tab (or Space) ticks, Enter prints every ticked
+# line, or the selected one. Used by pkg.sh for fonts and removals.
+
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type   = "list"
+id     = "pick"
+match  = "smart"
+check  = true
+stdin  = true
+height = 460
+
+[submit]
+stdout = "{pick}"

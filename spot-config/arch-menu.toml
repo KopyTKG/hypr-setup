@@ -170,109 +170,41 @@ page = "webapps"
 title = "Install"
 
 [[page.install.entry]]
-label = "  Pacman"
-exec = "arch-floatterm arch-installer arch-pacman-install"
-
-[[page.install.entry]]
-label = "  AUR"
-exec = "arch-floatterm arch-installer arch-aur-install"
+label = "  Packages"
+exec  = "spot ~/.config/spot/pkg.toml"
+back  = true
 
 [[page.install.entry]]
 label = "  Dev tools"
-exec = "arch-floatterm arch-installer arch-mise-install"
+exec  = "~/.config/spot/pkg.sh tools"
+back  = true
 
 [[page.install.entry]]
 label = "  Fonts"
-page = "install-font"
-
-[page.install-font]
-title = "Fonts"
-
-[[page.install-font.entry]]
-label = "  Cascadia Mono"
-terminal = "shelly install standard ttf-cascadia-mono-nerd"
-hold = true
-
-[[page.install-font.entry]]
-label = "  Meslo LG Mono"
-terminal = "shelly install standard ttf-meslo-nerd"
-hold = true
-
-[[page.install-font.entry]]
-label = "  Fira Code"
-terminal = "shelly install standard ttf-firacode-nerd"
-hold = true
-
-[[page.install-font.entry]]
-label = "  Victor Mono"
-terminal = "shelly install standard ttf-victor-mono-nerd"
-hold = true
-
-[[page.install-font.entry]]
-label = "  Bitstream Vera"
-terminal = "shelly install standard ttf-bitstream-vera-mono-nerd"
-hold = true
-
-[[page.install-font.entry]]
-label = "  Iosevka"
-terminal = "shelly install standard ttf-iosevka-nerd"
-hold = true
+exec  = "~/.config/spot/pkg.sh fonts"
+back  = true
 
 [page.remove]
 title = "Remove"
 
 [[page.remove.entry]]
-label = "  Pacman"
-exec = "arch-floatterm arch-installer arch-pacman-remove"
-
-[[page.remove.entry]]
-label = "  AUR"
-exec = "arch-floatterm arch-installer arch-aur-remove"
+label = "  Packages"
+exec  = "~/.config/spot/pkg.sh remove"
+back  = true
 
 [[page.remove.entry]]
 label = "  Dev tools"
-exec = "arch-floatterm arch-installer arch-mise-remove"
+exec  = "~/.config/spot/pkg.sh remove-tools"
+back  = true
 
 [[page.remove.entry]]
 label = "  Fonts"
-page = "remove-font"
+exec  = "~/.config/spot/pkg.sh remove-fonts"
+back  = true
 
 [[page.remove.entry]]
 label = "  Cache"
-exec = "arch-floatterm arch-installer arch-cache-clean"
-
-[page.remove-font]
-title = "Fonts"
-
-[[page.remove-font.entry]]
-label = "  Cascadia Mono"
-terminal = "shelly remove standard --remove-config ttf-cascadia-mono-nerd"
-hold = true
-
-[[page.remove-font.entry]]
-label = "  Meslo LG Mono"
-terminal = "shelly remove standard --remove-config ttf-meslo-nerd"
-hold = true
-
-[[page.remove-font.entry]]
-label = "  Fira Code"
-terminal = "shelly remove standard --remove-config ttf-firacode-nerd"
-hold = true
-
-[[page.remove-font.entry]]
-label = "  Victor Mono"
-terminal = "shelly remove standard --remove-config ttf-victor-mono-nerd"
-hold = true
-
-[[page.remove-font.entry]]
-label = "  Bitstream Vera"
-terminal = "shelly remove standard --remove-config ttf-bitstream-vera-mono-nerd"
-hold = true
-
-[[page.remove-font.entry]]
-label = "  Iosevka"
-terminal = "shelly remove standard --remove-config ttf-iosevka-nerd"
-hold = true
+exec  = "arch-floatterm arch-installer arch-cache-clean"
 
 [page.webapps]
 title = "Webapps"
