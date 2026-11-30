@@ -180,9 +180,10 @@ exec     = "arch-floatterm yazi yazi"
 keywords = "yazi folders"
 
 [[page.system.entry]]
-label    = "  Open with…"
-dialog   = "open-file.toml"
-keywords = "default application mime file type"
+label    = "  Default apps"
+exec     = "~/.config/spot/default-apps.sh"
+back     = true
+keywords = "open with application mime file type browser editor viewer"
 
 [[page.system.entry]]
 heading = "Machine"

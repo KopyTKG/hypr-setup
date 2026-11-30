@@ -1,0 +1,24 @@
+# The tree of formats and extensions (default-apps.sh prints "GROUP<TAB>ROW"
+# lines). Groups start folded: Enter or Right opens one, Left folds it, and typing
+# searches inside folded ones too.
+
+title    = "Default apps"
+anchor   = "center"
+width    = 620
+style    = "spot.css"
+keyboard = "exclusive"
+
+[opacity]
+outside = 100
+
+[[items]]
+type        = "list"
+id          = "pick"
+# Plain substring: with long type names, scattered letters would match nearly all.
+match       = "contains"
+collapsible = true
+stdin       = true
+height      = 520
+
+[submit]
+stdout = "{pick}"

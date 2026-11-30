@@ -29,7 +29,9 @@ edit    = [{ run = 'nvim "$@"',                         desc = "nvim",          
 pdf     = [{ run = 'zathura "$@"',                      desc = "zathura",           orphan = true, for = "unix" }]
 image   = [{ run = 'swayimg "$@"',                      desc = "swayimg",           orphan = true, for = "unix" }]
 play    = [{ run = 'mpv "$@"',                          desc = "mpv",               orphan = true, for = "unix" }]
-extract = [{ run = 'ouch decompress --yes "$@"',        desc = "Extract here (ouch)",             for = "unix" }]
+# Archives (yazi/archive.sh): Enter walks inside; extracting makes a folder of its own.
+browse  = [{ run = '~/.config/yazi/archive.sh open "$1"',    desc = "Look inside",          block = true, for = "unix" }]
+extract = [{ run = '~/.config/yazi/archive.sh extract "$@"', desc = "Extract to a folder",  block = true, for = "unix" }]
 browser = [{ run = 'chromium "$@"',                     desc = "Chromium",          orphan = true, for = "unix" }]
 
 [open]
@@ -39,7 +41,7 @@ prepend_rules = [
   { mime = "image/*",                  use = ["image", "browser", "reveal"] },
   { mime = "video/*",                  use = ["play", "reveal"] },
   { mime = "audio/*",                  use = ["play", "reveal"] },
-  { mime = "application/{zip,x-tar,gzip,x-bzip*,x-xz,zstd,x-7z-compressed,vnd.rar,x-rar}", use = ["extract", "reveal"] },
+  { mime = "application/{zip,x-tar,gzip,x-bzip*,x-xz,zstd,x-7z-compressed,vnd.rar,x-rar}", use = ["browse", "extract", "reveal"] },
   { url = "*.html",                    use = ["browser", "edit"] },
 ]
 

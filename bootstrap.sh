@@ -99,7 +99,7 @@ PACMAN_PKGS=(
   qrencode                       # spot-config/qr.toml
   # yazi power-ups: image/PDF/video previews (kitty graphics protocol + chafa fallback + ffmpegthumbnailer + poppler),
   # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag)
-  chafa ffmpegthumbnailer ouch 7zip glow mediainfo perl-image-exiftool ripdrag
+  chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool ripdrag
   # installer/migrator helpers
   mise snapper
   # LTS kernel (in addition to whatever the user pacstrapped with)

@@ -139,17 +139,29 @@ EOF
 done
 gray "  gtk-3.0 + gtk-4.0 settings.ini written"
 
+# A default of ours, only for types you have not chosen an application for
+# (menu → System → Default apps): running install.sh again keeps your choices.
+unset_default() { # <desktop file> <type>...
+  local app=$1 t list=${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list types=()
+  shift
+  for t in "$@"; do
+    awk -v t="$t" '/^\[/ { s = $0 } s == "[Default Applications]" && index($0, t "=") == 1 { found = 1 } END { exit !found }' "$list" 2>/dev/null ||
+      types+=("$t")
+  done
+  (( ${#types[@]} == 0 )) || xdg-mime default "$app" "${types[@]}"
+}
+
 # Route folders / PDFs / images at yazi, zathura and swayimg
 if command -v xdg-mime >/dev/null 2>&1; then
-  xdg-mime default yazi.desktop inode/directory || true
-  xdg-mime default org.pwmt.zathura.desktop application/pdf application/epub+zip || true
-  xdg-mime default swayimg.desktop \
-    image/png image/jpeg image/gif image/webp image/bmp image/tiff image/x-xpixmap || true
-  # drop leftovers that point at removed KDE apps
+  # drop leftovers that point at removed KDE apps, before filling the gaps
   if [[ -f $HOME/.config/mimeapps.list ]]; then
     sed -i -E '/org\.kde\.(dolphin|okular|gwenview|ark|kcalc)/d' "$HOME/.config/mimeapps.list"
   fi
-  gray "  default apps → yazi / zathura / swayimg"
+  unset_default yazi.desktop inode/directory || true
+  unset_default org.pwmt.zathura.desktop application/pdf application/epub+zip || true
+  unset_default swayimg.desktop \
+    image/png image/jpeg image/gif image/webp image/bmp image/tiff image/x-xpixmap || true
+  gray "  default apps → yazi / zathura / swayimg (where none was chosen)"
 
   # Spreadsheets / office docs → OnlyOffice (else Krita hijacks text/csv, etc.)
   # Flatpak build preferred; the native onlyoffice-bin entry is the fallback.
@@ -160,7 +172,7 @@ if command -v xdg-mime >/dev/null 2>&1; then
     done
   done
   if [[ -n $onlyoffice ]]; then
-    xdg-mime default "$onlyoffice" \
+    unset_default "$onlyoffice" \
       text/csv application/csv text/comma-separated-values \
       application/vnd.oasis.opendocument.spreadsheet \
       application/vnd.openxmlformats-officedocument.spreadsheetml.sheet \
@@ -171,7 +183,7 @@ if command -v xdg-mime >/dev/null 2>&1; then
       application/vnd.oasis.opendocument.presentation \
       application/vnd.openxmlformats-officedocument.presentationml.presentation \
       application/vnd.ms-powerpoint || true
-    gray "  office docs / csv → onlyoffice"
+    gray "  office docs / csv → onlyoffice (where none was chosen)"
   fi
 fi
 

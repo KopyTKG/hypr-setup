@@ -38,8 +38,18 @@ desc = "Diff the hovered file with the selected one"
 
 [[mgr.prepend_keymap]]
 on   = ["c", "z"]
-run  = 'shell -- ouch compress "$@" "$(basename "$1").zip"'
-desc = "Compress the selection to a .zip here (ouch)"
+run  = 'shell --block -- ~/.config/yazi/archive.sh create "$@"'
+desc = "Compress the selection: zip, 7z, tar.*; password for zip and 7z"
+
+[[mgr.prepend_keymap]]
+on   = ["c", "x"]
+run  = 'shell --block -- ~/.config/yazi/archive.sh extract "$@"'
+desc = "Extract the selected archives, each into its own folder"
+
+[[mgr.prepend_keymap]]
+on   = ["c", "u"]
+run  = 'shell --block -- ~/.config/yazi/archive.sh close'
+desc = "Close (unmount) the archives you looked into"
 
 [[mgr.prepend_keymap]]
 on   = "E"
@@ -95,3 +105,14 @@ desc = "Go to /tmp"
 on   = "<C-o>"
 run  = 'shell --orphan -- SPOT_TARGET="$1" SPOT_FOOTER="$(basename -- "$1")" spot ~/.config/spot/open-with.toml'
 desc = "Open with… (spot)"
+
+# SMB shares (yazi/smb.py): your list is ~/.config/smb-shares.conf, passwords in the keyring
+[[mgr.prepend_keymap]]
+on   = ["g", "s"]
+run  = 'shell --block -- ~/.config/yazi/smb.py connect'
+desc = "Connect to an SMB share (saved, new, or found on the network)"
+
+[[mgr.prepend_keymap]]
+on   = ["g", "u"]
+run  = 'shell --block -- ~/.config/yazi/smb.py disconnect'
+desc = "Disconnect an SMB share"

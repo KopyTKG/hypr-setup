@@ -1,0 +1,28 @@
+# Choose the application for a format: prints its desktop id, opens nothing.
+# default-apps.sh sets SPOT_MIME (the format) and SPOT_TARGET (anything: it only
+# makes the list ordered, the default first; spot >= 0.10.10).
+
+title    = "Application"
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[opacity]
+outside = 100
+
+[apps]
+rank               = "mime"
+icon_size          = 32
+icon_size_selected = 32
+show_comment       = true
+frecency           = false
+
+[[items]]
+type        = "apps"
+id          = "app"
+height      = 520
+placeholder = "Search applications…"
+
+[submit]
+stdout = "{app}"
