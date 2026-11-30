@@ -7,11 +7,11 @@ local function bind(keys, action, desc, opts)
 end
 
 -- Menus
-bind("SUPER + SPACE", exec("arch-launch-apps"), "Launch apps")
-bind("ALT + F2", exec("arch-run-menu"), "Run a command")
+bind("SUPER + SPACE", exec("spot launcher"), "Launch apps")
+bind("ALT + F2", exec("spot run"), "Run a command")
 bind("SUPER + CTRL + E", exec("arch-emoji"), "Emoji picker")
-bind("SUPER + ESCAPE", exec("arch-power-menu"), "Power menu")
-bind("XF86PowerOff", exec("arch-power-menu"), "Power menu", { locked = true })
+bind("SUPER + ESCAPE", exec("spot ~/.config/spot/power.toml"), "Power menu")
+bind("XF86PowerOff", exec("spot ~/.config/spot/power.toml"), "Power menu", { locked = true })
 bind("XF86Calculator", exec("arch-floatterm arch-qalc qalc"), "Calculator")
 
 -- Aesthetics

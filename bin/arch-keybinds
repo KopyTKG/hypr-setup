@@ -130,13 +130,13 @@ PRETTY = {"cpu": "CPU", "network": "Network", "bluetooth": "Bluetooth", "battery
           "custom/firewall": "Firewall", "custom/idle-indicator": "Idle lock",
           "custom/notification-silencing-indicator": "Notifications", "custom/updates": "Updates",
           "hyprland/language": "Keyboard layout"}
-KNOWN = {"arch-power-menu": "Power menu", "arch-sockets": "Sockets table (every socket)",
+KNOWN = {"spot ~/.config/spot/power.toml": "Power menu", "arch-sockets": "Sockets table (every socket)",
          "arch-sockets --listening": "Sockets table (listening only)",
          "arch-firewall": "Firewall rules (add / delete / enable)",
          "arch-ufw": "Quick firewall toggle (enable / disable / reload)",
          "arch-toggle-idle": "Toggle locking on idle",
          "arch-toggle-notification-silencing": "Toggle silencing notifications",
-         "arch-update-check": "Check for updates now", "arch-keyboard": "Pick the keyboard layout",
+         "arch-update-check": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
          "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle": "Mute / unmute"}
 CLICKS = {"on-click": "CLICK", "on-click-right": "RIGHT CLICK", "on-click-middle": "MIDDLE CLICK",
           "on-scroll-up": "SCROLL UP", "on-scroll-down": "SCROLL DOWN"}

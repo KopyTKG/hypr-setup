@@ -1,9 +1,8 @@
-# Keyboard layout picker — tile picker matching kb_layout in hypr/input.conf.
+# Keyboard layout picker: tiles in the order of kb_layout in hypr/input.lua; the
+# values are 0-based indices into that list. Opens on the layout in use; Enter or
+# a click switches to the picked one. (Waybar: click on the language.)
 #
 #   spot ~/.config/spot/keyboard.toml
-#
-# Caller passes SPOT_DEFAULT=<index> via env to pre-select the current layout.
-# Values are 0-based indices into the kb_layout list.
 
 title    = "Keyboard Layout"
 anchor   = "center"
@@ -14,7 +13,9 @@ keyboard = "exclusive"
 [[items]]
 type    = "tiles"
 id      = "layout"
+current = "default"   # badged "active" (spot >= 0.10.13)
 columns = 2
+default_run = """hyprctl devices -j | jq -r '(([.keyboards[] | select(.main)] + .keyboards)[0].active_keymap // "") as $k | {"English (US)": "0", "Czech": "1"}[$k] // "0"'"""
 
 [[items.tiles]]
 icon  = "US"
@@ -25,4 +26,5 @@ icon  = "CZ"
 value = "1"
 
 [submit]
-stdout = "{layout}"
+exec  = 'hyprctl switchxkblayout all {layout} >/dev/null'
+spawn = true

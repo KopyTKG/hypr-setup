@@ -30,7 +30,7 @@ title = "Menu"
 
 [[page.main.entry]]
 label = "  Apps"
-exec = "arch-launch-apps"
+dialog = "launcher.toml"
 keywords = "launcher run program"
 
 [[page.main.entry]]
@@ -72,8 +72,7 @@ page = "work"
 
 [[page.main.entry]]
 label = "  Power"
-exec = "arch-power-menu"
-back = true
+dialog = "power.toml"
 keywords = "shutdown reboot restart logout suspend lock"
 
 [page.capture]
@@ -144,8 +143,7 @@ keywords = "background"
 
 [[page.display.entry]]
 label    = "  Nightlight temperature"
-exec     = "arch-nightlight"
-back     = true
+dialog   = "nightlight.toml"
 keywords = "kelvin"
 
 [page.system]

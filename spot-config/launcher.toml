@@ -1,4 +1,4 @@
-# App launcher (arch-launch-apps, SUPER+SPACE, Menu → Apps): spot's `apps` item
+# App launcher (spot launcher, SUPER+SPACE, Menu → Apps): spot's `apps` item
 # Type to search the installed applications (name first, then
 # comment / keywords / id; abbreviations work: "ff" finds Firefox), Enter launches.
 # A prefix hands the search to a command instead (the [[sources]] at the bottom):

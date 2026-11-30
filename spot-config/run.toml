@@ -1,4 +1,4 @@
-# Run bar (arch-run-menu, ALT+F2): just a search box. Type a command and it appears
+# Run bar (spot run, ALT+F2): just a search box. Type a command and it appears
 # below as "run: …" with completions from your PATH; Enter runs it (a terminal program
 # that fails at once is rerun in a terminal, see bin/arch-run-command). ">> htop" forces a
 # terminal. The list stays hidden until there is something to show. The same runner is the

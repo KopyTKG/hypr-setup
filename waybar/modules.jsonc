@@ -84,7 +84,7 @@
   },
   "custom/launcher": {
     "format": "",
-    "on-click": "arch-power-menu",
+    "on-click": "spot ~/.config/spot/power.toml",
     "tooltip": false
   },
   "custom/expand-icon": {
@@ -134,6 +134,6 @@
     "format": "{}",
     "format-cs": "CZ",
     "format-en": "US",
-    "on-click": "arch-keyboard"
+    "on-click": "spot ~/.config/spot/keyboard.toml"
   }
 }

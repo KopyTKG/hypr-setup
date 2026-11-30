@@ -52,7 +52,8 @@ label   = "Battery"
 type    = "tiles"
 id      = "battery"
 columns = 3
-default = "balanced"   # fallback; arch-power-menu sets SPOT_DEFAULT_BATTERY to the active profile
+default_run = "powerprofilesctl get"   # opens on the profile in use
+current = "default"   # badged "active" (spot >= 0.10.13)
 
 [[items.tiles]]
 icon  = ""
@@ -69,7 +70,21 @@ icon  = ""
 label = "Performance"
 value = "performance"
 
+# The three sections are separate; $SPOT_ACTIVE is the one last used.
 [submit]
-# One JSON object: {"_active":"battery","session":"lock","action":"logout","battery":"balanced"}.
-# _active = id of the tile section last used. arch-power-menu parses it with jq.
-format = "json"
+spawn = true
+exec  = '''
+case $SPOT_ACTIVE in
+  battery) powerprofilesctl set "$SPOT_VALUE_BATTERY"; exit ;;
+  session) action=$SPOT_VALUE_SESSION ;;
+  *)       action=$SPOT_VALUE_ACTION ;;
+esac
+sleep 0.5   # let the dialog leave the screen first
+case $action in
+  lock)     hyprlock ;;
+  suspend)  systemctl suspend ;;
+  logout)   uwsm stop ;;
+  restart)  systemctl reboot --no-wall ;;
+  shutdown) systemctl poweroff --no-wall ;;
+esac
+'''

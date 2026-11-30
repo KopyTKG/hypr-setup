@@ -241,7 +241,7 @@ while true; do
   [[ -z $choice ]] && exit 0
 
   case "$choice" in
-    nightlight) arch-nightlight ;;
+    nightlight) spot ~/.config/spot/nightlight.toml || true ;;
     reset)
       rm -f "$SAVE"
       hyprctl reload >/dev/null
