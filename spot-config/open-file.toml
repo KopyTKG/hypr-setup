@@ -1,0 +1,33 @@
+# Menu → System → Open with…: search for a file or folder under ~, then pick the
+# application for it (open-with.toml). The search is the launcher's "." source.
+
+title    = "Open with"
+anchor   = "center"
+width    = 720
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[opacity]
+outside = 100
+
+[apps]
+icon_size          = 32
+icon_size_selected = 32
+show_comment       = true
+
+[[items]]
+type        = "apps"
+id          = "file"
+placeholder = "Type a file or folder name…"
+height      = 460
+
+[[sources]]
+name      = "files"
+default   = true
+icon      = "text-x-generic"
+exec      = "arch-launcher-files {query}"
+# SPOT_QUERY is emptied: the file search must not become the search for an app.
+activate  = "SPOT_QUERY= SPOT_TARGET={value} SPOT_FOOTER={value} spot ~/.config/spot/open-with.toml"
+min_chars = 2
+delay     = 200

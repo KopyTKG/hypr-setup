@@ -90,3 +90,8 @@ desc = "Go to the mounted disks"
 on   = ["g", "t"]
 run  = "cd /tmp"
 desc = "Go to /tmp"
+
+[[mgr.prepend_keymap]]
+on   = "<C-o>"
+run  = 'shell --orphan -- SPOT_TARGET="$1" SPOT_FOOTER="$(basename -- "$1")" spot ~/.config/spot/open-with.toml'
+desc = "Open with… (spot)"

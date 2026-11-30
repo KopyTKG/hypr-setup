@@ -1,0 +1,38 @@
+# Open with (yazi: Ctrl+O): the current default first, then what says it can open
+# the file's type, then everything else. Enter opens; Ctrl+D or a right click
+# makes the highlighted app the default and stays. Needs spot >= 0.10.10.
+#
+#   SPOT_TARGET=file.md SPOT_FOOTER=file.md spot ~/.config/spot/open-with.toml
+
+title    = "Open with"
+anchor   = "center"
+width    = 640
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[opacity]
+outside = 100
+
+[apps]
+rank               = "mime"
+icon_size          = 32
+icon_size_selected = 48
+show_comment       = true
+
+[apps.launch]
+command  = "uwsm-app -- {exec}"
+terminal = "xdg-terminal-exec {exec}"
+
+# The app is in $SPOT_VALUE (its desktop id), the file's type in $SPOT_MIME.
+[actions]
+app = [
+  { label = "Set as default", key = "ctrl+d", stay = true, exec = 'xdg-mime default "$SPOT_VALUE.desktop" "$SPOT_MIME"' },
+]
+
+[[items]]
+type        = "apps"
+id          = "app"
+actions     = "app"
+height      = 460
+placeholder = "Search applications…"
