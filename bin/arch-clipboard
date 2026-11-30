@@ -1,6 +1,6 @@
 #!/bin/bash
-# arch-clipboard — clipboard history (SUPER+CTRL+V), replacing walker's clipboard
-# provider. History is kept by cliphist, fed by `wl-paste --watch` (started from
+# arch-clipboard — clipboard history (SUPER+CTRL+V)
+# History is kept by cliphist, fed by `wl-paste --watch` (started from
 # hypr/defaults/autostart.lua); this is the picker: a spot list, newest first.
 # Enter copies the entry back and pastes it into the focused window (Shift+Insert).
 #

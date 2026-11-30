@@ -12,7 +12,7 @@ DESKTOP_DIR="$HOME/.local/share/applications"
 
 # emit "Name<TAB>path" for every webapp .desktop
 list_webapps() {
-  grep -lE '^Exec=(arch-launch-webapp|omarchy-launch-webapp|omarchy-webapp-handler)' \
+  grep -lE '^Exec=arch-launch-webapp' \
     "$DESKTOP_DIR"/*.desktop 2>/dev/null \
   | while IFS= read -r f; do
       n=$(awk -F= '/^Name=/ { sub(/^Name=/, ""); print; exit }' "$f")

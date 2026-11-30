@@ -1,6 +1,6 @@
 # hypr-setup
 
-Personal Arch + Hyprland setup. Vanilla — no Omarchy/distro overlays. Tailwind **stone** monochrome palette across every UI surface; ANSI/syntax colors preserved.
+Personal Arch + Hyprland setup. Plain Arch, no distro overlays: start from a headless install. Tailwind **stone** monochrome palette across every UI surface; ANSI/syntax colors preserved.
 
 **Keybinds:** press **SUPER+F1** for every keybind (Hyprland, dialogs, shell, terminal, editor, waybar clicks, terminal UIs; type to filter), or read [`KEYBINDS.md`](KEYBINDS.md).
 
@@ -12,7 +12,7 @@ btop/                      stone theme
 bin/                       arch-* helper scripts (linked into ~/.local/bin)
 chromium/                  flags + system policy for browser theme color
 environment.d/             systemd user env (FZF_DEFAULT_OPTS, ...)
-fastfetch/                 system info (no Omarchy branding)
+fastfetch/                 system info
 hypr/                      Hyprland Lua config (hyprland.lua → defaults/ + personal overrides) + hyprlock/hypridle
 arch-menu/                 user-editable arch-menu config (bookmarks.conf, keybinds.conf)
 mako/                      notification daemon (stone-styled)
@@ -22,17 +22,17 @@ applications/              .desktop launchers linked into ~/.local/share/applica
 plymouth-theme-arch-stone/ boot/shutdown splash (Arch logo on stone-950)
 sddm-theme-stone/          Qt6 login-screen theme
 swayosd/                   audio/brightness OSD
+uwsm/                      session environment (PATH, TERMINAL, EDITOR, mise)
 waybar/                    status bar + tray-menu CSS
 bash/                      interactive bash config — boot .bashrc + 8 topic files (env, shell opts, aliases, dev stack, utils, tools, prompt)
 starship.toml              starship prompt (Tokyo Night, current dev stack)
 bootstrap.sh               vanilla Arch → desktop: yay, pacman/AUR, GPU pick, services, install.sh
 install.sh                 wire everything into ~/.config/, ~/.local/bin/, system theme
-arch-strip-omarchy-system.sh  one-shot system migrator (snapper snapshot, repo strip, AUR rebuild)
 ```
 
 ## Requirements
 
-Everything lives in `extra`, `multilib`, or `chaotic-aur`. The migrator (`arch-strip-omarchy-system.sh`) wires up `chaotic-aur` automatically; on a fresh box add it manually first.
+Start from a plain Arch install without a desktop (`base`, a user with `sudo`, network); `bootstrap.sh` does the rest. Packages come from `extra`, `multilib` and the AUR.
 
 **Hyprland session** — `hyprland` `hypridle` `hyprlock` `hyprpicker` `hyprshot` `hyprsunset` `uwsm` `xdg-desktop-portal-hyprland` `sddm` `hyprpolkitagent` `plymouth`
 
@@ -186,7 +186,6 @@ All under `bin/`, linked into `~/.local/bin/`. Examples:
 | `arch-wallpaper`                | Animated wallpaper: `mpvpaper` plays a video/GIF from `~/Videos/Wallpapers` over `swaybg`'s static image. Only on AC power by default (drops to the static image on battery; Menu → Toggle → *Wallpaper on battery* keeps it playing; `watch` daemon from autostart polls every 30 s) and paused while the wallpaper is covered. While the video runs, `swaybg` shows its first frame (so the loop point doesn't flash the static image); the lock screen shows a still frame. `pick` (Menu → Setup → Wallpaper), `set <file>`, `on` / `off`, `battery on|off|toggle`, `status` |
 | `arch-root`                     | `arch-root <reason> <command…>`: run a command as root through `sudo -A`, asking for the password in a **spot** dialog instead of the polkit agent (the dialog's footer shows `<reason>`). No dialog when sudo already has credentials. Used by `arch-sockets --root`, `arch-firewall` and `arch-ufw` |
 | `arch-sudo-askpass`             | The `SUDO_ASKPASS` helper behind `arch-root`: the spot password dialog, "Wrong password — try again" on a retry, never stores the password (unlike `arch-askpass`, which caches SSH key passphrases) |
-| `arch-webapp-migrate`           | Rewrites Omarchy-style web app launchers (`Exec=omarchy-launch-webapp <url>`) in `~/.local/share/applications` to `arch-launch-webapp <class> <url>` (+ `StartupWMClass`), keeping `.bak.<timestamp>` copies; run by `install.sh`, safe to repeat, `--dry-run` previews. The URLs stay in your files, not the repo |
 | `arch-mise-remove`              | fzf-pick installed mise tool@version; `mise uninstall`             |
 | `arch-webapp-install`           | gum prompt → desktop launcher for any URL via chromium `--app`     |
 | `arch-webapp-edit`              | Menu → Webapps → Edit. Pick a web app and change its name, URL or icon (favicon / icon URL / file); renaming also renames the file, icon and window class. Rewrites only Name/Comment/Exec/Icon/StartupWMClass, keeps the rest. Flags for scripts: `arch-webapp-edit <name> [--name N] [--url U] [--icon favicon\|URL\|FILE]`, `--list` |
@@ -207,29 +206,17 @@ Stone palette (`#0c0a09` bg, `#f5f5f4` border, `#fafaf9` fg, `#a8a29e` muted) is
 - **Waybar** — pill bg `rgba(28,25,23,0.7)` with `stone-100 @ 50%` border, matching tooltip + tray menu styles
 - **Terminal (kitty)** — stone chrome (`primary/cursor/selection/...`); ANSI 16 colors preserved (Tokyo Night)
 - **Btop / Mako / SwayOSD** — same chrome
-- **Fastfetch** — Arch logo, no Omarchy branding
+- **Fastfetch** — Arch logo
 - **Chromium / Brave** — `BrowserThemeColor = #0a0a0a` via Enterprise Policy
 - **SDDM** — `sddm-theme-stone` Qt6 theme (single password field, time/date, hostname); input is `radius: 8` (rounded-lg), border hidden idle / 1px stone-400 on focus
 - **Hyprlock** — same input treatment: `rounding = 16`, `outline_thickness = 1`, outer_color stone-400 (muted)
-- **Plymouth** — `arch-stone` (cloned omarchy script with stone-950 bg + Arch logo)
+- **Plymouth** — `arch-stone` (stone-950 background + Arch logo)
 - **Starship** — Tokyo Night accents (purple cwd, blue branch, yellow status); language modules for Java / Kotlin / .NET / Node / Go / Docker
-
-## System migrator
-
-`arch-strip-omarchy-system.sh` — one-shot script that:
-
-1. Snapper snapshot for rollback safety
-2. Switches SDDM session to `hyprland-uwsm`
-3. Removes the omarchy SDDM theme + repo branding
-4. Strips `[omarchy]` from `pacman.conf`, restores Arch mirrorlist
-5. Sets up `chaotic-aur`
-6. `yay -S`s the ~23 AUR packages we still need (with `xdg-terminal-exec` → `-git` rename handling)
 
 ## Conventions
 
-- `bin/arch-*` scripts are namespaced replacements for the previous `omarchy-*` calls
+- Helper scripts are `bin/arch-*`
 - Hyprland config is Lua (0.56+; the hyprlang `.conf` format is legacy). Validate with `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`; LSP stubs via `hypr/.luarc.json`. Scripts talk to it with `hyprctl dispatch 'hl.dsp.…'` / `hyprctl eval 'hl.config(…)'` — the old `dispatch <name> <args>` / `keyword` forms no longer work
-- Steam compatibility tools install path: `~/.steam/root/compatibilitytools.d/`
 - AMD requires `vulkan-radeon` + `lib32-vulkan-radeon` for Proton games (no RADV = no DXVK = no Unity)
 
 ## License

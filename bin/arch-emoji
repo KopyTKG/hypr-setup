@@ -1,10 +1,10 @@
 #!/bin/bash
-# arch-emoji — emoji picker (SUPER+CTRL+E), replacing walker's symbols provider.
+# arch-emoji — emoji picker (SUPER+CTRL+E).
 #
 # Unicode's emoji list in a collapsible spot list: one folded group per category
 # (Smileys & Emotion, Animals & Nature, ...). Typing searches inside every group
 # ("grin", "heart eyes", "flag cz"); Enter copies the emoji and pastes it into the
-# focused window (Shift+Insert, the same as walker did).
+# focused window (Shift+Insert).
 #
 #   arch-emoji           the picker
 #   arch-emoji list      print the rows (GROUP<TAB>EMOJI  name) and exit

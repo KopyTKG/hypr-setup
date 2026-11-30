@@ -24,7 +24,7 @@ link_to() {
 }
 
 cyan "[1/7] Link config dirs into ~/.config/"
-for name in kitty arch-menu btop environment.d fastfetch fish hypr mako nvim swayosd waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser yazi; do
+for name in kitty arch-menu btop environment.d fastfetch fish hypr mako nvim swayosd uwsm waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser yazi; do
   link_to "$REPO/$name" "$HOME/.config/$name"
 done
 
@@ -34,14 +34,6 @@ if command -v ya >/dev/null 2>&1; then
     && gray "  yazi plugins installed (ya pkg install)" \
     || gray "  ya pkg install failed (offline? run it in ~/.config/yazi)"
 fi
-
-# Alacritty, walker and elephant are gone (kitty and spot replaced them): drop their
-# config links if they still point into this repo.
-for old in alacritty walker elephant; do
-  if [[ -L $HOME/.config/$old && $(readlink "$HOME/.config/$old") == "$REPO/$old" ]]; then
-    rm "$HOME/.config/$old" && gray "  removed the old ~/.config/$old link"
-  fi
-done
 
 cyan "[2/7] Link standalone config files"
 link_to "$REPO/spot-config"                  "$HOME/.config/spot"
@@ -81,19 +73,6 @@ for f in "$REPO/applications"/*.desktop; do
   [[ -e $f ]] || continue
   link_to "$f" "$HOME/.local/share/applications/$(basename "$f")"
 done
-
-# Omarchy leftovers in ~/.local/share/applications:
-# - "Disk Usage.desktop" ran `dust -r` in a fake TUI.float terminal (xdg-terminal-exec
-#   ignores that class); applications/arch-disk.desktop replaces it. Only the
-#   Omarchy one is moved aside, identified by its command.
-legacy="$HOME/.local/share/applications/Disk Usage.desktop"
-if [[ -f $legacy && ! -L $legacy ]] && grep -q 'dust -r' "$legacy" && grep -q 'TUI\.float' "$legacy"; then
-  mv "$legacy" "$legacy.bak.$TS"
-  gray "    old Disk Usage launcher → $legacy.bak.$TS"
-fi
-# - web apps that still call omarchy-launch-webapp (it only resolves while
-#   ~/.local/share/omarchy/bin is on PATH) -> arch-launch-webapp. Idempotent.
-"$REPO/bin/arch-webapp-migrate" || red "  (webapp launcher migration failed; run arch-webapp-migrate by hand)"
 
 # spot itself is the spot-bin AUR package (installed by bootstrap.sh); only its
 # config is linked above.

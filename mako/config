@@ -1,4 +1,4 @@
-# Layout / behavior (inlined from omarchy default)
+# Layout / behavior
 anchor=top-right
 group-by=app-name,summary,body
 default-timeout=5000
@@ -10,7 +10,7 @@ border-radius=12
 max-icon-size=32
 font=sans-serif 14px
 
-# Stone monochrome palette (matches waybar pills + walker)
+# Stone monochrome palette (matches waybar pills)
 text-color=#fafaf9
 border-color=#f5f5f4
 background-color=#1c1917

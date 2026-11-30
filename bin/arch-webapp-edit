@@ -8,7 +8,7 @@
 #   arch-webapp-edit --list           print  file<TAB>Name<TAB>URL  for every web app
 #
 # A "web app" is a launcher in ~/.local/share/applications whose Exec is
-# arch-launch-webapp (or the old omarchy-launch-webapp, which an edit migrates).
+# arch-launch-webapp.
 #
 # What an edit rewrites: Name, Comment (if it was the old name), Exec, Icon and
 # StartupWMClass. Everything else in the file (MimeType, actions, ...) is kept.
@@ -29,15 +29,13 @@ ok()  { printf '\033[32m✓\033[0m %s\n' "$*"; }
 slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g; s/^-\+//; s/-\+$//'; }
 trim() { local s=$1; s=${s#"${s%%[![:space:]]*}"}; printf '%s' "${s%"${s##*[![:space:]]}"}"; }
 
-is_webapp() { grep -qE '^Exec=.*(arch-launch-webapp|omarchy-launch-webapp)' "$1"; }
+is_webapp() { grep -q '^Exec=.*arch-launch-webapp' "$1"; }
 app_name()  { local n; n=$(grep -m1 '^Name=' "$1" | cut -d= -f2-); [[ -n $n ]] && printf '%s' "$n" || basename "${1%.desktop}"; }
 app_icon()  { grep -m1 '^Icon=' "$1" | cut -d= -f2-; }
 app_class() { sed -n 's/^Exec=arch-launch-webapp[[:space:]]\+\([^[:space:]]\+\).*/\1/p' "$1" | head -1; }
 app_url() {
   local line; line=$(grep -m1 '^Exec=' "$1")
-  if   [[ $line =~ arch-launch-webapp[[:space:]]+[^[:space:]]+[[:space:]]+([^[:space:]]+) ]]; then printf '%s' "${BASH_REMATCH[1]}"
-  elif [[ $line =~ omarchy-launch-webapp[[:space:]]+([^[:space:]]+) ]];                      then printf '%s' "${BASH_REMATCH[1]}"
-  fi
+  [[ $line =~ arch-launch-webapp[[:space:]]+[^[:space:]]+[[:space:]]+([^[:space:]]+) ]] && printf '%s' "${BASH_REMATCH[1]}"
 }
 
 list_apps() {

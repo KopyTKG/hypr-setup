@@ -1,7 +1,8 @@
 # Third-party licenses
 
 Parts of this repository come from [Omarchy](https://github.com/basecamp/omarchy), or were adapted from it:
-among them `chromium/extensions/copy-url/` and images in `plymouth-theme-arch-stone/`. Its license:
+among them `chromium/extensions/copy-url/`, images and the script in `plymouth-theme-arch-stone/` and
+the layout in `mako/config`. Its license:
 
 ```
 Copyright (c) David Heinemeier Hansson

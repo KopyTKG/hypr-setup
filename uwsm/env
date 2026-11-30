@@ -1,0 +1,13 @@
+# Environment of the graphical session, read by uwsm at login (POSIX sh).
+# Changes need a logout and login.
+
+export PATH="$HOME/.local/bin:$PATH"    # the arch-* helpers
+
+# The terminal keybindings and xdg-terminals.list rely on these.
+export TERMINAL=xdg-terminal-exec
+export EDITOR=nvim
+
+# mise-managed tools for programs started from the session (shells activate it themselves).
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate bash --shims)"
+fi

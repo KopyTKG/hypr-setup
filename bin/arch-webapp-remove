@@ -10,7 +10,7 @@ DESKTOP_DIR="$HOME/.local/share/applications"
 if (( $# == 0 )); then
   WEB_APPS=()
   while IFS= read -r -d '' file; do
-    if grep -qE '^Exec=.*(arch-launch-webapp|omarchy-launch-webapp|omarchy-webapp-handler)' "$file"; then
+    if grep -qE '^Exec=.*arch-launch-webapp' "$file"; then
       WEB_APPS+=("$(basename "${file%.desktop}")")
     fi
   done < <(find "$DESKTOP_DIR" -maxdepth 1 -name '*.desktop' -print0)

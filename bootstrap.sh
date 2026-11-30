@@ -1,5 +1,5 @@
 #!/bin/bash
-# bootstrap.sh — vanilla Arch (post-pacstrap, no DM/audio/Wayland) → full desktop.
+# bootstrap.sh — plain headless Arch (post-pacstrap, no DM/audio/Wayland) → full desktop.
 #
 # Phases:
 #   [0/6] sudo check + keepalive
@@ -78,6 +78,10 @@ PACMAN_PKGS=(
   qt6-wayland xorg-xwayland
   # bluetooth + wifi backends
   bluez bluez-utils iwd
+  # firewall (System -> Firewall; installed, not switched on) and power profiles (Power menu)
+  ufw power-profiles-daemon
+  # the launcher's "=" calculator (qalc), video player, zip files
+  libqalculate mpv unzip
   # fonts
   ttf-cascadia-mono-nerd
   # git / net basics
@@ -118,7 +122,11 @@ AUR_PKGS=(
   xdg-desktop-portal-termfilechooser
   # spot: TOML+CSS layer-shell dialog runtime (prebuilt release; spot-git builds from head)
   spot-bin
+  # package installs and removals (menu -> Packages, the `update` command)
+  shelly
 )
+# screen sharing's window picker (hypr/xdph.conf); skipped if any build of it is there
+command -v hyprland-preview-share-picker >/dev/null || AUR_PKGS+=(hyprland-preview-share-picker-git)
 yay -S --needed --noconfirm "${AUR_PKGS[@]}"
 
 # ============================================================================
@@ -197,6 +205,8 @@ enable_unit sddm.service
 enable_unit bluetooth.service
 enable_unit iwd.service
 enable_unit systemd-resolved.service
+enable_unit power-profiles-daemon.service
+enable_unit ufw.service            # does nothing until `ufw enable` (menu -> System -> Firewall)
 
 # Tell iwd to handle DHCP + DNS itself (so wifi just works after `iwctl connect`).
 IWD_CONF=/etc/iwd/main.conf
