@@ -224,6 +224,12 @@ exec  = "~/.config/spot/pkg.sh fonts"
 back  = true
 
 [[page.packages.entry]]
+label    = "  Install kernels"
+exec     = "~/.config/spot/kernels.sh install"
+back     = true
+keywords = "kernel lts zen hardened realtime"
+
+[[page.packages.entry]]
 heading = "Remove"
 
 [[page.packages.entry]]
@@ -248,6 +254,12 @@ keywords = "uninstall delete"
 label    = "  Clean cache"
 exec     = "arch-floatterm arch-installer arch-cache-clean"
 keywords = "free space delete"
+
+[[page.packages.entry]]
+label    = "  Remove kernels"
+exec     = "~/.config/spot/kernels.sh remove"
+back     = true
+keywords = "uninstall delete kernel lts zen"
 
 [[page.packages.entry]]
 heading = "Apps from websites"

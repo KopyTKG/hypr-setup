@@ -1,0 +1,20 @@
+# Like pick-many.toml, with a detail under each name: rows are "NAME<TAB>DETAIL",
+# the name bold (spot >= 0.10.7). Prints the ticked names, or the selected one.
+# Used by kernels.sh.
+
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type    = "list"
+id      = "pick"
+match   = "smart"
+check   = true
+details = true
+stdin   = true
+height  = 460
+
+[submit]
+stdout = "{pick}"

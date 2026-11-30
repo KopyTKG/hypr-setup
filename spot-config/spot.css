@@ -342,3 +342,8 @@
 .spot-actions-popup > contents { padding: 4px; border-radius: 10px; }
 .spot-action { min-height: 26px; padding: 2px 10px; color: #e7e5e4; }
 .spot-action.spot-cursor, .spot-action:hover { background: #3a3531; }
+
+/* Two-line rows (pick-detail.toml): name bold, the rest dim under it. */
+.spot-detail .spot-app-name { font-weight: bold; }
+.spot-list row:selected .spot-detail .spot-app-name { font-size: 11pt; }
+.spot-list row:selected .spot-detail .spot-app-comment { font-size: 9pt; }
