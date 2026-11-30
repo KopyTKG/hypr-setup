@@ -93,6 +93,11 @@ exec = "hyprshot -m output"
 label = "  Color Picker"
 exec = "pkill hyprpicker || hyprpicker -a"
 
+[[page.capture.entry]]
+label = "  QR code"
+exec = "~/.config/spot/qr.sh"
+back = true
+
 [page.display]
 title = "Display"
 

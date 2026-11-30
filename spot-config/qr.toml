@@ -1,0 +1,39 @@
+# QR code from a line of text, with the last ones kept: Enter makes the code and
+# shows it in swayimg. Opened by qr.sh beside this file, which feeds the history:
+#
+#   ~/.config/spot/qr.sh                  needs qrencode and swayimg
+#
+# Type something new, or pick an earlier one with Up and Down and press Enter.
+# What is typed wins over the picked row. Wi-Fi codes with a password are not
+# remembered.
+#
+# Wi-Fi:  WIFI:T:WPA;S:<network>;P:<password>;;
+
+title    = "QR code"
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[[items]]
+type        = "field"
+id          = "text"
+placeholder = "New text or link…  (empty: the one picked below)"
+
+[[items]]
+type   = "list"
+id     = "past"
+label  = "Earlier"
+stdin  = true
+height = 240
+
+[[items]]
+type  = "button"
+id    = "clear"
+label = "Clear history"
+exec  = "~/.config/spot/qr.sh clear"
+close = true
+
+[submit]
+exec = "~/.config/spot/qr.sh make"
