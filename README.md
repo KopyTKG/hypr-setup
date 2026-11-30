@@ -145,7 +145,7 @@ Host *
 
 ## The menu (SUPER+ALT+SPACE)
 
-One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.5): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · System · Packages · Config · Links · Remote · Work · Power**.
+One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.9): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · System · Packages · Config · Links · Remote · Work · Power**.
 
 Typing shows the matches on the page first, then those on pages below it with the way to them (*Packages › Install fonts*), also by words that are not shown (`uninstall`, `screenshot`). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Toggle, Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page packages ~/.config/spot/arch-menu.toml` opens one page.
 

@@ -1,4 +1,4 @@
-# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.5).
+# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.9).
 #
 #   spot arch-menu.toml                  the menu
 #   spot --page packages arch-menu.toml     one page of it
@@ -39,8 +39,7 @@ page = "capture"
 
 [[page.main.entry]]
 label = "  Toggle"
-exec = "spot ~/.config/spot/quick.toml"
-back = true
+dialog = "quick.toml"
 keywords = "waybar nightlight idle notifications touchpad gaps transparency"
 
 [[page.main.entry]]
@@ -208,8 +207,7 @@ heading = "Install"
 
 [[page.packages.entry]]
 label    = "  Search"
-exec     = "spot ~/.config/spot/pkg.toml"
-back     = true
+dialog   = "pkg.toml"
 keywords = "install packages pacman aur"
 
 [[page.packages.entry]]
