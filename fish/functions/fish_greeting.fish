@@ -1,7 +1,12 @@
 function fish_greeting --description 'Welcome banner + dev-stack / mise summary'
-    echo
-    echo "🚀 Welcome back, Kopy!"
-    echo
+    # the image logo needs kitty's graphics protocol (not there on a TTY or over SSH)
+    if set -q KITTY_WINDOW_ID
+        # spinning logo: kitty loops the GIF itself. kitty-icat clears the screen and
+        # scrollback first, so only the greeting uses it; plain `fastfetch` stays still
+        fastfetch --logo-type kitty-icat --logo ~/.config/fastfetch/arch-spin.gif
+    else
+        fastfetch --logo-type builtin --logo arch
+    end
     echo "Dev Stack Ready:"
     type -q java     && echo "  ✓ Java "(java -version 2>&1 | head -n1 | awk -F'"' '{print $2}')
     type -q kotlin   && echo "  ✓ Kotlin "(kotlin -version 2>&1 | awk '{print $3}')
