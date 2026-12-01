@@ -1,0 +1,14 @@
+# Over Obsidian's own entry: files are handed to it as obsidian:// addresses
+# (bin/arch-obsidian-open), the only way it opens one.
+[Desktop Entry]
+Name=Obsidian
+Comment=Notes
+# Hidden where Obsidian is not installed.
+TryExec=/var/lib/flatpak/exports/bin/md.obsidian.Obsidian
+Exec=arch-obsidian-open %u
+Icon=md.obsidian.Obsidian
+Terminal=false
+Type=Application
+StartupWMClass=md.obsidian.Obsidian
+MimeType=application/pdf;text/markdown;application/x-obsidian-canvas;application/x-obsidian-base;x-scheme-handler/obsidian;
+Categories=Office;

@@ -1,0 +1,35 @@
+#!/bin/bash
+# arch-obsidian-open [file | URL] — open a file in Obsidian (applications/
+# md.obsidian.Obsidian.desktop points here).
+#
+# Obsidian ignores a plain file path: it opens a file only through an
+# obsidian:// address, and only one inside a vault it knows. Any other file goes to
+# Typora, or nvim in a terminal. Without an argument, Obsidian just starts.
+
+APP=md.obsidian.Obsidian
+conf=${OBSIDIAN_CONFIG:-$HOME/.var/app/$APP/config/obsidian/obsidian.json}
+
+run() { exec flatpak run "$APP" "$@"; }
+decode() { local s=${1//\\/\\\\}; printf '%b' "${s//%/\\x}"; }
+
+arg=${1:-}
+case $arg in
+  "")           run ;;
+  obsidian://*) run "$arg" ;;
+  file://*)     arg=${arg#file://}; arg=$(decode "/${arg#*/}") ;;
+esac
+
+file=$(readlink -f -- "$arg")
+[[ -f $file ]] || { notify-send -a Obsidian "Obsidian" "No such file: $arg"; exit 1; }
+
+inside=
+while IFS= read -r vault; do
+  vault=$(readlink -f -- "$vault") && [[ -n $vault && $file == "$vault"/* ]] && { inside=1; break; }
+done < <(jq -r '.vaults[]?.path // empty' "$conf" 2>/dev/null)
+
+if [[ -z $inside ]]; then
+  # Obsidian cannot open a loose file: an editor that can does it instead.
+  command -v typora >/dev/null 2>&1 && exec typora "$file"
+  exec xdg-terminal-exec nvim "$file"
+fi
+run "obsidian://open?path=$(jq -rn --arg p "$file" '$p | @uri')"

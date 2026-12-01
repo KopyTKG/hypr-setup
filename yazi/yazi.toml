@@ -24,15 +24,16 @@ image_alloc    = 536870912          # 512 MiB for big images
 suppress_preload = false
 
 # --- openers: what Enter opens (the KDE apps are gone) ------------------------
+# %h / %s, never inside quotes (see the top of keymap.toml).
 [opener]
-edit    = [{ run = 'nvim "$@"',                         desc = "nvim",              block  = true, for = "unix" }]
-pdf     = [{ run = 'zathura "$@"',                      desc = "zathura",           orphan = true, for = "unix" }]
-image   = [{ run = 'swayimg "$@"',                      desc = "swayimg",           orphan = true, for = "unix" }]
-play    = [{ run = 'mpv "$@"',                          desc = "mpv",               orphan = true, for = "unix" }]
+edit    = [{ run = 'nvim %s',                         desc = "nvim",              block  = true, for = "unix" }]
+pdf     = [{ run = 'zathura %s',                      desc = "zathura",           orphan = true, for = "unix" }]
+image   = [{ run = 'swayimg %s',                      desc = "swayimg",           orphan = true, for = "unix" }]
+play    = [{ run = 'mpv %s',                          desc = "mpv",               orphan = true, for = "unix" }]
 # Archives (yazi/archive.sh): Enter walks inside; extracting makes a folder of its own.
-browse  = [{ run = '~/.config/yazi/archive.sh open "$1"',    desc = "Look inside",          block = true, for = "unix" }]
-extract = [{ run = '~/.config/yazi/archive.sh extract "$@"', desc = "Extract to a folder",  block = true, for = "unix" }]
-browser = [{ run = 'chromium "$@"',                     desc = "Chromium",          orphan = true, for = "unix" }]
+browse  = [{ run = '~/.config/yazi/archive.sh open %s1',    desc = "Look inside",          block = true, for = "unix" }]
+extract = [{ run = '~/.config/yazi/archive.sh extract %s', desc = "Extract to a folder",  block = true, for = "unix" }]
+browser = [{ run = 'chromium %s',                     desc = "Chromium",          orphan = true, for = "unix" }]
 
 [open]
 prepend_rules = [

@@ -1,3 +1,7 @@
+# Files are named %h (hovered) and %s (selected, else hovered), which yazi quotes
+# itself. Never put them inside quotes: a file name would then be run as a command.
+# ("$1" and "$@" arrive empty since yazi 26.)
+
 # Extras on top of yazi's defaults (press ~ in yazi for the full list; these are
 # listed in arch-keybinds → Terminal UIs as well).
 
@@ -38,12 +42,12 @@ desc = "Diff the hovered file with the selected one"
 
 [[mgr.prepend_keymap]]
 on   = ["c", "z"]
-run  = 'shell --block -- ~/.config/yazi/archive.sh create "$@"'
+run  = 'shell --block -- ~/.config/yazi/archive.sh create %s'
 desc = "Compress the selection: zip, 7z, tar.*; password for zip and 7z"
 
 [[mgr.prepend_keymap]]
 on   = ["c", "x"]
-run  = 'shell --block -- ~/.config/yazi/archive.sh extract "$@"'
+run  = 'shell --block -- ~/.config/yazi/archive.sh extract %s'
 desc = "Extract the selected archives, each into its own folder"
 
 [[mgr.prepend_keymap]]
@@ -53,7 +57,7 @@ desc = "Close (unmount) the archives you looked into"
 
 [[mgr.prepend_keymap]]
 on   = "E"
-run  = 'shell -- nvim "$@"'
+run  = 'shell -- nvim %s'
 for  = "unix"
 block = true
 desc = "Edit with nvim"
@@ -66,7 +70,7 @@ desc = "lazygit in this folder"
 
 [[mgr.prepend_keymap]]
 on   = "<C-n>"
-run  = 'shell -- ripdrag -a -x "$@"'
+run  = 'shell -- ripdrag -a -x %s'
 orphan = true
 desc = "Drag the selection out into another window (ripdrag)"
 
@@ -103,7 +107,7 @@ desc = "Go to /tmp"
 
 [[mgr.prepend_keymap]]
 on   = "<C-o>"
-run  = 'shell --orphan -- SPOT_TARGET="$1" SPOT_FOOTER="$(basename -- "$1")" spot ~/.config/spot/open-with.toml'
+run  = 'shell --orphan -- ~/.config/yazi/open-with.sh %h'
 desc = "Open with… (spot)"
 
 # SMB shares (yazi/smb.py): your list is ~/.config/smb-shares.conf, passwords in the keyring
