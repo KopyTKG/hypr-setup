@@ -1,5 +1,6 @@
 #!/bin/bash
-# pkg.sh — installing and removing from spot: packages, fonts and mise dev tools.
+# pkg.sh — installing and removing from spot: packages (repositories, AUR,
+# Flatpak), fonts and mise dev tools.
 #
 #   pkg.sh remove                pick an installed package, remove it
 #   pkg.sh remove-fonts          the same, of the installed fonts
@@ -11,11 +12,11 @@
 #   pkg.sh fonts                 pick a font package, install it
 #   pkg.sh tools                 pick a mise tool, then a version, use it globally
 #   pkg.sh tool-install <tool> <version>   what that terminal runs
-#   pkg.sh search <words>        rows for spot: label<TAB>"standard|aur name"<TAB>comment
+#   pkg.sh search <words>        rows for spot: label<TAB>"standard|aur|flatpak name"<TAB>comment
 #   pkg.sh activate "<src> <name>"...  open a terminal that installs them with shelly
 #   pkg.sh install "<src> <name>"...   what that terminal runs
 #
-# Names and descriptions come from the repositories and the AUR, so they are text,
+# Names and descriptions come from the repositories, the AUR and Flathub, so they are text,
 # never part of a command: a name must look like a package name to be installed.
 
 self=$(readlink -f "$0")
@@ -23,6 +24,8 @@ LIMIT=30
 
 good_name() { [[ $1 =~ ^[a-zA-Z0-9@_+][a-zA-Z0-9@._+-]*$ ]]; }
 good_tool() { [[ $1 =~ ^[a-zA-Z0-9@_+][a-zA-Z0-9@._+:/-]*$ ]]; }
+# A Flatpak application id: reverse-DNS, at least three parts.
+good_app() { [[ $1 =~ ^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z0-9_][A-Za-z0-9_-]*){2,}$ ]]; }
 good_version() { [[ $1 =~ ^[a-zA-Z0-9_][a-zA-Z0-9._+-]*$ ]]; }
 
 # pick <title> <placeholder> [spot flags]: one of the lines on stdin
@@ -37,10 +40,10 @@ pick_many() {
 }
 
 # pairs "<source> <name>"... : fail unless every one is a package that can be
-# named; sets the arrays standard and aur.
+# named; sets the arrays standard, aur and flatpak.
 pairs() {
   local v source name rest
-  standard=() aur=()
+  standard=() aur=() flatpak=()
   (( $# )) || return 1
   for v in "$@"; do
     read -r source name rest <<<"$v"
@@ -48,12 +51,21 @@ pairs() {
     case $source in
       standard) standard+=("$name") ;;
       aur)      aur+=("$name") ;;
+      flatpak)  good_app "$name" || return 1; flatpak+=("$name") ;;
       *)        return 1 ;;
     esac
   done
 }
 
-# What is installed: what you asked for first, then what came as a dependency.
+# The Flatpak applications installed: "id  version  [Flatpak]  name".
+flatpak_rows() {
+  command -v flatpak >/dev/null 2>&1 || return 0
+  flatpak list --app --columns=application,version,name 2>/dev/null |
+    awk -F'\t' 'NF { printf "%s  %s  [Flatpak]  %s\n", $1, ($2 == "" ? "-" : $2), $3 }'
+}
+
+# What is installed: what you asked for first, then what came as a dependency;
+# Flatpak applications after.
 # "name  version", with [AUR] for packages no repository has.
 installed_rows() {
   local foreign
@@ -62,6 +74,7 @@ installed_rows() {
     awk -v foreign="$foreign" '
       BEGIN { split(foreign, a, " "); for (i in a) aur[a[i]] = 1 }
       { print $2 "  " $3 (aur[$2] ? "  [AUR]" : "") ($1 == 1 ? "  dependency" : "") }'
+  flatpak_rows
 }
 
 # source_of <name>: how shelly is to remove an installed package
@@ -72,10 +85,13 @@ remove_picked() {
   local rows name args=()
   [[ -n $2 ]] || { notify-send "$1" "nothing to remove"; return 0; }
   rows=$(pick_many "$1" "Type a name… (Tab ticks several)" <<<"$2") || return 0
-  while read -r name _; do
+  local row
+  while IFS= read -r row; do
+    read -r name _ <<<"$row"
     [[ -n $name ]] || continue
     good_name "$name" || { notify-send "$1" "not a package: $name"; return 1; }
-    args+=("$(source_of "$name") $name")
+    if [[ $row == *"  [Flatpak]"* ]]; then args+=("flatpak $name")
+    else args+=("$(source_of "$name") $name"); fi
   done <<<"$rows"
   (( ${#args[@]} )) || return 0
   exec uwsm-app -- xdg-terminal-exec "$self" uninstall "${args[@]}"
@@ -88,6 +104,25 @@ font_rows() {
       BEGIN { split(have, a, " "); for (i in a) got[a[i]] = 1 }
       { print (/nerd/ ? 0 : 1) "\t" $0 (got[$0] ? "  ✓ installed" : "") }' |
     sort -s -t$'\t' -k1,1n | cut -f2
+}
+
+# flatpak_search <words>: Flathub's catalogue (shelly keeps it), as rows.
+flatpak_search() {
+  local have
+  have=$(flatpak list --app --columns=application 2>/dev/null)
+  timeout 8 shelly search flatpak "$1" --json --limit "$LIMIT" 2>/dev/null |
+    jq -r --arg q "${1,,}" --arg have "$have" '
+      def clean: (. // "") | gsub("[[:cntrl:]]"; " ");
+      ($have | split("\n") | map({(.): true}) | add // {}) as $installed
+      | [.hits[]? | select(.type == "desktop-application" or .type == null)]
+      | sort_by(if (.name | ascii_downcase) == $q then 0 else 1 end)
+      | .[]
+      | [ (.name | clean) + "  [Flatpak]"
+            + (if .verification_verified then "  ✓ verified" else "" end)
+            + (if $installed[.app_id] then "  ✓ installed" else "" end),
+          "flatpak " + (.app_id | clean),
+          (.summary | clean) ]
+      | join("\t")'
 }
 
 # rows <source> <words>: shelly's JSON as rows; the exact name first, then the
@@ -116,23 +151,28 @@ case ${1:-} in
     [[ ${#words} -ge 2 && $words != -* ]] || exit 0
     # Both at once; the repositories are shown first.
     aur=$(mktemp "${XDG_RUNTIME_DIR:?}/pkg-XXXXXX") || exit 1
-    trap 'rm -f "$aur"' EXIT
+    flat=$(mktemp "${XDG_RUNTIME_DIR:?}/pkg-XXXXXX") || exit 1
+    trap 'rm -f "$aur" "$flat"' EXIT
     rows aur "$words" > "$aur" &
+    flatpak_search "$words" > "$flat" &
     rows standard "$words"
     wait
-    cat "$aur" ;;
+    cat "$flat" "$aur" ;;
   remove)       remove_picked "Remove package" "$(installed_rows)" ;;
   remove-fonts) remove_picked "Remove font" "$(installed_rows | grep -E '^(ttf|otf)-|^noto-fonts')" ;;
   uninstall)
     pairs "${@:2}" || { echo "pkg.sh: not a list of packages: ${*:2}" >&2; exit 2; }
     # Asked here, so that nothing rests on whether shelly asks too.
     echo "Remove, with the dependencies nothing else needs:"
-    printf '  %s\n' "${standard[@]}" "${aur[@]}" | grep -v '^ *$'
+    printf '  %s\n' "${standard[@]}" "${aur[@]}" "${flatpak[@]}" | grep -v '^ *$'
     (( ${#standard[@]} )) && echo "Their configuration files in /etc are removed as well (not for AUR packages)."
+    (( ${#flatpak[@]} )) && echo "A Flatpak's own data in ~/.var/app stays."
     read -r -p "[y/N] " yes
     [[ ${yes,,} == y ]] || exit 0
     if (( ${#standard[@]} )); then shelly remove standard --remove-config "${standard[@]}" || echo "shelly failed (exit $?)"; fi
     if (( ${#aur[@]} )); then shelly remove aur --cascade "${aur[@]}" || echo "shelly failed (exit $?)"; fi
+    for app in "${flatpak[@]}"; do shelly remove flatpak "$app" || echo "shelly failed (exit $?)"; done
+    (( ${#flatpak[@]} )) && { shelly purify flatpak --no-confirm >/dev/null 2>&1 || true; }
     echo; read -r -p "Press Enter to close." ;;
   remove-tools)
     rows=$(mise ls --installed 2>/dev/null | awk 'NF >= 2 { print $1 "@" $2 }' | sort -u)
@@ -199,6 +239,19 @@ case ${1:-} in
               "Votes: \(.NumVotes // 0)   Popularity: \(.Popularity // 0)",
               (if .OutOfDate then "Flagged out of date" else empty end),
               "Depends: \((.Depends // []) | join("  "))"' ;;
+      flatpak)
+        good_app "$name" || exit 0
+        timeout 8 shelly search flatpak "$name" --json --limit 10 2>/dev/null |
+          jq -r --arg n "$name" 'def clean: (. // "") | tostring | gsub("[[:cntrl:]]"; " ");
+            def size: if . == null then "?" elif . > 1048576 then "\((. / 1048576 | floor)) MiB" else "\((. / 1024 | floor)) KiB" end;
+            [.hits[]? | select(.app_id == $n)][0] // empty
+            | "Name: \(.name | clean)", "Id: \(.app_id)", "Source: Flatpak (\(.remote | clean))",
+              "Developer: \(.developer_name | clean)", "Verified: \(if .verification_verified then "yes" else "no" end)",
+              "Summary: \(.summary | clean)", "License: \(.project_license | clean)",
+              "Download: \(.download_size | size)   Installed: \(.installed_size | size)",
+              "", "Permissions:", ((.permissions // [])[] | "  " + clean)'
+        flatpak info -- "$name" >/dev/null 2>&1 && echo && echo "✓ installed: $(flatpak info -- "$name" 2>/dev/null | sed -n 's/^ *Version: //p' | head -n 1)"
+        exit 0 ;;
     esac
     pacman -Qq -- "$name" >/dev/null 2>&1 && echo && echo "✓ installed: $(pacman -Q -- "$name")" ;;
   activate)
@@ -208,6 +261,7 @@ case ${1:-} in
     pairs "${@:2}" || { echo "pkg.sh: not a list of packages: ${*:2}" >&2; exit 2; }
     if (( ${#standard[@]} )); then shelly install standard "${standard[@]}" || echo "shelly failed (exit $?)"; fi
     if (( ${#aur[@]} )); then shelly install aur "${aur[@]}" || echo "shelly failed (exit $?)"; fi
+    for app in "${flatpak[@]}"; do shelly install flatpak "$app" || echo "shelly failed (exit $?)"; done
     echo; read -r -p "Press Enter to close." ;;
   *) echo "usage: pkg.sh search <words> | fonts | tools | remove | remove-fonts | remove-tools (see the top of this file)" >&2; exit 2 ;;
 esac
