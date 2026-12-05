@@ -1,6 +1,11 @@
 [Unit]
 Description=Warn when the battery is low
 
+# Only in a graphical session: spot's daemon needs it, and a warning has no one
+# to show to before it.
+Requisite=graphical-session.target
+After=graphical-session.target
+
 [Service]
 Type=oneshot
 # Full path: systemd user services don't inherit the interactive-shell PATH.

@@ -4,4 +4,4 @@ version     = "1.0.0"
 description = "Available updates for the bar, from the count arch-update-check leaves in ~/.cache"
 
 [permissions.read]
-"~/.cache/arch-updates" = "the number of updates arch-update-check found, by source"
+"~/.cache/arch-update-check" = "the number of updates arch-update-check found, by source"

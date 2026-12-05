@@ -61,10 +61,11 @@ local function text()
   end
   level = math.floor(level / #bs)
   local parts = { ("Battery %d%%"):format(level) }
-  if watts > 0.05 and now > 0 then
+  -- Below half a watt the time is noise (hundreds of hours): not said.
+  if watts >= 0.5 and now > 0 and (discharging or charging) then
     if discharging then
       parts[#parts + 1] = hm(now / watts) .. " left"
-    elseif charging and full > now then
+    elseif full > now then
       parts[#parts + 1] = hm((full - now) / watts) .. " to full"
     end
     parts[#parts + 1] = ("%.1fW"):format(watts)
@@ -76,8 +77,9 @@ local function text()
   return table.concat(parts, " · ")
 end
 
+-- Whether the notification went out.
 local function tell(title, body)
-  pcall(function() spot.act("notify.send", { title = title, body = body }) end)
+  return (pcall(function() spot.act("notify.send", { title = title, body = body }) end))
 end
 
 -- What was warned of since the battery was last fine: nil, "low" or "critical".
@@ -99,11 +101,14 @@ spot.on("check", function()
   end
   local want = level <= CRITICAL and "critical" or "low"
   if warned == want or warned == "critical" then return want end
+  local sent
   if want == "critical" then
-    tell(("Battery almost empty: %d%%"):format(level), "Plug in now.")
+    sent = tell(("Battery almost empty: %d%%"):format(level), "Plug in now.")
   else
-    tell(("Battery low: %d%%"):format(level), "Plug in soon.")
+    sent = tell(("Battery low: %d%%"):format(level), "Plug in soon.")
   end
+  -- One that did not go out (mako not up yet) is tried again next minute.
+  if not sent then error("the warning could not be sent") end
   warned = want
   return want
 end)

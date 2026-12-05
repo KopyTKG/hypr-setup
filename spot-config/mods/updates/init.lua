@@ -6,16 +6,17 @@
 --
 -- The count itself is arch-update-check's (checkupdates, yay, flatpak, shelly:
 -- network and package databases, run by arch-update-check.timer): this mod
--- only reads the five lines it caches, total, pacman, AUR, flatpak, AppImage.
+-- only reads the five lines it caches in ~/.cache/arch-update-check/count:
+-- total, pacman, AUR, flatpak, AppImage.
 local SOURCES = { "pacman", "AUR", "flatpak", "AppImage" }
 
 spot.value("bar", { every = 60000 }, function()
-  local text = spot.read("~/.cache/arch-updates")
-  if not text then return { text = "" } end   -- not checked yet
+  local text = spot.read("~/.cache/arch-update-check/count")
+  if not text then return "" end   -- not checked yet; "" hides the module
   local n = {}
   for l in text:gmatch("[^\n]+") do n[#n + 1] = tonumber(l) or 0 end
   local total = n[1] or 0
-  if total <= 0 then return { text = "" } end
+  if total <= 0 then return "" end
   local tip = { total .. " update(s) available" }
   for i, name in ipairs(SOURCES) do
     if (n[i + 1] or 0) > 0 then tip[#tip + 1] = "  " .. n[i + 1] .. " " .. name end
