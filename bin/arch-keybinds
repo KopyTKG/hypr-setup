@@ -134,7 +134,7 @@ KNOWN = {"spot ~/.config/spot/power.toml": "Power menu", "arch-sockets": "Socket
          "arch-sockets --listening": "Sockets table (listening only)",
          "arch-firewall": "Firewall rules (add / delete / enable)",
          "arch-ufw": "Quick firewall toggle (enable / disable / reload)",
-         "arch-toggle-idle": "Toggle locking on idle",
+         "spot call desktop.idle": "Toggle locking on idle",
          "arch-toggle-notification-silencing": "Toggle silencing notifications",
          "arch-update-check": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
          "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle": "Mute / unmute"}

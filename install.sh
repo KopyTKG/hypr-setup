@@ -66,6 +66,10 @@ cyan "[3/7] Link bin/arch-* into ~/.local/bin/"
 for f in "$REPO/bin"/*; do
   link_to "$f" "$HOME/.local/bin/$(basename "$f")"
 done
+# A script the repo no longer has (now a spot mod) leaves a broken link: drop it.
+for l in "$HOME/.local/bin"/arch-*; do
+  [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
+done
 
 # Launchers (.desktop) shipped by the repo: the spot launcher lists them.
 mkdir -p "$HOME/.local/share/applications"
@@ -116,6 +120,16 @@ if [[ -d "$REPO/systemd/user" ]]; then
       || gray "  $timer: enable failed (check 'systemctl --user status $timer')"
   done
 fi
+
+# The bar, the idle lock and the spot daemon start with graphical-session.target
+# (uwsm): the desktop spot mod turns hypridle and waybar on and off as services.
+# Not --now: in a session that started them the old way they already run, and
+# a second copy would join them; they start as services at the next login.
+for unit in spot.service hypridle.service waybar.service; do
+  systemctl --user enable "$unit" 2>/dev/null \
+    && gray "  $unit enabled (from the next login)" \
+    || gray "  $unit: enable failed (check 'systemctl --user status $unit')"
+done
 
 # GTK / libadwaita theme
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'  || true

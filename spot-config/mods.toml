@@ -1,1 +1,1 @@
-mods = ["sockets", "firewall"]
+mods = ["sockets", "firewall", "desktop"]

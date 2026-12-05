@@ -104,11 +104,9 @@
     "return-type": "json"
   },
   "custom/idle-indicator": {
-    "exec": "arch-indicator-idle",
-    "on-click": "arch-toggle-idle",
-    "return-type": "json",
-    "interval": 5,
-    "signal": 9
+    "exec": "spot watch --waybar desktop.idle_bar",
+    "on-click": "spot call desktop.idle",
+    "return-type": "json"
   },
   "custom/notification-silencing-indicator": {
     "exec": "arch-indicator-notifications",
