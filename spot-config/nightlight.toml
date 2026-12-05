@@ -1,6 +1,6 @@
-# Night light: colour temperature tiles (hyprsunset, started if it is not running).
-# Opens on the temperature in use. Off is 6000 K, as arch-toggle-nightlight
-# (SUPER+CTRL+N) has it.
+# Night light: colour temperature tiles, set through the desktop mod (which
+# starts hyprsunset.service if it is not running). Opens on the temperature in
+# use. Off is 6000 K, as the mod's toggle (SUPER+CTRL+N) has it.
 #
 #   spot ~/.config/spot/nightlight.toml
 
@@ -14,7 +14,7 @@ keyboard = "exclusive"
 type    = "tiles"
 id      = "temp"
 current = "default"   # badged "active" (spot >= 0.10.13)
-default_run = """pgrep -x hyprsunset >/dev/null || { setsid -f uwsm-app -- hyprsunset >/dev/null 2>&1; sleep 1; }; hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+' | head -n 1"""
+default_run = """hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+' | head -n 1"""
 columns = 3
 
 [[items.tiles]]
@@ -49,8 +49,4 @@ value = "3000"
 
 [submit]
 spawn = true
-exec  = '''
-hyprctl hyprsunset temperature {temp} >/dev/null || exit
-if [ "$SPOT_VALUE_TEMP" = 6000 ]; then notify-send -u low "Nightlight: off"
-else notify-send -u low "Nightlight: $SPOT_VALUE_TEMP K"; fi
-'''
+exec  = "spot call desktop.nightlight {temp}"   # starts hyprsunset if needed, and says what it did

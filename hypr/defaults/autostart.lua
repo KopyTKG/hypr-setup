@@ -1,7 +1,7 @@
 hl.on("hyprland.start", function()
-    hl.exec_cmd("uwsm-app -- hypridle")
     hl.exec_cmd("uwsm-app -- mako")
-    hl.exec_cmd("uwsm-app -- waybar")
+    -- hypridle and waybar as user services: the desktop mod turns them on and off.
+    hl.exec_cmd("systemctl --user start hypridle.service waybar.service")
     hl.exec_cmd("uwsm-app -- fcitx5 --disable notificationitem")
     hl.exec_cmd("uwsm-app -- swaybg -i ~/.config/hypr/theme/background.jpg -m fill")
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")

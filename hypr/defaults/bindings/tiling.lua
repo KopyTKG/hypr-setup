@@ -17,8 +17,8 @@ bind("SUPER + T", dsp.window.float({ action = "toggle" }), "Toggle window floati
 bind("SUPER + F", dsp.window.fullscreen({ mode = "fullscreen" }), "Full screen")
 bind("SUPER + CTRL + F", dsp.window.fullscreen_state({ internal = 0, client = 2 }), "Tiled full screen")
 bind("SUPER + ALT + F", dsp.window.fullscreen({ mode = "maximized" }), "Full width")
-bind("SUPER + O", dsp.exec_cmd("arch-window-pop"), "Pop window out (float & pin)")
-bind("SUPER + L", dsp.exec_cmd("arch-toggle-workspace-layout"), "Toggle workspace layout")
+bind("SUPER + O", dsp.exec_cmd("spot call desktop.pop"), "Pop window out (float & pin)")
+bind("SUPER + L", dsp.exec_cmd("spot call desktop.layout"), "Toggle workspace layout")
 
 -- Move focus with SUPER + arrow keys
 bind("SUPER + LEFT", dsp.focus({ direction = "left" }), "Focus on left window")
@@ -113,5 +113,5 @@ for i = 1, 5 do
 end
 
 -- Cycle monitor scaling with SUPER + /
-bind("SUPER + slash", dsp.exec_cmd("arch-monitor-scaling-cycle"), "Cycle monitor scaling")
-bind("SUPER + ALT + slash", dsp.exec_cmd("arch-monitor-scaling-cycle --reverse"), "Cycle monitor scaling backwards")
+bind("SUPER + slash", dsp.exec_cmd("spot call desktop.scale"), "Cycle monitor scaling")
+bind("SUPER + ALT + slash", dsp.exec_cmd("spot call desktop.scale prev"), "Cycle monitor scaling backwards")

@@ -15,9 +15,9 @@ bind("XF86PowerOff", exec("spot ~/.config/spot/power.toml"), "Power menu", { loc
 bind("XF86Calculator", exec("arch-floatterm arch-qalc qalc"), "Calculator")
 
 -- Aesthetics
-bind("SUPER + SHIFT + SPACE", exec("arch-toggle-waybar"), "Toggle top bar")
+bind("SUPER + SHIFT + SPACE", exec("spot call desktop.waybar"), "Toggle top bar")
 bind("SUPER + BACKSPACE", exec("arch-toggle-window-transparency"), "Toggle window transparency")
-bind("SUPER + SHIFT + BACKSPACE", exec("arch-toggle-window-gaps"), "Toggle window gaps")
+bind("SUPER + SHIFT + BACKSPACE", exec("spot call desktop.gaps"), "Toggle window gaps")
 
 -- Notifications
 bind("SUPER + COMMA", exec("makoctl dismiss"), "Dismiss last notification")
@@ -27,9 +27,9 @@ bind("SUPER + ALT + COMMA", exec("makoctl invoke"), "Invoke last notification")
 bind("SUPER + SHIFT + ALT + COMMA", exec("makoctl restore"), "Restore last notification")
 
 -- Toggles
-bind("SUPER + CTRL + I", exec("arch-toggle-idle"), "Toggle locking on idle")
-bind("SUPER + CTRL + N", exec("arch-toggle-nightlight"), "Toggle nightlight")
-bind("SUPER + CTRL + Delete", exec("arch-monitor-internal toggle"), "Toggle laptop display")
+bind("SUPER + CTRL + I", exec("spot call desktop.idle"), "Toggle locking on idle")
+bind("SUPER + CTRL + N", exec("spot call desktop.nightlight"), "Toggle nightlight")
+bind("SUPER + CTRL + Delete", exec("spot call desktop.internal"), "Toggle laptop display")
 
 -- Captures
 bind("PRINT", exec("hyprshot -m region"), "Screenshot (region)")

@@ -21,9 +21,9 @@ held("SHIFT + XF86MonBrightnessDown", "swayosd-client --brightness 1", "Brightne
 held("XF86KbdBrightnessUp", "arch-brightness-keyboard up", "Keyboard brightness up")
 held("XF86KbdBrightnessDown", "arch-brightness-keyboard down", "Keyboard brightness down")
 locked("XF86KbdLightOnOff", "arch-brightness-keyboard cycle", "Keyboard backlight cycle")
-locked("XF86TouchpadToggle", "arch-toggle-touchpad", "Toggle touchpad")
-locked("XF86TouchpadOn", "arch-toggle-touchpad on", "Enable touchpad")
-locked("XF86TouchpadOff", "arch-toggle-touchpad off", "Disable touchpad")
+locked("XF86TouchpadToggle", "spot call desktop.touchpad", "Toggle touchpad")
+locked("XF86TouchpadOn", "spot call desktop.touchpad on", "Enable touchpad")
+locked("XF86TouchpadOff", "spot call desktop.touchpad off", "Disable touchpad")
 
 -- Precise 1% multimedia adjustments with Alt modifier
 held("ALT + XF86AudioRaiseVolume", "swayosd-client --output-volume +1", "Volume up precise")

@@ -1,0 +1,19 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, idle lock, bar) for keybinds, the quick menu and waybar"
+
+[permissions.hyprland]
+read    = "know the gaps, the monitors, the touchpad and the active window, to toggle them"
+look    = "toggle the gaps, the workspace layout and the night light"
+monitor = "cycle a monitor's scaling and turn the laptop display on or off"
+window  = "pop the active window out: float, size, centre and pin it"
+input   = "turn the touchpad on or off"
+
+[permissions.service]
+"hypridle.service"   = "turn locking on idle on or off"
+"waybar.service"     = "show or hide the top bar"
+"hyprsunset.service" = "start the night light's daemon when it is first turned on"
+
+[permissions.notify]
+send = "say what a toggle did"

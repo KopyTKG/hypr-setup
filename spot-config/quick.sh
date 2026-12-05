@@ -4,27 +4,22 @@
 #   quick.sh state <name>          print on or off; fail if it cannot be told
 #   quick.sh set <name> on|off     make it so, and wait until it is
 #
-# Changing goes through the arch-toggle-* scripts, which only flip: set asks
-# first, so that it never flips the wrong way, and waits, because some start
-# their program in the background.
+# The desktop mod's switches (waybar, idle, nightlight, touchpad, gaps) are
+# read and set through it. The rest only flip: set asks first, so that it never
+# flips the wrong way, and waits, because some start their program in the
+# background.
+
+MOD='^(waybar|idle|nightlight|touchpad|gaps)$'
 
 ON_BATTERY='^on batt: +on$'
 
 state() {
-  local t out
+  local out
+  [[ $1 =~ $MOD ]] && { spot get --fresh "desktop.$1"; return; }
   case $1 in
-    waybar)  pgrep -x waybar >/dev/null && echo on || echo off ;;
-    idle)    pgrep -x hypridle >/dev/null && echo on || echo off ;;
-    nightlight)
-      pgrep -x hyprsunset >/dev/null || { echo off; return; }
-      [[ $(hyprctl hyprsunset identity get 2>/dev/null) == true ]] && { echo off; return; }   # changes nothing
-      t=$(hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+') || return 1
-      [[ $t == 6000 ]] && echo off || echo on ;;   # 6000 K is arch-toggle-nightlight's "off"
     notifications)
       out=$(makoctl mode 2>/dev/null) || return 1
       grep -q do-not-disturb <<<"$out" && echo off || echo on ;;
-    touchpad) [[ -f ${XDG_RUNTIME_DIR:-/tmp}/hypr-touchpad-off ]] && echo off || echo on ;;
-    gaps)     [[ -f $HOME/.cache/hypr/gaps-off ]] && echo off || echo on ;;
     battery-wallpaper)
       out=$(arch-wallpaper status) || return 1
       grep -qE "$ON_BATTERY" <<<"$out" && echo on || echo off ;;
@@ -34,12 +29,7 @@ state() {
 
 flip() {
   case $1 in
-    waybar)            arch-toggle-waybar ;;
-    idle)              arch-toggle-idle ;;
-    nightlight)        arch-toggle-nightlight ;;
     notifications)     arch-toggle-notification-silencing ;;
-    touchpad)          arch-toggle-touchpad ;;
-    gaps)              arch-toggle-window-gaps ;;
     battery-wallpaper) arch-wallpaper battery toggle ;;
   esac
 }
@@ -51,7 +41,11 @@ case ${1:-} in
     [[ $want == on || $want == off ]] || { echo "quick.sh: set <name> on|off" >&2; exit 2; }
     now=$(state "$name") || { echo "quick.sh: cannot tell the state of $name" >&2; exit 1; }
     [[ $now == "$want" ]] && exit 0
-    flip "$name" >/dev/null 2>&1
+    if [[ $name =~ $MOD ]]; then
+      spot call desktop.set "$name" "$want" >/dev/null || exit
+    else
+      flip "$name" >/dev/null 2>&1
+    fi
     for _ in {1..30}; do
       [[ $(state "$name") == "$want" ]] && exit 0
       sleep 0.1

@@ -66,6 +66,10 @@ cyan "[3/7] Link bin/arch-* into ~/.local/bin/"
 for f in "$REPO/bin"/*; do
   link_to "$f" "$HOME/.local/bin/$(basename "$f")"
 done
+# A script the repo no longer has (now a spot mod) leaves a broken link: drop it.
+for l in "$HOME/.local/bin"/arch-*; do
+  [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
+done
 
 # Launchers (.desktop) shipped by the repo: the spot launcher lists them.
 mkdir -p "$HOME/.local/share/applications"
