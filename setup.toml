@@ -1,0 +1,4 @@
+# spot setup: the folders whose configs, styles and scripts spot checks
+# against your approval (`spot configs allow`). A changed file in them does not
+# open or run until you approve it again; `spot configs diff` shows what changed.
+covers = ["spot-config", "bin"]
