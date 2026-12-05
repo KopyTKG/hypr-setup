@@ -100,7 +100,7 @@
   "custom/firewall": {
     "exec": "spot watch --waybar firewall.status",
     "on-click": "arch-firewall",
-    "on-click-right": "arch-ufw",
+    "on-click-right": "spot ~/.config/spot/ufw.toml",
     "return-type": "json"
   },
   "custom/idle-indicator": {

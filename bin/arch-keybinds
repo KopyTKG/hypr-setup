@@ -133,7 +133,7 @@ PRETTY = {"cpu": "CPU", "network": "Network", "bluetooth": "Bluetooth", "battery
 KNOWN = {"spot ~/.config/spot/power.toml": "Power menu", "arch-sockets": "Sockets table (every socket)",
          "arch-sockets --listening": "Sockets table (listening only)",
          "arch-firewall": "Firewall rules (add / delete / enable)",
-         "arch-ufw": "Quick firewall toggle (enable / disable / reload)",
+         "spot ~/.config/spot/ufw.toml": "Quick firewall toggle (enable / disable / reload)",
          "spot call desktop.idle": "Toggle locking on idle",
          "arch-toggle-notification-silencing": "Toggle silencing notifications",
          "systemctl --user start --no-block arch-update-check.service": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
