@@ -176,10 +176,9 @@ case ${1:-pick} in
   status)  cmd_status ;;
   watch)   cmd_watch ;;
   refresh) poke force ;;
-  restart)
+  restart)   # the redraw starts swaybg again, on the image it should show
     pkill -x swaybg 2>/dev/null
     while pgrep -x swaybg >/dev/null; do sleep 0.1; done
-    setsid -f uwsm-app -- swaybg -i ~/.config/hypr/theme/background.jpg -m fill >/dev/null 2>&1
     poke force ;;
   lock-sync) cmd_lock_sync ;;
   -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//' ;;

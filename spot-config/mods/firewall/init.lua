@@ -1,7 +1,6 @@
 -- firewall.status  for the bar: shield on or off
 -- firewall.rules   the rows of arch-firewall's table
 -- firewall.title   state, default policies and the number of rules
--- firewall.state   "enable" or "disable": the ufw.toml tile it is in
 --
 -- Changes, as root through spot's escalator (a password popup each time):
 --   spot call firewall.enable | disable | reload | reset
@@ -36,10 +35,6 @@ spot.value("status", { every = 5000 }, function()
     return { text = "\243\176\149\165", tooltip = "Firewall active", class = "active" }
   end
   return { text = "\243\176\166\158", tooltip = "Firewall inactive" }
-end)
-
-spot.value("state", { ttl = 1000 }, function()
-  return enabled() and "enable" or "disable"
 end)
 
 spot.value("rules", { ttl = 1000 }, function()
@@ -129,7 +124,6 @@ spot.on("root_ended", function(a)   -- id, entry name, status, "true"/"false", h
     end
   end
   spot.refresh("status")
-  spot.refresh("state")
   spot.refresh("rules")
   spot.refresh("title")
   next_step()

@@ -2,8 +2,9 @@
 #
 #   spot ~/.config/spot/ufw.toml
 #
-# Opens on the tile of the live state (the firewall mod's firewall.state), and
-# hands the choice to the mod, which runs ufw as root (a password popup that
+# Opens on the tile of the live state (read from ufw.conf, as the firewall mod
+# reads it, so it is right even when the mod is not running), and hands the
+# choice to the firewall mod, which runs ufw as root (a password popup that
 # shows the exact command) and says in a notification how it went.
 
 title    = "Firewall"
@@ -17,7 +18,7 @@ type    = "tiles"
 id      = "action"
 columns = 3
 current = "default"   # badged "active"
-default_run = "spot get firewall.state"
+default_run = "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf && echo enable || echo disable"
 
 [[items.tiles]]
 icon  = "󰐧"
