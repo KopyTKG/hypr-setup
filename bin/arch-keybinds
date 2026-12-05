@@ -136,7 +136,7 @@ KNOWN = {"spot ~/.config/spot/power.toml": "Power menu", "arch-sockets": "Socket
          "arch-ufw": "Quick firewall toggle (enable / disable / reload)",
          "spot call desktop.idle": "Toggle locking on idle",
          "arch-toggle-notification-silencing": "Toggle silencing notifications",
-         "arch-update-check": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
+         "systemctl --user start --no-block arch-update-check.service": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
          "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle": "Mute / unmute"}
 CLICKS = {"on-click": "CLICK", "on-click-right": "RIGHT CLICK", "on-click-middle": "MIDDLE CLICK",
           "on-scroll-up": "SCROLL UP", "on-scroll-down": "SCROLL DOWN"}

@@ -39,7 +39,7 @@ bind("SUPER + PRINT", exec("pkill hyprpicker || hyprpicker -a"), "Color picker")
 
 -- Waybar-less information
 bind("SUPER + CTRL + ALT + T", exec([[notify-send -u low "$(date +"%A %H:%M  ·  %d %B %Y  ·  Week %V")"]]), "Show time")
-bind("SUPER + CTRL + ALT + B", exec([[notify-send -u low "$(arch-battery-status)"]]), "Show battery remaining")
+bind("SUPER + CTRL + ALT + B", exec("spot call battery.status"), "Show battery remaining")
 
 -- Control panels (TUI, in floating terminal)
 bind("SUPER + CTRL + A", exec("arch-floatterm arch-wiremix wiremix"), "Audio controls")

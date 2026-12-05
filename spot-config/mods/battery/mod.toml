@@ -1,0 +1,10 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "The battery: a warning when it runs low, and how long it lasts, read from /sys"
+
+[permissions.read]
+"/sys/class/power_supply" = "the batteries' charge, whether they charge, and the power drawn"
+
+[permissions.notify]
+send = "warn when the battery runs low, and say how long it lasts"

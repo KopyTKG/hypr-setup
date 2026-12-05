@@ -27,6 +27,13 @@ invisible=false
 [mode=do-not-disturb app-name=spot summary~="^desktop: "]
 invisible=false
 
+[app-name=spot summary~="^battery: Battery (low|almost empty)"]
+default-timeout=0
+layer=overlay
+
+[mode=do-not-disturb app-name=spot summary~="^battery: "]
+invisible=false
+
 [urgency=critical]
 default-timeout=0
 layer=overlay
