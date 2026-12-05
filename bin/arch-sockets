@@ -40,19 +40,21 @@ header() {
   printf '%-*s %-*s %-*s %-*s %s' "$W_PROTO" PROTO "$W_STATE" STATE "$W_LOCAL" LOCAL "$W_PEER" PEER PROCESS
 }
 
-# ss rows -> aligned table rows, listeners first, then by local port.
-# ss -H -tunap:  netid state recv-q send-q local peer [users:(("name",pid=N,fd=M),...)]
 # The sockets mod's root mode: ask it to run ss as root, then wait (the password
-# popup is up meanwhile) until it has what that run printed. Nothing on failure.
+# popup is up meanwhile) until it has what that run printed. The value is rows,
+# printed as label<TAB>key<TAB>state: the first "<id> <state>", then ss's lines.
+# Nothing on failure.
 root_ss() {
   local id out got state i
   id=$(spot call sockets.root 2>/dev/null) || return 1
   for (( i = 0; i < 3200; i++ )); do        # a little over the 5 minutes spot gives it
     out=$(spot get --fresh sockets.root_ss 2>/dev/null) || return 1
-    { read -r got; read -r state; } <<<"$out"
-    if [[ $got == "$id" && $state != running ]]; then
+    read -r got state _ <<<"${out%%$'\t'*}"
+    # An older id: the mod was restarted and lost this run.
+    [[ $got =~ ^[0-9]+$ ]] && (( got >= id )) || return 1
+    if (( got == id )) && [[ $state != running ]]; then
       [[ $state == done ]] || return 1
-      tail -n +3 <<<"$out"
+      tail -n +2 <<<"$out" | cut -f1
       return 0
     fi
     sleep 0.1
@@ -63,6 +65,8 @@ raw() {  # the ss output; as root (one password popup) when ROOT=1
   if (( ROOT )); then root_ss; else ss -H -tunap 2>/dev/null; fi
 }
 
+# ss rows -> aligned table rows, listeners first, then by local port.
+# ss -H -tunap:  netid state recv-q send-q local peer [users:(("name",pid=N,fd=M),...)]
 rows() {  # rows < raw ss lines
   awk -v wp="$W_PROTO" -v ws="$W_STATE" -v wl="$W_LOCAL" -v we="$W_PEER" -v wx="$W_PROC" -v only="$LISTEN_ONLY" '
     function cut(s, w) { return length(s) > w ? substr(s, 1, w - 1) "~" : s }
@@ -103,7 +107,7 @@ cmd_dialog() {
   while :; do
     data=$(raw)
     if (( ROOT )) && [[ -z $data ]]; then            # password cancelled or failed
-      notify-send -u low -a arch-sockets "Root mode unavailable" "Authentication was cancelled or failed." 2>/dev/null
+      notify-send -u low -a arch-sockets "Root mode unavailable" "Cancelled, a wrong password, or the sockets mod is not approved (spot mods)." 2>/dev/null
       ROOT=0; data=$(raw)
     fi
 

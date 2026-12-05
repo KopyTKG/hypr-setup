@@ -200,7 +200,9 @@ end
 -- --- windows, notifications, audio, keyboard light -----------------------------
 
 local function opaque()
-  local on = act("hyprland.window.opaque", { state = "toggle" })
+  local w = act("hyprland.read.window")
+  if not w or not w.address then return "none" end   -- no window: nothing to do
+  local on = act("hyprland.window.opaque", { window = w.address, state = "toggle" })
   tell("Window transparency: " .. (on == "on" and "off" or "on"))
   return on
 end
@@ -234,7 +236,8 @@ end
 local function audio(dir)
   if dir ~= nil and dir ~= "" and dir ~= "next" and dir ~= "prev" then error("audio: next or prev") end
   local ok, out = pcall(act, "audio.output.default", { step = dir == "prev" and "prev" or "next" })
-  if not ok then tell("Audio output: " .. tostring(out)) error(out) end
+  -- No output, or no PipeWire: said, not a failing mod.
+  if not ok then tell("Audio output: " .. tostring(out)) return "none" end
   local name = out.description ~= "" and out.description or out.name
   tell("Audio output: " .. tostring(name))
   return name
@@ -245,7 +248,8 @@ local function kbd(how)
   if how == "off" then args.set = 0
   elseif how == "up" or how == "down" or how == "cycle" then args.step = how
   else error("kbd: up, down, cycle or off") end
-  local r = act("brightness.set", args)
+  local ok, r = pcall(act, "brightness.set", args)
+  if not ok then tell("Keyboard light: " .. tostring(r)) return "none" end   -- none here
   tell(("Keyboard brightness %d%%"):format(r.percent))
   return r.percent
 end
@@ -309,11 +313,13 @@ spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.ser
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
 spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
 spot.value("notifications", { ttl = 1000 }, function() return onoff(not silenced()) end)
-spot.value("silence_bar", { every = 5000 }, function()
+-- Every 30 s: the mod refreshes them itself when it toggles; this only
+-- catches a change made elsewhere (makoctl, systemctl).
+spot.value("silence_bar", { every = 30000 }, function()
   if not silenced() then return "" end   -- "" hides the module
   return { text = "\243\176\130\155", tooltip = "Notifications silenced", class = "active" }
 end)
-spot.value("idle_bar", { every = 5000 }, function()
+spot.value("idle_bar", { every = 30000 }, function()
   if running("hypridle.service") then return "" end   -- "" hides the module
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }
 end)
