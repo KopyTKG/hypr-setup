@@ -1,13 +1,13 @@
 type        = "provider"
 api         = 1
-version     = "1.0.0"
-description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, idle lock, bar) for keybinds, the quick menu and waybar"
+version     = "1.1.0"
+description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, a window's transparency, closing every window, idle lock, bar, silencing notifications, the audio output, the keyboard light) for keybinds, the quick menu and waybar"
 
 [permissions.hyprland]
-read    = "know the gaps, the monitors, the touchpad and the active window, to toggle them"
+read    = "know the gaps, the monitors, the touchpad and the windows, to toggle them and to close every window"
 look    = "toggle the gaps, the workspace layout and the night light"
 monitor = "cycle a monitor's scaling and turn the laptop display on or off"
-window  = "pop the active window out: float, size, centre and pin it"
+window  = "pop the active window out (float, size, centre and pin it), make it transparent or not, close every window"
 input   = "turn the touchpad on or off"
 
 [permissions.service]
@@ -17,3 +17,10 @@ input   = "turn the touchpad on or off"
 
 [permissions.notify]
 send = "say what a toggle did"
+mode = "silence notifications and turn them back on (mako's do-not-disturb), and show it on the bar"
+
+[permissions.audio]
+output = "switch to the next audio output"
+
+[permissions.brightness]
+kbd_backlight = "turn the keyboard light up, down or off"

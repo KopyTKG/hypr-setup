@@ -24,15 +24,14 @@ invisible=true
 [mode=do-not-disturb app-name=notify-send]
 invisible=false
 
-[mode=do-not-disturb app-name=spot summary~="^desktop: "]
+# Every spot notification shows in do-not-disturb: the toggles' feedback,
+# battery warnings, and spot's own (a mod failing, one waiting for approval).
+[mode=do-not-disturb app-name=spot]
 invisible=false
 
 [app-name=spot summary~="^battery: Battery (low|almost empty)"]
 default-timeout=0
 layer=overlay
-
-[mode=do-not-disturb app-name=spot summary~="^battery: "]
-invisible=false
 
 [urgency=critical]
 default-timeout=0

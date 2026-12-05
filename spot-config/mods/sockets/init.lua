@@ -1,6 +1,14 @@
 -- sockets.table      every socket, listening ones first, then by local port
 -- sockets.listening  only what is listening or bound
 -- sockets.count      for a bar: the total, with a breakdown
+--
+-- Root mode, for arch-sockets (a password popup each time):
+--   spot call sockets.root   runs `ss -H -tunap` as root; returns its id
+--   sockets.root_ss          rows: the first is "<id> <state>" (running, done or
+--                            failed), then, once done, one row per line ss printed.
+--                            Rows, not one text: `spot get` prints a text on one
+--                            line, and a text is at most 4 KB. What ss printed is
+--                            dropped a minute after it came, as spot drops it.
 local parse = spot.use("ss")
 
 local function listening(s) return s.state_name == "LISTEN" or s.state_name == "UNCONN" end
@@ -45,4 +53,51 @@ spot.value("count", { every = 5000 }, function()
       :format(n.total, n.listening, n.established, n.other, n.udp),
     class = "sockets",
   }
+end)
+
+-- --- root mode ---------------------------------------------------------------
+
+local last = { id = 0, state = "none", lines = {} }
+
+-- After a minute what root's ss printed is not kept: every process's name.
+local function forget(id)
+  spot.after(60000, function()
+    if last.id == id and last.state == "done" then
+      last = { id = id, state = "expired", lines = {} }
+      spot.refresh("root_ss")
+    end
+  end)
+end
+
+spot.on("root", function()
+  if last.state == "running" then return last.id end   -- one at a time: that one
+  local id = spot.act("root.run", { name = "ss" })
+  last = { id = id, state = "running", lines = {} }
+  spot.refresh("root_ss")
+  return id
+end)
+
+spot.on("root_ended", function(a)   -- id, entry name, status, "true"/"false", how
+  local id = tonumber(a[1])
+  if a[2] ~= "ss" or id ~= last.id then return end
+  if a[4] ~= "true" then
+    last = { id = id, state = "failed", lines = {} }
+  else
+    local ok, out = pcall(function() return spot.act("root.output", { name = "ss", id = id }) end)
+    if ok then
+      local lines = {}
+      for l in out.text:gmatch("[^\n]+") do lines[#lines + 1] = l end
+      last = { id = id, state = "done", lines = lines }
+      forget(id)
+    else
+      last = { id = id, state = "failed", lines = {} }
+    end
+  end
+  spot.refresh("root_ss")
+end)
+
+spot.value("root_ss", { ttl = 200 }, function()
+  local rows = { { label = last.id .. " " .. last.state, key = "state" } }
+  for i, l in ipairs(last.lines) do rows[#rows + 1] = { label = l, key = tostring(i) } end
+  return rows
 end)

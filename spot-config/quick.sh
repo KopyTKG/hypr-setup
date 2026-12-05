@@ -4,12 +4,12 @@
 #   quick.sh state <name>          print on or off; fail if it cannot be told
 #   quick.sh set <name> on|off     make it so, and wait until it is
 #
-# The desktop mod's switches (waybar, idle, nightlight, touchpad, gaps) are
-# read and set through it. The rest only flip: set asks first, so that it never
-# flips the wrong way, and waits, because some start their program in the
-# background.
+# The desktop mod's switches (waybar, idle, nightlight, touchpad, gaps,
+# notifications) are read and set through it. The rest only flip: set asks first,
+# so that it never flips the wrong way, and waits, because some start their
+# program in the background.
 
-MOD='^(waybar|idle|nightlight|touchpad|gaps)$'
+MOD='^(waybar|idle|nightlight|touchpad|gaps|notifications)$'
 
 ON_BATTERY='^on batt: +on$'
 
@@ -17,9 +17,6 @@ state() {
   local out
   [[ $1 =~ $MOD ]] && { spot get --fresh "desktop.$1"; return; }
   case $1 in
-    notifications)
-      out=$(makoctl mode 2>/dev/null) || return 1
-      grep -q do-not-disturb <<<"$out" && echo off || echo on ;;
     battery-wallpaper)
       out=$(arch-wallpaper status) || return 1
       grep -qE "$ON_BATTERY" <<<"$out" && echo on || echo off ;;
@@ -29,7 +26,6 @@ state() {
 
 flip() {
   case $1 in
-    notifications)     arch-toggle-notification-silencing ;;
     battery-wallpaper) arch-wallpaper battery toggle ;;
   esac
 }

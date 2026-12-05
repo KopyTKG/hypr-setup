@@ -109,11 +109,9 @@
     "return-type": "json"
   },
   "custom/notification-silencing-indicator": {
-    "exec": "arch-indicator-notifications",
-    "on-click": "arch-toggle-notification-silencing",
-    "return-type": "json",
-    "interval": 5,
-    "signal": 10
+    "exec": "spot watch --waybar desktop.silence_bar",
+    "on-click": "spot call desktop.silence",
+    "return-type": "json"
   },
   "custom/updates": {
     "exec": "spot watch --waybar updates.bar",
