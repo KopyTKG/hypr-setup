@@ -1,7 +1,7 @@
 type        = "provider"
 api         = 1
-version     = "1.0.0"
-description = "UFW's state and rules, for the bar and arch-firewall (read only)"
+version     = "2.0.0"
+description = "UFW's state and rules, for the bar and arch-firewall; and its changes, as root, after your password each time"
 uses        = ["ufw"]
 
 [permissions.read]
@@ -9,3 +9,110 @@ uses        = ["ufw"]
 "/etc/default/ufw"     = "the default policies"
 "/etc/ufw/user.rules"  = "the IPv4 rules"
 "/etc/ufw/user6.rules" = "the IPv6 rules"
+
+[permissions.notify]
+send = "say whether a change to the firewall worked"
+
+# Every change to the firewall, as root. No shell: each word is one argument.
+# ufw's "any" (from any, to any) is a word of its own, so a rule from or to
+# anywhere has its own entry beside the one with an address.
+
+[[permissions.root]]
+name    = "enable"
+command = ["/usr/bin/ufw", "--force", "enable"]
+reason  = "turn the firewall on"
+
+[[permissions.root]]
+name    = "disable"
+command = ["/usr/bin/ufw", "disable"]
+reason  = "turn the firewall off"
+
+[[permissions.root]]
+name    = "reload"
+command = ["/usr/bin/ufw", "reload"]
+reason  = "load the rules again"
+
+[[permissions.root]]
+name    = "reset"
+command = ["/usr/bin/ufw", "--force", "reset"]
+reason  = "delete every rule and turn the firewall off"
+
+[[permissions.root]]
+name    = "add"
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "any", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+port    = "ports"
+reason  = "add a rule you made in the firewall menu"
+
+[[permissions.root]]
+name    = "add-from"
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "any", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+from    = "ip"
+port    = "ports"
+reason  = "add a rule you made in the firewall menu, from one address or network"
+
+[[permissions.root]]
+name    = "add-to"
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "{to}", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+to      = "ip"
+port    = "ports"
+reason  = "add a rule you made in the firewall menu, to one of this machine's addresses"
+
+[[permissions.root]]
+name    = "add-from-to"
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "{to}", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+from    = "ip"
+to      = "ip"
+port    = "ports"
+reason  = "add a rule you made in the firewall menu, between two addresses"
+
+[[permissions.root]]
+name    = "delete"
+command = ["/usr/bin/ufw", "delete", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "any", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+port    = "ports"
+reason  = "delete a rule you chose in the firewall menu"
+
+[[permissions.root]]
+name    = "delete-from"
+command = ["/usr/bin/ufw", "delete", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "any", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+from    = "ip"
+port    = "ports"
+reason  = "delete a rule you chose in the firewall menu"
+
+[[permissions.root]]
+name    = "delete-to"
+command = ["/usr/bin/ufw", "delete", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "{to}", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+to      = "ip"
+port    = "ports"
+reason  = "delete a rule you chose in the firewall menu"
+
+[[permissions.root]]
+name    = "delete-from-to"
+command = ["/usr/bin/ufw", "delete", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "{to}", "port", "{port}"]
+action  = ["allow", "deny", "limit", "reject"]
+dir     = ["in", "out"]
+proto   = ["tcp", "udp", "any"]
+from    = "ip"
+to      = "ip"
+port    = "ports"
+reason  = "delete a rule you chose in the firewall menu"

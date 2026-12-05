@@ -9,19 +9,19 @@
 # Listing needs no root. The state, the policies and the rules come from the
 # `firewall` spot mod (spot-config/mods/firewall, with its parser mods/ufw), which
 # also feeds waybar. Approve it once per machine: spot mods allow firewall
-# This script only changes things; the mod only reads. Needs spot >= 0.9.3.
-# Anything that changes the firewall goes through arch-root (sudo, with the password
-# asked in a spot dialog that shows the exact ufw command), and the result is shown
-# as a notification.
+# The mod also makes every change, as root, through spot's escalator: a password
+# popup that shows the exact ufw command, each time. This script only shows the
+# dialogs and asks the mod (spot call firewall.…); the mod says how it went, as a
+# notification. Needs spot >= 0.12.0 and /etc/spot/escalate (see spot's docs).
 #
 # In the table: pick "Add rule…", an enable/disable / reload / reset row, or a
 # rule: that opens Edit / Delete. Edit shows the add form filled with the rule's
 # values; ufw cannot change a rule in place, so saving adds the new rule and then
 # deletes the old one (the new rule ends up last: ufw is first-match-wins, so
 # check the order if rules overlap). Delete asks first and shows the exact
-# `ufw delete …` it will run. Edit is for plain rules (any source, any port/proto);
-# rules bound to an interface, route rules and source ports are left to the ufw
-# command line (the notification says which of these it is). Smart matching: every word you type has to match ("allow 22", "docker").
+# `ufw delete …` it will run. Edit and delete are for plain rules with a port;
+# rules bound to an interface, route rules, source ports and rules without a port
+# are left to the ufw command line (the notification says which of these it is). Smart matching: every word you type has to match ("allow 22", "docker").
 # Rule order is meaningful to ufw (first match wins), so the table keeps file order.
 #
 # "Add rule…" first offers service templates (SSH, DNS, DHCP, LocalSend, ...) from
@@ -70,30 +70,28 @@ ask() {  # ask <value> <jq filter>
 
 rules() { ask rules '.[].label'; }
 
-# What `ufw delete` needs to remove the rule on a table row (arguments, one per line).
-delete_args() {
+# The six words the mod takes for the rule on a table row: action dir proto from
+# to port. 1 = a rule the mod does not change (the reason is printed).
+rule_words() {
   local action dir proto port from to
   read -r action dir proto port from to _ <<<"$1"
-  [[ $action == rt:* ]] && return 1                       # route rules: use the ufw CLI
-  printf '%s\n' delete "$action"
-  case $dir in in|out) printf '%s\n' "$dir" ;; in_*|out_*) printf '%s\n' "${dir%%_*}" on "${dir#*_}" ;; esac
-  [[ $proto != any ]] && printf '%s\n' proto "$proto"
+  if   [[ $action == rt:* ]];           then echo "it is a route rule"; return 1
+  elif [[ $dir != in && $dir != out ]]; then echo "it is bound to a network interface (${dir#*_})"; return 1
+  elif [[ $1 == *"(sport"* ]];          then echo "it has a source port"; return 1
+  elif [[ $port == *"~" ]];             then echo "its port list is too long to show in full"; return 1
+  elif [[ $port == any ]];              then echo "it has no port"; return 1
+  fi
   [[ $from == Anywhere ]] && from=any; [[ $to == Anywhere ]] && to=any
-  printf '%s\n' from "$from" to "$to"
-  [[ $port != any ]] && printf '%s\n' port "${port%% *}"
-  return 0
+  printf '%s\n' "$action" "$dir" "$proto" "$from" "$to" "${port%% *}"
 }
-
 notify() { notify-send -u "${3:-low}" -a arch-firewall "$1" "$2" 2>/dev/null; }
 
-run_ufw() {  # run_ufw <ufw args...> — as root, result as a notification
-  local out rc
-  out=$(arch-root "ufw $*" ufw "$@" 2>&1); rc=$?
-  if (( rc == 0 )); then notify "Firewall" "${out:-done}"
-  else notify "Firewall: failed (exit $rc)" "${out:-no output}" critical; fi
-  return $rc
+ask_mod() {  # ask_mod <request> [words...] — the mod does it as root and notifies
+  local out
+  out=$(spot call "firewall.$1" "${@:2}" 2>&1) && return 0
+  notify "Firewall: not done" "${out:-the firewall mod did not answer (spot mods)}" critical
+  return 1
 }
-
 confirm() {  # confirm <title> [footer]
   local a
   a=$(SPOT_TITLE="$1" SPOT_FOOTER="${2:-}" spot "$CFG/confirm.toml") || return 1
@@ -109,20 +107,16 @@ rule_form() {  # rule_form <title> [action dir proto port from to] — fills RUL
   to=$(jq -r '.to // ""' <<<"$out")
   dir=$(jq -r '.direction // "in"' <<<"$out")
   [[ -n $port ]] || return 1
-  F_ACTION=$action F_DIR=$dir F_PROTO=$proto F_PORT=$port F_FROM=$from F_TO=$to
   if [[ $proto == any && $port =~ [:,] ]]; then
     notify "Firewall" "Port ranges and lists need a protocol (tcp or udp)." critical; return 1
   fi
-  RULE_ARGS=("$action" "$dir")
-  [[ $proto != any ]] && RULE_ARGS+=(proto "$proto")
-  [[ -n $from ]] && RULE_ARGS+=(from "$from")
-  RULE_ARGS+=(to "${to:-any}" port "$port")
+  RULE_ARGS=("$action" "$dir" "$proto" "${from:-any}" "${to:-any}" "$port")
   return 0
 }
 
 add_rule() {
   rule_form "Add rule" || return 0
-  run_ufw "${RULE_ARGS[@]}"
+  ask_mod add "${RULE_ARGS[@]}"
 }
 
 # --- service templates ------------------------------------------------------
@@ -142,33 +136,25 @@ service_rules() {  # service_rules <name> → its rules, one per line
 }
 
 add_service() {  # add_service <picker row>
-  local name rules scope sources src action dir proto port rule c cmd cmds=() out rc
+  local name rules scope sources src action dir proto port rule words=() shown=() n
   name=${1:0:W_SVC}; name=${name%"${name##*[! ]}"}
   mapfile -t rules < <(service_rules "$name")
   (( ${#rules[@]} )) || { notify "Firewall" "Template '$name' has no rules." critical; return 0; }
-
   scope=$(printf '%s\n' "$ANY_SRC" "$LAN_SRC" | SPOT_TITLE="$name · allow…" spot --back "$CFG/menu.toml") || return 0
-  case $scope in "$LAN_SRC") sources=("${LAN[@]}") ;; "$ANY_SRC") sources=("") ;; *) return 0 ;; esac
-
+  case $scope in "$LAN_SRC") sources=("${LAN[@]}") ;; "$ANY_SRC") sources=(any) ;; *) return 0 ;; esac
   for rule in "${rules[@]}"; do
     read -r action dir proto port <<<"$rule"
     [[ -n $port ]] || continue
     for src in "${sources[@]}"; do
-      local a=("$action" "$dir")
-      [[ $proto != any ]] && a+=(proto "$proto")
-      [[ -n $src ]] && a+=(from "$src")
-      a+=(to any port "$port")
-      cmds+=("ufw $(printf '%q ' "${a[@]}")")
+      words+=("$action" "$dir" "$proto" "$src" any "$port")
+      shown+=("ufw $action $dir proto $proto from $src port $port")
     done
   done
-  (( ${#cmds[@]} )) || return 0
-  confirm "Add $name?" "${#cmds[@]} rule(s): ${cmds[0]}$( ((${#cmds[@]} > 1)) && echo " …")" || return 0
-  cmd=; for c in "${cmds[@]}"; do cmd+="${cmd:+ && }$c"; done
-  out=$(arch-root "ufw: add $name (${#cmds[@]} rule(s))" bash -c "$cmd" 2>&1); rc=$?
-  if (( rc == 0 )); then notify "Firewall" "$name: ${#cmds[@]} rule(s) added"
-  else notify "Firewall: failed (exit $rc)" "${out:-no output}" critical; fi
+  n=${#shown[@]}
+  (( n )) || return 0
+  confirm "Add $name?" "$n rule(s), a password for each: ${shown[0]}$( ((n > 1)) && echo " …")" || return 0
+  ask_mod add "${words[@]}"
 }
-
 add_menu() {
   local choice
   choice=$({ printf '%s\n' "$CUSTOM"; service_rows; } | SPOT_TITLE="Add rule" spot --back "$CFG/firewall-services.toml") || return 0
@@ -180,35 +166,21 @@ add_menu() {
 }
 
 delete_rule() {  # delete_rule <table row>
-  local out args
-  out=$(delete_args "$1") || { notify "Firewall" "Route rules can only be removed with the ufw command line." critical; return 0; }
-  mapfile -t args <<<"$out"
-  confirm "Delete this rule?" "ufw ${args[*]}" || return 0
-  run_ufw "${args[@]}"
+  local out w
+  out=$(rule_words "$1") || { notify "Firewall" "Can't delete this rule here: $out. Use the ufw command line for it." critical; return 0; }
+  mapfile -t w <<<"$out"
+  confirm "Delete this rule?" "ufw delete ${w[0]} ${w[1]} proto ${w[2]} from ${w[3]} to ${w[4]} port ${w[5]}" || return 0
+  ask_mod delete "${w[@]}"
 }
-
-edit_rule() {  # edit_rule <table row>: add the changed rule, then delete the old one
-  local action dir proto port from to old why=
-  read -r action dir proto port from to _ <<<"$1"
-  if   [[ $action == rt:* ]];        then why="it is a route rule"
-  elif [[ $dir != in && $dir != out ]]; then why="it is bound to a network interface (${dir#*_})"
-  elif [[ $1 == *"(sport"* ]];       then why="it has a source port"
-  elif [[ $port == *"~" ]];          then why="its port list is too long to show in full"
-  fi
-  if [[ -n $why ]]; then
-    notify "Firewall" "Can't edit this rule here: $why. Use the ufw command line for it." critical
-    return 0
-  fi
-  [[ $from == Anywhere ]] && from=; [[ $to == Anywhere ]] && to=
-  rule_form "Edit rule" "$action" "$dir" "$proto" "$port" "$from" "$to" || return 0
-  mapfile -t old < <(delete_args "$1")
-  if [[ $F_ACTION == "$action" && $F_DIR == "$dir" && $F_PROTO == "$proto" && $F_PORT == "$port" && $F_FROM == "$from" && $F_TO == "$to" ]]; then
-    notify "Firewall" "No changes."; return 0
-  fi
-  run_ufw "${RULE_ARGS[@]}" || return 0                # add first: a failure leaves the old rule alone
-  run_ufw "${old[@]}"
+edit_rule() {  # edit_rule <table row>: the mod adds the changed rule, then deletes the old one
+  local out old from to
+  out=$(rule_words "$1") || { notify "Firewall" "Can't edit this rule here: $out. Use the ufw command line for it." critical; return 0; }
+  mapfile -t old <<<"$out"
+  from=${old[3]}; to=${old[4]}; [[ $from == any ]] && from=; [[ $to == any ]] && to=
+  rule_form "Edit rule" "${old[0]}" "${old[1]}" "${old[2]}" "${old[5]}" "$from" "$to" || return 0
+  if [[ "${RULE_ARGS[*]}" == "${old[*]}" ]]; then notify "Firewall" "No changes."; return 0; fi
+  ask_mod edit "${RULE_ARGS[@]}" "${old[@]}"
 }
-
 rule_menu() {  # rule_menu <table row>: Edit / Delete tiles (Esc or Back = table)
   local choice
   choice=$(SPOT_FOOTER="$(sed 's/  */ /g' <<<"$1" | cut -c1-80)" spot --back "$CFG/firewall-rule.toml") || return 0
@@ -252,10 +224,10 @@ while :; do
   case $choice in
     allow\ *|deny\ *|limit\ *|reject\ *|rt:*) rule_menu "$choice" ;;
     "$ADD")     add_menu ;;
-    "$ON")      confirm "Enable the firewall?"  && run_ufw --force enable ;;
-    "$OFF")     confirm "Disable the firewall?" && run_ufw disable ;;
-    "$RELOAD")  run_ufw reload ;;
-    "$RESET")   confirm "Delete ALL rules and disable?" "ufw --force reset" && run_ufw --force reset ;;
+    "$ON")      confirm "Enable the firewall?"  && ask_mod enable ;;
+    "$OFF")     confirm "Disable the firewall?" && ask_mod disable ;;
+    "$RELOAD")  ask_mod reload ;;
+    "$RESET")   confirm "Delete ALL rules and disable?" "ufw --force reset" && ask_mod reset ;;
     "$NORULES"|"$UNKNOWN") ;;
   esac
 done
