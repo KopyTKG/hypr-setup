@@ -1,6 +1,11 @@
 -- sockets.table      every socket, listening ones first, then by local port
 -- sockets.listening  only what is listening or bound
 -- sockets.count      for a bar: the total, with a breakdown
+--
+-- Root mode, for arch-sockets (a password popup each time):
+--   spot call sockets.root   runs `ss -H -tunap` as root; returns its id
+--   sockets.root_ss          "<id>\n<state>\n" and, once state is "done", what
+--                            ss printed; state is running, done or failed
 local parse = spot.use("ss")
 
 local function listening(s) return s.state_name == "LISTEN" or s.state_name == "UNCONN" end
@@ -45,4 +50,36 @@ spot.value("count", { every = 5000 }, function()
       :format(n.total, n.listening, n.established, n.other, n.udp),
     class = "sockets",
   }
+end)
+
+-- --- root mode ---------------------------------------------------------------
+
+local last = { id = 0, state = "none", text = "" }
+
+spot.on("root", function()
+  if last.state == "running" then return last.id end   -- one at a time: that one
+  local id = spot.act("root.run", { name = "ss" })
+  last = { id = id, state = "running", text = "" }
+  spot.refresh("root_ss")
+  return id
+end)
+
+spot.on("root_ended", function(a)   -- id, entry name, status, "true"/"false", how
+  local id = tonumber(a[1])
+  if a[2] ~= "ss" or id ~= last.id then return end
+  if a[4] ~= "true" then
+    last = { id = id, state = "failed", text = "" }
+  else
+    local ok, out = pcall(function() return spot.act("root.output", { name = "ss", id = id }) end)
+    if ok then
+      last = { id = id, state = "done", text = out.text }
+    else
+      last = { id = id, state = "failed", text = "" }
+    end
+  end
+  spot.refresh("root_ss")
+end)
+
+spot.value("root_ss", { ttl = 200 }, function()
+  return ("%d\n%s\n%s"):format(last.id, last.state, last.text)
 end)

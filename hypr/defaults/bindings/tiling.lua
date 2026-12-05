@@ -8,7 +8,7 @@ end
 
 -- Close windows
 bind("SUPER + W", dsp.window.close(), "Close window")
-bind("CTRL + ALT + DELETE", dsp.exec_cmd("arch-window-close-all"), "Close all windows")
+bind("CTRL + ALT + DELETE", dsp.exec_cmd("spot call desktop.closeall"), "Close all windows")
 
 -- Control tiling
 bind("SUPER + J", dsp.layout("togglesplit"), "Toggle window split")

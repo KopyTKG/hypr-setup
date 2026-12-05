@@ -16,13 +16,13 @@ bind("XF86Calculator", exec("arch-floatterm arch-qalc qalc"), "Calculator")
 
 -- Aesthetics
 bind("SUPER + SHIFT + SPACE", exec("spot call desktop.waybar"), "Toggle top bar")
-bind("SUPER + BACKSPACE", exec("arch-toggle-window-transparency"), "Toggle window transparency")
+bind("SUPER + BACKSPACE", exec("spot call desktop.opaque"), "Toggle window transparency")
 bind("SUPER + SHIFT + BACKSPACE", exec("spot call desktop.gaps"), "Toggle window gaps")
 
 -- Notifications
 bind("SUPER + COMMA", exec("makoctl dismiss"), "Dismiss last notification")
 bind("SUPER + SHIFT + COMMA", exec("makoctl dismiss --all"), "Dismiss all notifications")
-bind("SUPER + CTRL + COMMA", exec("arch-toggle-notification-silencing"), "Toggle silencing notifications")
+bind("SUPER + CTRL + COMMA", exec("spot call desktop.silence"), "Toggle silencing notifications")
 bind("SUPER + ALT + COMMA", exec("makoctl invoke"), "Invoke last notification")
 bind("SUPER + SHIFT + ALT + COMMA", exec("makoctl restore"), "Restore last notification")
 

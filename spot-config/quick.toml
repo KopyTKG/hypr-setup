@@ -88,5 +88,5 @@ state  = "df --output=pcent / | tail -n 1 | tr -d ' '"
 format = "{value} %"
 
 [submit]
-exec  = '[ "$SPOT_VALUE_Q" = transparency ] && arch-toggle-window-transparency'
+exec  = '[ "$SPOT_VALUE_Q" = transparency ] && spot call desktop.opaque'
 spawn = true

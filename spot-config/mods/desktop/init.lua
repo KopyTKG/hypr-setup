@@ -10,11 +10,18 @@
 --   spot call desktop.pop                        float, size, centre and pin; again to put back
 --   spot call desktop.idle [on|off]              locking on idle (hypridle.service)
 --   spot call desktop.waybar [on|off]            the top bar (waybar.service)
+--   spot call desktop.opaque                     the active window transparent or not
+--   spot call desktop.closeall                   close every window
+--   spot call desktop.silence [on|off]           silence notifications (mako's do-not-disturb)
+--   spot call desktop.audio [next|prev]          the next audio output
+--   spot call desktop.kbd up|down|cycle|off      the keyboard light
 --   spot call desktop.set <name> on|off          the same, for the quick menu's switches
+--                                                (and notifications: on is not silenced)
 --
 -- Values (the quick menu's states, waybar):
 --   desktop.gaps / touchpad / nightlight / idle / waybar   "on" or "off"
---   desktop.idle_bar                                       waybar JSON for custom/idle
+--   desktop.notifications                                  "on", or "off" when silenced
+--   desktop.idle_bar, desktop.silence_bar                  waybar JSON (custom/idle, notifications)
 local GAPS_ON, GAPS_OFF = { 5, 10 }, { 0, 0 }
 local NIGHT_ON, NIGHT_OFF = 4000, 6000
 local SCALES = { 1, 1.25, 1.6, 2, 3, 4 }
@@ -190,6 +197,59 @@ local function pop()
   return "popped"
 end
 
+-- --- windows, notifications, audio, keyboard light -----------------------------
+
+local function opaque()
+  local on = act("hyprland.window.opaque", { state = "toggle" })
+  tell("Window transparency: " .. (on == "on" and "off" or "on"))
+  return on
+end
+
+local function closeall()
+  local n = 0
+  for _, w in ipairs(act("hyprland.read.clients")) do
+    if pcall(act, "hyprland.window.close", { window = w.address }) then n = n + 1 end
+  end
+  return n
+end
+
+local DND = "do-not-disturb"
+
+local function silenced()
+  for _, m in ipairs(act("notify.mode")) do
+    if m == DND then return true end
+  end
+  return false
+end
+
+-- want: true to silence, false to turn them back on, nil to toggle.
+local function silence(want)
+  if want == nil then want = not silenced() end
+  act("notify.mode", want and { add = DND } or { remove = DND })
+  tell("Notifications: " .. (want and "silenced" or "on"))
+  refresh("notifications") refresh("silence_bar")
+  return want and "silenced" or "on"
+end
+
+local function audio(dir)
+  if dir ~= nil and dir ~= "" and dir ~= "next" and dir ~= "prev" then error("audio: next or prev") end
+  local ok, out = pcall(act, "audio.output.default", { step = dir == "prev" and "prev" or "next" })
+  if not ok then tell("Audio output: " .. tostring(out)) error(out) end
+  local name = out.description ~= "" and out.description or out.name
+  tell("Audio output: " .. tostring(name))
+  return name
+end
+
+local function kbd(how)
+  local args = { device = "kbd_backlight" }
+  if how == "off" then args.set = 0
+  elseif how == "up" or how == "down" or how == "cycle" then args.step = how
+  else error("kbd: up, down, cycle or off") end
+  local r = act("brightness.set", args)
+  tell(("Keyboard brightness %d%%"):format(r.percent))
+  return r.percent
+end
+
 -- --- requests ----------------------------------------------------------------
 
 local toggles = {
@@ -201,6 +261,10 @@ local toggles = {
     return r
   end,
   waybar     = function(want) local r = service("waybar.service", want) refresh("waybar") return r end,
+  notifications = function(want)   -- on: not silenced
+    if want == nil then return silence(nil) end
+    return silence(not want)
+  end,
   nightlight = function(want)
     if want == nil then return nightlight(nil) end
     return nightlight(onoff(want))
@@ -215,6 +279,11 @@ spot.on("nightlight", function(a) return nightlight(a[1]) end)
 spot.on("internal", function(a) return internal(wanted(a)) end)
 spot.on("scale", function(a) return scale(a[1]) end)
 spot.on("pop", function() return pop() end)
+spot.on("opaque", function() return opaque() end)
+spot.on("closeall", function() return closeall() end)
+spot.on("silence", function(a) return silence(wanted(a)) end)
+spot.on("audio", function(a) return audio(a[1]) end)
+spot.on("kbd", function(a) return kbd(a[1]) end)
 spot.on("layout", function()
   local l = act("hyprland.look.layout", { toggle = { "dwindle", "scrolling" } })
   tell("Workspace layout: " .. tostring(l))
@@ -239,6 +308,11 @@ end)
 spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.service")) end)
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
 spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
+spot.value("notifications", { ttl = 1000 }, function() return onoff(not silenced()) end)
+spot.value("silence_bar", { every = 5000 }, function()
+  if not silenced() then return "" end   -- "" hides the module
+  return { text = "\243\176\130\155", tooltip = "Notifications silenced", class = "active" }
+end)
 spot.value("idle_bar", { every = 5000 }, function()
   if running("hypridle.service") then return "" end   -- "" hides the module
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }

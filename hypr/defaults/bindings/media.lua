@@ -18,9 +18,9 @@ held("XF86MonBrightnessUp", "swayosd-client --brightness raise", "Brightness up"
 held("XF86MonBrightnessDown", "swayosd-client --brightness lower", "Brightness down")
 held("SHIFT + XF86MonBrightnessUp", "swayosd-client --brightness 100", "Brightness maximum")
 held("SHIFT + XF86MonBrightnessDown", "swayosd-client --brightness 1", "Brightness minimum")
-held("XF86KbdBrightnessUp", "arch-brightness-keyboard up", "Keyboard brightness up")
-held("XF86KbdBrightnessDown", "arch-brightness-keyboard down", "Keyboard brightness down")
-locked("XF86KbdLightOnOff", "arch-brightness-keyboard cycle", "Keyboard backlight cycle")
+held("XF86KbdBrightnessUp", "spot call desktop.kbd up", "Keyboard brightness up")
+held("XF86KbdBrightnessDown", "spot call desktop.kbd down", "Keyboard brightness down")
+locked("XF86KbdLightOnOff", "spot call desktop.kbd cycle", "Keyboard backlight cycle")
 locked("XF86TouchpadToggle", "spot call desktop.touchpad", "Toggle touchpad")
 locked("XF86TouchpadOn", "spot call desktop.touchpad on", "Enable touchpad")
 locked("XF86TouchpadOff", "spot call desktop.touchpad off", "Disable touchpad")
@@ -38,4 +38,4 @@ locked("XF86AudioPlay", "playerctl play-pause", "Play")
 locked("XF86AudioPrev", "playerctl previous", "Previous track")
 
 -- Switch audio output with Super + Mute
-locked("SUPER + XF86AudioMute", "arch-audio-output-switch", "Switch audio output")
+locked("SUPER + XF86AudioMute", "spot call desktop.audio", "Switch audio output")

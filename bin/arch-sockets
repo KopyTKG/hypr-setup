@@ -5,8 +5,9 @@
 #   arch-sockets                  open the table (every socket)
 #   arch-sockets --listening      only what is listening / bound
 #   arch-sockets --root           root mode: name the process of EVERY socket (asks
-#                                 for your password once, in a spot dialog, through
-#                                 sudo). The dialog also has a first row for it.
+#                                 for your password in spot's popup: the sockets mod
+#                                 runs `ss -H -tunap` as root and hands back what it
+#                                 printed). The dialog also has a first row for it.
 #   arch-sockets count            waybar JSON: the total, with a breakdown tooltip
 #   arch-sockets list [--listening]   print the table (with its header) and exit
 #   arch-sockets header           print just the column header
@@ -41,8 +42,25 @@ header() {
 
 # ss rows -> aligned table rows, listeners first, then by local port.
 # ss -H -tunap:  netid state recv-q send-q local peer [users:(("name",pid=N,fd=M),...)]
-raw() {  # the ss output; as root (one password dialog) when ROOT=1
-  if (( ROOT )); then arch-root "show every socket's process (ss -p)" ss -H -tunap 2>/dev/null; else ss -H -tunap 2>/dev/null; fi
+# The sockets mod's root mode: ask it to run ss as root, then wait (the password
+# popup is up meanwhile) until it has what that run printed. Nothing on failure.
+root_ss() {
+  local id out got state i
+  id=$(spot call sockets.root 2>/dev/null) || return 1
+  for (( i = 0; i < 3200; i++ )); do        # a little over the 5 minutes spot gives it
+    out=$(spot get --fresh sockets.root_ss 2>/dev/null) || return 1
+    { read -r got; read -r state; } <<<"$out"
+    if [[ $got == "$id" && $state != running ]]; then
+      [[ $state == done ]] || return 1
+      tail -n +3 <<<"$out"
+      return 0
+    fi
+    sleep 0.1
+  done
+  return 1
+}
+raw() {  # the ss output; as root (one password popup) when ROOT=1
+  if (( ROOT )); then root_ss; else ss -H -tunap 2>/dev/null; fi
 }
 
 rows() {  # rows < raw ss lines
