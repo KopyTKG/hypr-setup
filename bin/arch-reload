@@ -1,7 +1,8 @@
 #!/bin/bash
 # arch-reload TARGET — reload/restart one piece of the desktop.
 #   hyprland | waybar | mako | hypridle | wallpaper | all
-# Mirrors what hypr/defaults/autostart.lua starts at login.
+# Mirrors what starts at login: waybar and hypridle are user services (the
+# desktop spot mod turns them on and off), the rest come from autostart.lua.
 
 restart() {  # restart PROC CMD...  (kill, then relaunch under uwsm like autostart does)
   local proc=$1; shift
@@ -13,9 +14,9 @@ restart() {  # restart PROC CMD...  (kill, then relaunch under uwsm like autosta
 do_one() {
   case "$1" in
     hyprland)  hyprctl reload >/dev/null ;;
-    waybar)    restart waybar waybar ;;
+    waybar)    systemctl --user restart waybar.service ;;
     mako)      makoctl reload ;;
-    hypridle)  restart hypridle hypridle ;;
+    hypridle)  systemctl --user restart hypridle.service ;;
     wallpaper) restart swaybg swaybg -i ~/.config/hypr/theme/background.jpg -m fill; arch-wallpaper refresh ;;
     *) notify-send -u critical "Reload" "unknown target: $1"; return 1 ;;
   esac

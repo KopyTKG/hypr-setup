@@ -65,7 +65,7 @@ end
 
 local function touchpad(want)
   local now = touchpad_on()
-  if now == nil then tell("No touchpad detected") return "none" end
+  if now == nil then tell("No touchpad detected") error("no touchpad") end
   if want == nil then want = not now end
   act("hyprland.input.touchpad", { state = onoff(want) })
   tell("Touchpad: " .. (want and "enabled" or "disabled"))
@@ -87,42 +87,39 @@ local function service(unit, want, label)
 end
 
 -- --- night light -------------------------------------------------------------
--- A toggle asks hyprsunset what it is at. The quick menu's state is the last
--- temperature set through this mod (the night light dialog sets it here too);
--- a daemon that was not running is at its own default, off.
-local night = NIGHT_OFF
+-- What hyprsunset is at is read from it (0 is identity: off, as 6000 K is), so
+-- one started by hand or put at identity by its 07:00 profile counts as it is.
+
+-- hyprsunset's temperature, 0 at identity, nil when it is not running.
+local function sunset_now()
+  return act("hyprland.read.look").nightlight
+end
+
+local function lit(k) return k ~= nil and k ~= 0 and k ~= NIGHT_OFF end
 
 local function nightlight(arg)
+  local now = sunset_now()
   local k
   if arg == "on" then k = NIGHT_ON
   elseif arg == "off" then k = NIGHT_OFF
-  elseif arg == nil or arg == "" or arg == "toggle" then
-    k = NIGHT_ON   -- when hyprsunset is not running yet; a running one is asked below
+  elseif arg == nil or arg == "" or arg == "toggle" then k = lit(now) and NIGHT_OFF or NIGHT_ON
   else
     k = tonumber(arg)
     if not k then error("nightlight: on, off, nothing to toggle, or a temperature") end
   end
   local function apply()
     act("hyprland.look.nightlight", { set = k })
-    night = k
     tell("Nightlight: " .. (k == NIGHT_OFF and "off" or (k == NIGHT_ON and "on" or (k .. "K"))))
     refresh("nightlight")
   end
-  if running("hyprsunset.service") then
-    if arg == nil or arg == "" or arg == "toggle" then
-      k = tonumber(act("hyprland.look.nightlight", { toggle = { NIGHT_OFF, NIGHT_ON } })) or NIGHT_OFF
-      night = k
-      tell("Nightlight: " .. (k == NIGHT_OFF and "off" or "on"))
-      refresh("nightlight")
-      return tostring(k)
-    end
+  if now ~= nil then
     apply()
     return tostring(k)
   end
-  -- Started now: the unit is ready before hyprsunset listens. Try again a few
-  -- times, a little later each.
+  -- Not running: off already, unless something else is asked. Started now,
+  -- the unit is ready before hyprsunset listens: try again a few times.
+  if k == NIGHT_OFF then return tostring(k) end
   act("service.start", { unit = "hyprsunset.service" })
-  night = NIGHT_OFF
   local tries = 0
   local function again()
     tries = tries + 1
@@ -184,6 +181,7 @@ local function pop()
   local m = focused()
   local mw, mh = m.mode:match("^(%d+)x(%d+)")
   mw, mh = math.floor(tonumber(mw) / m.scale), math.floor(tonumber(mh) / m.scale)
+  if (m.transform or 0) % 2 == 1 then mw, mh = mh, mw end   -- turned 90 or 270 degrees
   local pw, ph = math.min(POP_W, mw), math.min(POP_H, mh)
   act("hyprland.window.float", { window = w.address, state = "on" })
   act("hyprland.window.size", { window = w.address, width = pw, height = ph })
@@ -203,7 +201,10 @@ local toggles = {
     return r
   end,
   waybar     = function(want) local r = service("waybar.service", want) refresh("waybar") return r end,
-  nightlight = function(want) return nightlight(want == nil and nil or onoff(want)) end,
+  nightlight = function(want)
+    if want == nil then return nightlight(nil) end
+    return nightlight(onoff(want))
+  end,
 }
 
 spot.on("gaps", function(a) return gaps(wanted(a)) end)
@@ -237,9 +238,7 @@ spot.value("touchpad", { ttl = 1000 }, function()
 end)
 spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.service")) end)
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
-spot.value("nightlight", { ttl = 1000 }, function()
-  return onoff(running("hyprsunset.service") and night ~= NIGHT_OFF)
-end)
+spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
 spot.value("idle_bar", { every = 5000 }, function()
   if running("hypridle.service") then return { text = "" } end
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }

@@ -121,6 +121,16 @@ if [[ -d "$REPO/systemd/user" ]]; then
   done
 fi
 
+# The bar, the idle lock and the spot daemon start with graphical-session.target
+# (uwsm): the desktop spot mod turns hypridle and waybar on and off as services.
+# Not --now: in a session that started them the old way they already run, and
+# a second copy would join them; they start as services at the next login.
+for unit in spot.service hypridle.service waybar.service; do
+  systemctl --user enable "$unit" 2>/dev/null \
+    && gray "  $unit enabled (from the next login)" \
+    || gray "  $unit: enable failed (check 'systemctl --user status $unit')"
+done
+
 # GTK / libadwaita theme
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'  || true
 gsettings set org.gnome.desktop.interface accent-color 'slate'         || true
