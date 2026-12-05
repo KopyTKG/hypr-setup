@@ -114,6 +114,7 @@ if [[ -d "$REPO/systemd/user" ]]; then
     link_to "$unit" "$HOME/.config/systemd/user/$(basename "$unit")"
   done
   systemctl --user daemon-reload 2>/dev/null || true
+  mkdir -p "$HOME/.cache/arch-update-check"   # the updates spot mod's grant: must exist when it starts
   for timer in arch-update-check.timer arch-battery-monitor.timer; do
     systemctl --user enable --now "$timer" 2>/dev/null \
       && gray "  $timer enabled" \

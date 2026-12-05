@@ -240,6 +240,6 @@ spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.ser
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
 spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
 spot.value("idle_bar", { every = 5000 }, function()
-  if running("hypridle.service") then return { text = "" } end
+  if running("hypridle.service") then return "" end   -- "" hides the module
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }
 end)

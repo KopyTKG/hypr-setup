@@ -1,0 +1,7 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "Available updates for the bar, from the count arch-update-check leaves in ~/.cache"
+
+[permissions.read]
+"~/.cache/arch-update-check" = "the number of updates arch-update-check found, by source"

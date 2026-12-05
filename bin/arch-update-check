@@ -1,15 +1,17 @@
 #!/bin/bash
 # arch-update-check — count available updates (pacman + AUR + flatpak + AppImage), cache the
 # result, and nudge waybar to redraw. Cheap enough to run on a timer; the network
-# work lives here so the waybar reader (arch-indicator-updates) stays instant.
+# work lives here so the bar (the updates spot mod, which reads the cache) stays instant.
 #
 # Run by:
 #   - systemd user timer arch-update-check.timer (on boot + every 30 min)
 #   - the `update` shell function, at the end (resets the count to 0)
-#   - waybar custom/updates right-click (force refresh)
+#   - waybar custom/updates right-click (starts arch-update-check.service)
 
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/arch-updates"
-WAYBAR_SIGNAL=11   # must match custom/updates "signal" in waybar/config.jsonc
+# In a folder of its own, always under ~/.cache: the updates spot mod is granted
+# that folder, which must be there when it starts (install.sh makes it).
+mkdir -p "$HOME/.cache/arch-update-check"
+CACHE="$HOME/.cache/arch-update-check/count"
 
 pac=0
 aur=0
@@ -43,8 +45,11 @@ total=$((pac + aur + flat + appi))
 # Cache as five lines: total, pacman, aur, flatpak, appimage.
 printf '%s\n%s\n%s\n%s\n%s\n' "$total" "$pac" "$aur" "$flat" "$appi" >"$CACHE"
 
-# Ask waybar to re-run the reader immediately (ignored if waybar isn't running).
-pkill -RTMIN+$WAYBAR_SIGNAL waybar 2>/dev/null
+# Have the updates spot mod read the new count now (the bar shows it at once);
+# only in a session: before one, spot could not start its daemon.
+if systemctl --user -q is-active graphical-session.target; then
+  spot call updates.refresh >/dev/null 2>&1
+fi
 
 # Echo the total for CLI/debug use.
 echo "$total"

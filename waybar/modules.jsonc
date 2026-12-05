@@ -116,12 +116,10 @@
     "signal": 10
   },
   "custom/updates": {
-    "exec": "arch-indicator-updates",
+    "exec": "spot watch --waybar updates.bar",
     "on-click": "uwsm-app -- xdg-terminal-exec bash -c \"fish -c update; read -p 'Press Enter to close.'\"",
-    "on-click-right": "arch-update-check",
+    "on-click-right": "systemctl --user start --no-block arch-update-check.service",
     "return-type": "json",
-    "interval": 1800,
-    "signal": 11,
     "tooltip": true
   },
   "tray": {
