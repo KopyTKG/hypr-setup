@@ -1,10 +1,12 @@
-# UFW picker — 3-tile enable / disable / reload.
+# UFW: enable / disable / reload, the waybar firewall right-click.
 #
 #   spot ~/.config/spot/ufw.toml
 #
-# Caller (arch-ufw) sets SPOT_TITLE to reflect the live status, e.g.
-#   SPOT_TITLE="UFW: active"  spot ~/.config/spot/ufw.toml
+# Opens on the tile of the live state (the firewall mod's firewall.state), and
+# hands the choice to the mod, which runs ufw as root (a password popup that
+# shows the exact command) and says in a notification how it went.
 
+title    = "Firewall"
 anchor   = "center"
 width    = 380
 style    = "spot.css"
@@ -14,6 +16,8 @@ keyboard = "exclusive"
 type    = "tiles"
 id      = "action"
 columns = 3
+current = "default"   # badged "active"
+default_run = "spot get firewall.state"
 
 [[items.tiles]]
 icon  = "󰐧"
@@ -31,4 +35,4 @@ label = "Reload"
 value = "reload"
 
 [submit]
-stdout = "{action}"
+exec = "spot call firewall.{action}"

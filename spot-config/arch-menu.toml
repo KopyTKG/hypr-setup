@@ -318,30 +318,28 @@ page = "reload"
 
 [page.reload]
 title = "Reload"
+# Hyprland, the bar and the idle lock are spot's own actions (waybar and
+# hypridle are user services); mako and the wallpaper are their own commands.
 
 [[page.reload.entry]]
 label = "  Hyprland"
-exec = "arch-reload hyprland"
+action = { do = "hyprland.reload" }
 
 [[page.reload.entry]]
 label = "  Waybar"
-exec = "arch-reload waybar"
+action = { do = "service.restart", unit = "waybar.service" }
 
 [[page.reload.entry]]
 label = "  Mako"
-exec = "arch-reload mako"
+exec = "makoctl reload"
 
 [[page.reload.entry]]
 label = "  Hypridle"
-exec = "arch-reload hypridle"
+action = { do = "service.restart", unit = "hypridle.service" }
 
 [[page.reload.entry]]
 label = "  Wallpaper"
-exec = "arch-reload wallpaper"
-
-[[page.reload.entry]]
-label = "  All"
-exec = "arch-reload all"
+exec = "arch-wallpaper restart"
 
 [page.links]
 title = "Links"

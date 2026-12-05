@@ -8,6 +8,7 @@
 #   arch-wallpaper status        what is configured and what is running
 #   arch-wallpaper watch         the daemon hypr autostart runs (see below)
 #   arch-wallpaper refresh       re-draw now (after swaybg was restarted)
+#   arch-wallpaper restart       start swaybg again, then re-draw (Menu → Config → Reload)
 #   arch-wallpaper lock-sync     refresh the lock-screen picture (see below)
 #
 # swaybg (the static image) always stays running underneath; the video is drawn on
@@ -175,6 +176,11 @@ case ${1:-pick} in
   status)  cmd_status ;;
   watch)   cmd_watch ;;
   refresh) poke force ;;
+  restart)
+    pkill -x swaybg 2>/dev/null
+    while pgrep -x swaybg >/dev/null; do sleep 0.1; done
+    setsid -f uwsm-app -- swaybg -i ~/.config/hypr/theme/background.jpg -m fill >/dev/null 2>&1
+    poke force ;;
   lock-sync) cmd_lock_sync ;;
   -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "arch-wallpaper: unknown command '$1' (see --help)" >&2; exit 2 ;;
