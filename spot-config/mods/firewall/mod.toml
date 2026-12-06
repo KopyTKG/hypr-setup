@@ -1,7 +1,7 @@
 type        = "provider"
 api         = 1
-version     = "2.0.0"
-description = "UFW's state and rules, for the bar and arch-firewall; and its changes, as root, after your password each time"
+version     = "3.0.0"
+description = "UFW's state and rules, for the bar and the firewall menu (spot-config/firewall.toml); and its changes, as root, after your password each time"
 uses        = ["ufw"]
 
 [permissions.read]
@@ -9,6 +9,7 @@ uses        = ["ufw"]
 "/etc/default/ufw"     = "the default policies"
 "/etc/ufw/user.rules"  = "the IPv4 rules"
 "/etc/ufw/user6.rules" = "the IPv6 rules"
+"~/.config/arch-menu/firewall-services.conf" = "the service templates the menu's Add rule offers (SSH, DNS, LocalSend, ...)"
 
 [permissions.notify]
 send = "say whether a change to the firewall worked"

@@ -1,6 +1,6 @@
 -- Lines like this one, one per rule (twice when it holds for IPv4 and IPv6):
 --   ### tuple ### <action> <proto> <dport> <dst> <sport> <src> <dir> [comment=<hex>]
--- The columns are those of arch-firewall's header, which reads a picked row back.
+-- The columns are those of the firewall menu's header row (the firewall mod's table).
 local function any(a) return (a == "0.0.0.0/0" or a == "::/0") and "Anywhere" or a end
 local function cut(s, w) return #s > w and s:sub(1, w - 1) .. "~" or s end
 local function unhex(h)
