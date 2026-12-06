@@ -663,8 +663,9 @@ class LuaInterp:
         self.submap = None
         self.depth = 0
         self.notes = []
-        # (chunk, line) of each local function call being evaluated, outermost first:
-        # a bind made by a helper takes its section from where the helper was called
+        # (caller chunk, call line, callee chunk, line its body starts after) of each local
+        # function call being evaluated, outermost first: a bind made by a helper takes
+        # its section from where the helper was called (section_line)
         self.call_sites = []
 
     # -- token helpers --
@@ -1121,7 +1122,7 @@ class LuaInterp:
     def call(self, f, args, spans, call_tok, env):
         a0 = args[0] if args else None
         if isinstance(f, LuaFunc):
-            self.call_sites.append((self.c, self.c.toks[call_tok][2]))
+            self.call_sites.append((self.c, self.c.toks[call_tok][2], f.chunk, f.chunk.toks[f.start - 1][2]))
             try:
                 return self.call_func(f, args)
             finally:
@@ -1227,6 +1228,20 @@ class LuaInterp:
             parts = parts[:-2] + ["plus"]  # "SUPER + +"
         return norm_mods(" ".join(parts[:-1])), norm_key(parts[-1])
 
+    def section_line(self, line):
+        """the line whose section header a bind at line falls under: from the innermost
+        call outwards, a function with no header of its own inside it (a helper) defers
+        to the line that called it, in the same file"""
+        ln = line
+        for caller, call_line, callee, start in reversed(self.call_sites):
+            if callee is not self.c or caller is not self.c:
+                break
+            k = bisect.bisect_right(self.c.header_lines, ln) - 1
+            if k >= 0 and self.c.header_lines[k] >= start:
+                break  # the function has its own section here
+            ln = call_line
+        return ln
+
     def record_bind(self, args, spans, call_tok):
         self.seen_binds.add((id(self.c), call_tok - 3))
         line = self.c.toks[call_tok][2]
@@ -1244,8 +1259,7 @@ class LuaInterp:
         end_line = self.c.toks[self.pos - 1][2]
         comment = (desc if isinstance(desc, str) else "") or self.c.trailing_comment(end_line) \
             or self.c.trailing_comment(line) or label
-        at = next((ln for c, ln in self.call_sites if c is self.c), line)
-        category = "Submap: " + self.submap if self.submap else self.c.category_at(at)
+        category = "Submap: " + self.submap if self.submap else self.c.category_at(self.section_line(line))
         rest = self.c.text[spans[1][0]:spans[-1][1]] if len(spans) > 1 else ""
         src = "hl.bind(%s%s)" % (json.dumps(keys), (", " + rest) if rest else "")
         b = mk("", key, dispatcher, dargs, comment, category, src)

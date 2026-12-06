@@ -305,8 +305,9 @@ spot.value("all", { ttl = 2000 }, function()
   return { rows = out, conflicts = conflicts }
 end)
 
--- The whole table as Markdown, for KEYBINDS.md:
---   spot get keybinds.markdown > ~/Projects/hypr-setup/KEYBINDS.md
+-- The whole table as Markdown, for KEYBINDS.md. As JSON: plain spot get prints a value
+-- on one line (a newline as \n), so it is decoded:
+--   spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md
 spot.value("markdown", { ttl = 2000 }, function()
   local rows, conflicts = build()
   local function esc(t) return (t:gsub("|", "\\|")) end
@@ -316,7 +317,7 @@ spot.value("markdown", { ttl = 2000 }, function()
     "`waybar/modules.jsonc`, and the setup's own keys (dialogs, the launcher, fish and kitty as configured " ..
     "here) from [`arch-menu/keybinds.conf`](arch-menu/keybinds.conf). Apps show their own keys (F1 in yazi, " ..
     "`?` in most TUIs). Regenerate with:", "",
-    "```sh", "spot get keybinds.markdown > ~/Projects/hypr-setup/KEYBINDS.md", "```", "" }
+    "```sh", "spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md", "```", "" }
   if #conflicts > 0 then
     local shared = {}
     for _, c in ipairs(conflicts) do
@@ -326,13 +327,14 @@ spot.value("markdown", { ttl = 2000 }, function()
       end
       shared[#shared + 1] = "`" .. c .. "` (" .. table.concat(ds, " / ") .. ")"
     end
-    out[#out + 1] = "> **Shared key combinations.** Two binds are registered for each of these, so one key " ..
+    out[#out + 1] = "> **⚠ Shared key combinations.** Two binds are registered for each of these, so one key " ..
       "press can trigger both: " .. table.concat(shared, "; ") .. "."
     out[#out + 1] = ""
   end
   local scope, group
   for _, r in ipairs(rows) do
     if r.scope ~= scope then
+      if scope then out[#out + 1] = "" end
       scope, group = r.scope, nil
       out[#out + 1] = "## " .. scope
       out[#out + 1] = ""
