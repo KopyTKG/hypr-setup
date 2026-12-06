@@ -4,6 +4,8 @@ Description=Hold off locking and screen-off on idle (the idle toggle: bar, quick
 # it keeps running while this holds one: the lock before suspend still happens.
 # Started and stopped by the desktop spot mod; never enabled.
 PartOf=graphical-session.target
+Requisite=graphical-session.target
+After=graphical-session.target
 
 [Service]
 ExecStart=/usr/bin/systemd-inhibit --what=idle --who=hypr-setup --why="Idle lock turned off" --mode=block /usr/bin/sleep infinity

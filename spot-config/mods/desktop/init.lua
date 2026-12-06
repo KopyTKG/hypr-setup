@@ -8,7 +8,7 @@
 --   spot call desktop.scale [next|prev]          the focused monitor's scaling
 --   spot call desktop.internal [on|off]          the laptop display (eDP), toggled without
 --   spot call desktop.pop                        float, size, centre and pin; again to put back
---   spot call desktop.idle [on|off]              locking on idle (hypridle.service)
+--   spot call desktop.idle [on|off]              locking on idle (idle-inhibit.service; hypridle keeps running)
 --   spot call desktop.waybar [on|off]            the top bar (waybar.service)
 --   spot call desktop.opaque                     the active window transparent or not
 --   spot call desktop.closeall                   close every window, and go to workspace 1
@@ -91,9 +91,12 @@ local function running(unit)
   return act("service.state", { unit = unit }) == "active"
 end
 
--- Locking on idle: hypridle runs and no inhibitor of ours holds it off.
+-- Locking on idle: hypridle runs and no inhibitor of ours holds it off. An
+-- inhibitor unit systemd does not know (install.sh not run since) is not held.
 local function idle_on()
-  return running("hypridle.service") and not running("idle-inhibit.service")
+  if not running("hypridle.service") then return false end
+  local ok, held = pcall(running, "idle-inhibit.service")
+  return not (ok and held)
 end
 
 local function service(unit, want, label)
@@ -332,17 +335,13 @@ local toggles = {
   gaps       = function(want) return gaps(want) end,
   touchpad   = function(want) return touchpad(want) end,
   -- Idle locking off is an idle inhibitor held (idle-inhibit.service), never
-  -- hypridle stopped: hypridle also locks before suspend, which must not go
-  -- with it. On: the inhibitor let go, and hypridle started if it is not
-  -- running (an older toggle stopped it).
+  -- hypridle stopped: hypridle also locks before suspend (the power menu, the
+  -- lid), which must not go with it. Either way hypridle is started if it is
+  -- not running (an older toggle stopped it).
   idle       = function(want)
     if want == nil then want = not idle_on() end
-    if want then
-      act("service.stop", { unit = "idle-inhibit.service" })
-      if not running("hypridle.service") then act("service.start", { unit = "hypridle.service" }) end
-    else
-      act("service.start", { unit = "idle-inhibit.service" })
-    end
+    if not running("hypridle.service") then act("service.start", { unit = "hypridle.service" }) end
+    act(want and "service.stop" or "service.start", { unit = "idle-inhibit.service" })
     tell("Idle lock: " .. onoff(want))
     refresh("idle") refresh("idle_bar")
     return onoff(want)
