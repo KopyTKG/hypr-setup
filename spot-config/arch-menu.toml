@@ -10,19 +10,18 @@
 #   spot mods allow ssh-groups
 # ssh-hosts needs its own approval, although ssh-groups uses it.
 #
-# Layout, for every page:
-#   - a handful of equal actions (Menu, Capture, Reload, Docs, Webapps, Links): tiles,
-#     `columns = 3` (2 for two entries); a tiled page has no headings
-#   - long or mixed pages (Display, System, Packages, Config): a list in sections, each
-#     with a `heading`; a page's main action may come first, above them (Update)
-#   - rows from your files (Bookmarks, Remote, Hosts), and a page of one entry (Work):
-#     a plain list
+# Layout, for every page: a list.
+#   - a page holding different kinds of things is in sections, each with a `heading`
+#     (Display: switches and settings; System; Packages); its main action may come
+#     first, above them (Update)
+#   - a page of one kind has none: the categories (Menu), Config (files to edit),
+#     Capture, Reload, Docs, Webapps, and the rows from your files
 #   - an icon per thing, the same on every page and in quick.toml (Hyprland ,
 #     Waybar , Hypridle , Hyprlock , Nightlight , wallpaper ); what comes in
 #     pairs (Install / Remove dev tools) shares one
 
 anchor   = "center"
-width    = 400   # three tiles a row, wide enough for a 12-letter label (so no page widens it)
+width    = 320
 style    = "spot.css"
 keyboard = "exclusive"
 toggle   = true
@@ -38,7 +37,6 @@ terminal    = "uwsm-app -- xdg-terminal-exec"
 
 [page.main]
 title = "Menu"
-columns = 3
 
 [[page.main.entry]]
 label = "  Apps"
@@ -89,7 +87,6 @@ keywords = "shutdown reboot restart logout suspend lock"
 
 [page.capture]
 title = "Capture"
-columns = 3
 
 [[page.capture.entry]]
 label    = "  Region"
@@ -194,6 +191,19 @@ back     = true
 keywords = "open with application mime file type browser editor viewer"
 
 [[page.system.entry]]
+heading = "Desktop"
+
+[[page.system.entry]]
+label    = "  Reload"
+page     = "reload"
+keywords = "restart hyprland waybar mako hypridle wallpaper"
+
+[[page.system.entry]]
+label    = "  Keybinds"
+dialog   = "keybinds.toml"
+keywords = "shortcuts keys bindings"
+
+[[page.system.entry]]
 heading = "Machine"
 
 [[page.system.entry]]
@@ -282,7 +292,6 @@ page  = "webapps"
 
 [page.webapps]
 title = "Webapps"
-columns = 3
 
 [[page.webapps.entry]]
 label = "  Install"
@@ -298,9 +307,6 @@ exec = "arch-floatterm arch-installer arch-webapp-remove"
 
 [page.config]
 title = "Config"
-
-[[page.config.entry]]
-heading = "Edit"
 
 [[page.config.entry]]
 label = "  Hyprland"
@@ -322,20 +328,8 @@ terminal = "nvim ~/.config/hypr/hypridle.conf"
 label = "  Hyprlock"
 terminal = "nvim ~/.config/hypr/hyprlock.conf"
 
-[[page.config.entry]]
-heading = "Desktop"
-
-[[page.config.entry]]
-label = "  Keybinds"
-dialog = "keybinds.toml"
-
-[[page.config.entry]]
-label = "  Reload"
-page = "reload"
-
 [page.reload]
 title = "Reload"
-columns = 3
 # Hyprland, the bar and the idle lock are spot's own actions (waybar and
 # hypridle are user services); mako and the wallpaper are their own commands.
 
@@ -361,7 +355,6 @@ exec = "arch-wallpaper restart"
 
 [page.links]
 title = "Links"
-columns = 2
 
 [[page.links.entry]]
 label = "  Bookmarks"
@@ -373,7 +366,6 @@ page = "docs"
 
 [page.docs]
 title = "Docs"
-columns = 3
 
 [[page.docs.entry]]
 label = "  Arch Wiki"
