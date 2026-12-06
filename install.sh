@@ -66,8 +66,10 @@ cyan "[3/7] Link bin/arch-* into ~/.local/bin/"
 for f in "$REPO/bin"/*; do
   link_to "$f" "$HOME/.local/bin/$(basename "$f")"
 done
-# keybind-legend (SUPER+F1): a copy kept in the repo, see vendor/keybind-legend/README.md.
-link_to "$REPO/vendor/keybind-legend/keybind-legend.py" "$HOME/.local/bin/keybind-legend"
+# keybind-legend was kept in the repo for a while: its link goes once the copy is gone.
+l="$HOME/.local/bin/keybind-legend"
+[[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/vendor/"* ]] && rm -f "$l"
+rm -f "$HOME/.cache/hypr/keybind-legend.html"
 # A script the repo no longer has (now a spot mod) leaves a broken link: drop it.
 for l in "$HOME/.local/bin"/arch-*; do
   [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
