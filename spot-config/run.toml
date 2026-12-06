@@ -1,6 +1,6 @@
 # Run bar (spot run, ALT+F2): just a search box. Type a command and it appears
 # below as "run: …" with completions from your PATH; Enter runs it (a terminal program
-# that fails at once is rerun in a terminal, see bin/arch-run-command). ">> htop" forces a
+# that fails at once is rerun in a terminal: spot's /usr/lib/spot/sources/run-command.sh). ">> htop" forces a
 # terminal. The list stays hidden until there is something to show. The same runner is the
 # ">" prefix in the app launcher (SUPER+SPACE). Needs spot >= 0.7.0 (default sources, hide_empty).
 
@@ -33,12 +33,12 @@ show_comment       = true
 name     = "run"
 default  = true            # no prefix: everything typed is a command line
 icon     = "utilities-terminal"
-exec     = "arch-launcher-run {query}"
-activate = "arch-run-command {value}"
+exec     = "/usr/lib/spot/sources/run.sh {query}"
+activate = "/usr/lib/spot/sources/run-command.sh {value}"
 
 [[sources]]
 name     = "run in terminal"
 prefix   = ">>"
 icon     = "utilities-terminal"
-exec     = "arch-launcher-run {query}"
+exec     = "/usr/lib/spot/sources/run.sh {query}"
 activate = "uwsm-app -- xdg-terminal-exec sh -c {value}"
