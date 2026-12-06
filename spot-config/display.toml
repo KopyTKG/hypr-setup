@@ -7,7 +7,9 @@
 #
 # The display mod does the work with spot's Hyprland actions, and keeps the
 # layout in ~/.local/state/hypr-display/layout, which hypr/monitors.lua reads at
-# start (as data: a monitor a line). A layout tile applies at once and closes; a
+# start (as data: a monitor a line). So that a monitor unplugged since can never
+# leave every screen dark, the laptop's panel is never turned off at start:
+# External only comes back as both screens on. A layout tile applies at once and closes; a
 # setting asks for the monitor, then the value.
 
 title    = "Display"

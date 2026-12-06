@@ -82,6 +82,7 @@ local function kept_vrr()
   local text = spot.read("~/.local/state/hypr-display/layout")
   for line in (text or ""):gmatch("[^\n]+") do
     local name, vrr = line:match("^(%S+) %S+ %S+ %S+ %S+ %S+ ([012]) %S+$")
+    if not name then name, vrr = line:match("^(%S+) off ([012])$") end
     if name then v[name] = vrr end
   end
   return v
@@ -93,7 +94,7 @@ local function keep(vrr_now)
   local lines = {}
   for _, m in ipairs(monitors()) do
     if not m.enabled then
-      lines[#lines + 1] = m.name .. " off"
+      lines[#lines + 1] = m.name .. " off" .. (vrr[m.name] and (" " .. vrr[m.name]) or "")
     else
       lines[#lines + 1] = ("%s %s %d %d %.6f %d %s %s"):format(m.name, m.mode, m.position[1], m.position[2],
         m.scale, m.transform, vrr[m.name] or "-", m.mirror ~= "" and m.mirror or "-")
@@ -103,20 +104,30 @@ local function keep(vrr_now)
   if not ok then error("the layout is set, but could not be kept: " .. tostring(err)) end
 end
 
+-- Every rule spot sends is the monitor's whole rule, and one without vrr
+-- puts back Hyprland's default: the adaptive sync kept for it goes with each.
+local function mset(args)
+  if not args.disabled and args.vrr == nil then
+    local v = kept_vrr()[args.monitor]
+    if v then args.vrr = tonumber(v) end
+  end
+  return act("hyprland.monitor.set", args)
+end
+
 -- --- layouts ----------------------------------------------------------------
 
 -- Every monitor on and mirroring none, each out of the way of the others, so
 -- that its size can be read; then placed in a row along the axis, in order.
 local function row(order, horizontal)
   for i, m in ipairs(order) do
-    if not live(m) then act("hyprland.monitor.set", { monitor = m.name, mirror = "none", position = { 8000 + 2000 * i, 0 } }) end
+    if not live(m) then mset({ monitor = m.name, mirror = "none", position = { 8000 + 2000 * i, 0 } }) end
   end
   local ms = monitors()
   local at = 0
   for _, o in ipairs(order) do
     local m = by_name(ms, o.name)
     local w, h = logical(m)
-    act("hyprland.monitor.set", { monitor = m.name, position = horizontal and { at, 0 } or { 0, at } })
+    mset({ monitor = m.name, position = horizontal and { at, 0 } or { 0, at } })
     at = at + (horizontal and w or h)
   end
 end
@@ -128,44 +139,6 @@ local function externals(ms, inside)
   end
   if #out == 0 then error("no external monitor connected") end
   return out
-end
-
-local LAYOUTS = {
-  ["extend-right"] = function(ms, inside, ext) row({ inside, unpack(ext) }, true) end,
-  ["extend-left"] = function(ms, inside, ext) local o = { unpack(ext) }; o[#o + 1] = inside; row(o, true) end,
-  ["extend-bottom"] = function(ms, inside, ext) row({ inside, unpack(ext) }, false) end,
-  ["extend-top"] = function(ms, inside, ext) local o = { unpack(ext) }; o[#o + 1] = inside; row(o, false) end,
-  mirror = function(ms, inside, ext)
-    row({ inside }, true)
-    for _, m in ipairs(ext) do act("hyprland.monitor.set", { monitor = m.name, mirror = inside.name }) end
-  end,
-  internal = function(ms, inside, ext)
-    row({ inside }, true)
-    for _, m in ipairs(ext) do
-      if m.enabled then act("hyprland.monitor.set", { monitor = m.name, disabled = true }) end
-    end
-  end,
-  external = function(ms, inside, ext)
-    row(ext, true)
-    if inside.enabled then act("hyprland.monitor.set", { monitor = inside.name, disabled = true }) end
-  end,
-}
-LAYOUTS.extend = LAYOUTS["extend-right"]
-
-local NAMES = { ["extend-right"] = "Extended to the right", ["extend-left"] = "Extended to the left",
-  ["extend-top"] = "Extended above", ["extend-bottom"] = "Extended below", extend = "Extended",
-  mirror = "Mirrored", internal = "Laptop only", external = "External only" }
-
-local function layout(a)
-  local how = a[1]
-  local f = LAYOUTS[how or ""]
-  if not f then error("layout: extend, extend-right, -left, -top, -bottom, mirror, internal or external, not " .. tostring(how)) end
-  local ms = monitors()
-  local inside = internal_of(ms)
-  f(ms, inside, externals(ms, inside))
-  keep()
-  tell("Display", NAMES[how])
-  return how
 end
 
 -- After a change of one monitor's size, the monitors that are on and not
@@ -190,10 +163,55 @@ local function regrid()
     if m.position[axis] ~= at then
       local p = { m.position[1], m.position[2] }
       p[axis] = at
-      act("hyprland.monitor.set", { monitor = m.name, position = p })
+      mset({ monitor = m.name, position = p })
     end
     at = at + (axis == 1 and w or h)
   end
+end
+
+local LAYOUTS = {
+  ["extend-right"] = function(ms, inside, ext) row({ inside, unpack(ext) }, true) end,
+  ["extend-left"] = function(ms, inside, ext) local o = { unpack(ext) }; o[#o + 1] = inside; row(o, true) end,
+  ["extend-bottom"] = function(ms, inside, ext) row({ inside, unpack(ext) }, false) end,
+  ["extend-top"] = function(ms, inside, ext) local o = { unpack(ext) }; o[#o + 1] = inside; row(o, false) end,
+  mirror = function(ms, inside, ext)
+    row({ inside }, true)
+    for _, m in ipairs(ext) do mset({ monitor = m.name, mirror = inside.name }) end
+  end,
+  internal = function(ms, inside, ext)
+    row({ inside }, true)
+    for _, m in ipairs(ext) do
+      if m.enabled then mset({ monitor = m.name, disabled = true }) end
+    end
+  end,
+  external = function(ms, inside, ext)
+    row(ext, true)
+    if inside.enabled then mset({ monitor = inside.name, disabled = true }) end
+  end,
+}
+LAYOUTS.extend = LAYOUTS["extend-right"]
+
+local NAMES = { ["extend-right"] = "Extended to the right", ["extend-left"] = "Extended to the left",
+  ["extend-top"] = "Extended above", ["extend-bottom"] = "Extended below", extend = "Extended",
+  mirror = "Mirrored", internal = "Laptop only", external = "External only" }
+
+local function layout(a)
+  local how = a[1]
+  local f = LAYOUTS[how or ""]
+  if not f then error("layout: extend, extend-right, -left, -top, -bottom, mirror, internal or external, not " .. tostring(how)) end
+  local ms = monitors()
+  local inside = internal_of(ms)
+  local ok, err = pcall(f, ms, inside, externals(ms, inside))
+  if not ok then
+    -- Half done: a monitor turned on out of the way is packed back beside
+    -- the others, and what is now is kept.
+    pcall(regrid)
+    pcall(keep)
+    error(err, 0)
+  end
+  keep()
+  tell("Display", NAMES[how])
+  return how
 end
 
 local WHAT = { mode = "Resolution", scale = "Scale", transform = "Rotation", vrr = "Adaptive sync" }
@@ -204,9 +222,15 @@ local function set(a)
   local args = { monitor = name }
   if what == "mode" then args.mode = value else args[what] = tonumber(value) end
   if what ~= "mode" and not args[what] then error("set " .. what .. ": not a number: " .. value) end
-  act("hyprland.monitor.set", args)
-  if what ~= "vrr" then regrid() end
-  keep(what == "vrr" and { [name] = value } or nil)
+  if not by_name(monitors(), name).enabled then
+    error(name .. " is off: turn it on with a layout first")
+  end
+  -- Even when Hyprland applies something else (a scale it nudges to fit),
+  -- the monitors are packed again and what is now is kept.
+  local ok, err = pcall(mset, args)
+  if what ~= "vrr" then pcall(regrid) end
+  keep(ok and what == "vrr" and { [name] = value } or nil)
+  if not ok then error(err, 0) end
   tell("Display", ("%s of %s: %s"):format(WHAT[what], name, value))
   return value
 end

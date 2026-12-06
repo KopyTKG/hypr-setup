@@ -61,6 +61,11 @@ timeout = 60000
 parse   = "ss"
 exec    = 'wl-copy -- "$SPOT_VALUE" && notify-send -u low -a spot -- "Copied $SPOT_VALUE" "$SPOT_LABEL"'
 run     = '''
+# A run that ended less than a minute ago (the mod forgets one after that) is
+# shown again rather than asking for the password again.
+out=$(spot get --fresh sockets.root_ss 2>/dev/null)
+read -r _ state _ <<<"${out%%$'\t'*}"
+[[ $state == done ]] && { tail -n +2 <<<"$out" | cut -f1; exit 0; }
 id=$(spot call sockets.root) || { echo "the sockets mod is not running: spot mods allow sockets" >&2; exit 1; }
 while :; do
   out=$(spot get --fresh sockets.root_ss) || exit 1
