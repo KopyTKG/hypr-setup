@@ -40,6 +40,7 @@
 }
 
 #cpu,
+#custom-temps,
 #battery,
 #pulseaudio,
 #custom-launcher,
@@ -68,6 +69,15 @@ tooltip label {
 
 .hidden {
   opacity: 0;
+}
+
+/* The temps mod's class: near a sensor's critical temperature, and at it. */
+#custom-temps.warning {
+  color: #fbbf24;                              /* amber-400 */
+}
+
+#custom-temps.critical {
+  color: #f87171;                              /* red-400 */
 }
 
 #custom-idle-indicator,

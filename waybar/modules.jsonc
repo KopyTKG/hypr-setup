@@ -7,7 +7,7 @@
   },
   "group/system": {
     "orientation": "horizontal",
-    "modules": ["pulseaudio", "cpu", "battery"]
+    "modules": ["pulseaudio", "cpu", "custom/temps", "battery"]
   },
   "cpu": {
     "interval": 5,
@@ -101,6 +101,11 @@
     "exec": "spot watch --waybar firewall.status",
     "on-click": "spot ~/.config/spot/firewall.toml",
     "on-click-right": "spot ~/.config/spot/ufw.toml",
+    "return-type": "json"
+  },
+  "custom/temps": {
+    "exec": "spot watch --waybar temps.bar",
+    "on-click": "spot --page temps ~/.config/spot/arch-menu.toml",
     "return-type": "json"
   },
   "custom/idle-indicator": {

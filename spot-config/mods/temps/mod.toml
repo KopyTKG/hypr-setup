@@ -1,0 +1,10 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "Temperatures: the hottest in the bar, every sensor in a menu, a warning when one stays critical, read from /sys"
+
+[permissions.read]
+"/sys/class/hwmon" = "the sensors' names, temperatures and limits"
+
+[permissions.notify]
+send = "warn when a sensor stays at its critical temperature"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Warn when a sensor stays at its critical temperature
+
+Requisite=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/spot call temps.check
