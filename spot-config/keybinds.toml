@@ -1,14 +1,13 @@
-# Keybinds — every keybind in the setup (SUPER+F1, Menu → Keybinds), as a COLLAPSIBLE
-# list: one folded group per scope (Hyprland · Apps, Yazi, fish, kitty, nvim, mpv, waybar
-# clicks, ...). Enter, click or Left/Right on a group header folds / unfolds it; typing
-# searches every group at once, folded or not, and the group name counts as part of the
-# row: "yazi seek", "fish ctrl r", "nvim lsp". You can also search by the key combination
+# Keybinds — every keybind of the setup (SUPER+SHIFT+F1, System → Keybinds; SUPER+F1 is
+# Hyprland's on a keyboard), as a COLLAPSIBLE list: one folded group per scope (Hyprland ·
+# Apps, Dialogs & menus, Shell (fish), Waybar, ...). Enter, click or Left/Right on a group
+# header folds / unfolds it; typing searches every group at once, folded or not, and the
+# group name counts as part of the row: "fish ctrl r", "launcher calc". You can also search by the key combination
 # itself, typed any way: "super+3", "super 3", "ctrl+shift+c" (rows show keys as SUPER+3
 # so that all of those match). Enter on a row just closes the dialog.
 #
 # The rows are the keybinds spot mod's (spot mods allow keybinds): Hyprland's binds, the
-# waybar clicks and arch-menu/keybinds.conf it reads itself, the installed apps' keys
-# from what arch-keybinds caches hourly (arch-keybinds-cache.timer). spot get prints rows
+# waybar clicks and the setup's own keys in arch-menu/keybinds.conf. spot get prints rows
 # as LABEL<TAB>GROUP; the list wants GROUP<TAB>ROW.
 #
 # The list's label is the column header: the keys column is 32 wide (KW in the mod), and

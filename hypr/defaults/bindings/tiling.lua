@@ -6,6 +6,7 @@ local function bind(keys, action, desc, opts)
     hl.bind(keys, action, opts)
 end
 
+-- ==== Windows ====
 -- Close windows
 bind("SUPER + W", dsp.window.close(), "Close window")
 bind("CTRL + ALT + DELETE", dsp.exec_cmd("spot call desktop.closeall"), "Close all windows")
@@ -26,6 +27,7 @@ bind("SUPER + RIGHT", dsp.focus({ direction = "right" }), "Focus on right window
 bind("SUPER + UP", dsp.focus({ direction = "up" }), "Focus on above window")
 bind("SUPER + DOWN", dsp.focus({ direction = "down" }), "Focus on below window")
 
+-- ==== Workspaces ====
 -- Workspaces 1-10 on the number row. Keysyms resolve against the first layout (us),
 -- so these keep working while typing in cz.
 for i = 1, 10 do
@@ -51,6 +53,7 @@ bind("SUPER + SHIFT + ALT + RIGHT", dsp.workspace.move({ monitor = "r" }), "Move
 bind("SUPER + SHIFT + ALT + UP", dsp.workspace.move({ monitor = "u" }), "Move workspace to up monitor")
 bind("SUPER + SHIFT + ALT + DOWN", dsp.workspace.move({ monitor = "d" }), "Move workspace to down monitor")
 
+-- ==== Windows ====
 -- Swap active window with the one next to it with SUPER + SHIFT + arrow keys
 bind("SUPER + SHIFT + LEFT", dsp.window.swap({ direction = "left" }), "Swap window to the left")
 bind("SUPER + SHIFT + RIGHT", dsp.window.swap({ direction = "right" }), "Swap window to the right")
@@ -77,14 +80,17 @@ bind("SUPER + equal", dsp.window.resize({ x = 100, y = 0, relative = true }), "S
 bind("SUPER + SHIFT + minus", dsp.window.resize({ x = 0, y = -100, relative = true }), "Shrink window up")
 bind("SUPER + SHIFT + equal", dsp.window.resize({ x = 0, y = 100, relative = true }), "Expand window down")
 
+-- ==== Workspaces ====
 -- Scroll through existing workspaces with SUPER + scroll
 bind("SUPER + mouse_down", dsp.focus({ workspace = "e+1" }), "Scroll active workspace forward")
 bind("SUPER + mouse_up", dsp.focus({ workspace = "e-1" }), "Scroll active workspace backward")
 
+-- ==== Windows ====
 -- Move/resize windows with SUPER + LMB/RMB and dragging
 bind("SUPER + mouse:272", dsp.window.drag(), "Move window", { mouse = true })
 bind("SUPER + mouse:273", dsp.window.resize(), "Resize window", { mouse = true })
 
+-- ==== Groups ====
 -- Toggle groups
 bind("SUPER + G", dsp.group.toggle(), "Toggle window grouping")
 bind("SUPER + ALT + G", dsp.window.move({ out_of_group = true }), "Move active window out of group")
@@ -112,6 +118,7 @@ for i = 1, 5 do
     bind("SUPER + ALT + " .. i, dsp.group.active({ index = i }), "Switch to group window " .. i)
 end
 
+-- ==== Display ====
 -- Cycle monitor scaling with SUPER + /
 bind("SUPER + slash", dsp.exec_cmd("spot call desktop.scale"), "Cycle monitor scaling")
 bind("SUPER + ALT + slash", dsp.exec_cmd("spot call desktop.scale prev"), "Cycle monitor scaling backwards")

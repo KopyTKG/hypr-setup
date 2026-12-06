@@ -2,8 +2,8 @@
 # itself. Never put them inside quotes: a file name would then be run as a command.
 # ("$1" and "$@" arrive empty since yazi 26.)
 
-# Extras on top of yazi's defaults (press ~ in yazi for the full list; these are
-# listed in the keybinds table (SUPER+F1) → Terminal UIs as well).
+# Extras on top of yazi's defaults (press ~ or F1 in yazi for the full list, these
+# included).
 
 [[mgr.prepend_keymap]]
 on   = "l"

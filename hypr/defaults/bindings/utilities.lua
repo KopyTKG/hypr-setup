@@ -6,6 +6,7 @@ local function bind(keys, action, desc, opts)
     hl.bind(keys, action, opts)
 end
 
+-- ==== Menus & system ====
 -- Menus
 bind("SUPER + SPACE", exec("spot launcher"), "Launch apps")
 bind("ALT + F2", exec("spot run"), "Run a command")
@@ -14,11 +15,13 @@ bind("SUPER + ESCAPE", exec("spot ~/.config/spot/power.toml"), "Power menu")
 bind("XF86PowerOff", exec("spot ~/.config/spot/power.toml"), "Power menu", { locked = true })
 bind("XF86Calculator", exec("arch-floatterm arch-qalc qalc"), "Calculator")
 
+-- ==== Toggles ====
 -- Aesthetics
 bind("SUPER + SHIFT + SPACE", exec("spot call desktop.waybar"), "Toggle top bar")
 bind("SUPER + BACKSPACE", exec("spot call desktop.opaque"), "Toggle window transparency")
 bind("SUPER + SHIFT + BACKSPACE", exec("spot call desktop.gaps"), "Toggle window gaps")
 
+-- ==== Notifications ====
 -- Notifications
 bind("SUPER + COMMA", exec("makoctl dismiss"), "Dismiss last notification")
 bind("SUPER + SHIFT + COMMA", exec("makoctl dismiss --all"), "Dismiss all notifications")
@@ -26,17 +29,20 @@ bind("SUPER + CTRL + COMMA", exec("spot call desktop.silence"), "Toggle silencin
 bind("SUPER + ALT + COMMA", exec("makoctl invoke"), "Invoke last notification")
 bind("SUPER + SHIFT + ALT + COMMA", exec("makoctl restore"), "Restore last notification")
 
+-- ==== Toggles ====
 -- Toggles
 bind("SUPER + CTRL + I", exec("spot call desktop.idle"), "Toggle locking on idle")
 bind("SUPER + CTRL + N", exec("spot call desktop.nightlight"), "Toggle nightlight")
 bind("SUPER + CTRL + Delete", exec("spot call desktop.internal"), "Toggle laptop display")
 
+-- ==== Screenshots ====
 -- Captures
 bind("PRINT", exec("hyprshot -m region"), "Screenshot (region)")
 bind("ALT + PRINT", exec("hyprshot -m window"), "Screenshot (window)")
 bind("SHIFT + PRINT", exec("hyprshot -m output"), "Screenshot (output)")
 bind("SUPER + PRINT", exec("pkill hyprpicker || hyprpicker -a"), "Color picker")
 
+-- ==== Menus & system ====
 -- Waybar-less information
 bind("SUPER + CTRL + ALT + T", exec([[notify-send -u low "$(date +"%A %H:%M  ·  %d %B %Y  ·  Week %V")"]]), "Show time")
 bind("SUPER + CTRL + ALT + B", exec("spot call battery.status"), "Show battery remaining")
@@ -49,6 +55,7 @@ bind("SUPER + CTRL + W", exec("arch-floatterm arch-impala sh -c 'rfkill unblock 
 bind("SUPER + CTRL + P", exec("arch-floatterm arch-jolt jolt"), "Battery / power")
 bind("SUPER + CTRL + T", exec("arch-floatterm arch-btop btop"), "Activity")
 
+-- ==== Display ====
 -- Zoom
 bind("SUPER + CTRL + Z", function()
     hl.config({ cursor = { zoom_factor = hl.get_config("cursor.zoom_factor") + 1 } })
@@ -57,5 +64,6 @@ bind("SUPER + CTRL + ALT + Z", function()
     hl.config({ cursor = { zoom_factor = 1 } })
 end, "Reset zoom")
 
+-- ==== Menus & system ====
 -- Lock system
 bind("SUPER + CTRL + L", exec("hyprlock"), "Lock system")

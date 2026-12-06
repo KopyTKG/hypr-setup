@@ -66,6 +66,8 @@ cyan "[3/7] Link bin/arch-* into ~/.local/bin/"
 for f in "$REPO/bin"/*; do
   link_to "$f" "$HOME/.local/bin/$(basename "$f")"
 done
+# keybind-legend (SUPER+F1): a copy kept in the repo, see vendor/keybind-legend/README.md.
+link_to "$REPO/vendor/keybind-legend/keybind-legend.py" "$HOME/.local/bin/keybind-legend"
 # A script the repo no longer has (now a spot mod) leaves a broken link: drop it.
 for l in "$HOME/.local/bin"/arch-*; do
   [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
@@ -108,16 +110,25 @@ if systemctl --user list-unit-files gcr-ssh-agent.socket >/dev/null 2>&1; then
 fi
 
 # Timers: the update check (feeds waybar's custom/updates module), the battery
-# and temperature monitors, and the keybinds table's app keys. Link the units, reload, enable.
+# and temperature monitors. Link the units, reload, enable.
 if [[ -d "$REPO/systemd/user" ]]; then
   for unit in "$REPO/systemd/user"/*; do
     link_to "$unit" "$HOME/.config/systemd/user/$(basename "$unit")"
   done
+  # A unit the repo no longer has (arch-keybinds-cache.timer, now gone) leaves a broken
+  # link, perhaps still enabled: stop and disable it, then drop the link.
+  for l in "$HOME/.config/systemd/user"/*; do
+    if [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/systemd/user/"* ]]; then
+      # disable needs the unit's file, which is gone: drop its .wants links by hand
+      systemctl --user stop "$(basename "$l")" >/dev/null 2>&1 || true
+      rm -f "$HOME/.config/systemd/user"/*.wants/"$(basename "$l")"
+      rm -f "$l" && gray "  $(basename "$l"): gone from the repo, removed"
+    fi
+  done
+  rm -rf "$HOME/.cache/arch-keybinds"   # what arch-keybinds cached (it is gone)
   systemctl --user daemon-reload 2>/dev/null || true
   mkdir -p "$HOME/.cache/arch-update-check"   # the updates spot mod's grant: must exist when it starts
-  # The keybinds spot mod reads ~/.cache/arch-keybinds/apps.json: there before it starts.
-  mkdir -p "$HOME/.cache/arch-keybinds" && "$REPO/bin/arch-keybinds" >/dev/null 2>&1 || true
-  for timer in arch-update-check.timer arch-battery-monitor.timer arch-temps-monitor.timer arch-keybinds-cache.timer; do
+  for timer in arch-update-check.timer arch-battery-monitor.timer arch-temps-monitor.timer; do
     systemctl --user enable --now "$timer" 2>/dev/null \
       && gray "  $timer enabled" \
       || gray "  $timer: enable failed (check 'systemctl --user status $timer')"

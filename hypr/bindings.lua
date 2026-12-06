@@ -8,12 +8,16 @@ local function bind(keys, action, desc)
   hl.bind(keys, action, { description = desc })
 end
 
--- Keybinds
-bind("SUPER + F1", exec "spot ~/.config/spot/keybinds.toml", "Keybinds")
+-- ==== Menus & system ====
+-- Keybinds: Hyprland's on a keyboard (keybind-legend, vendor/keybind-legend), and the
+-- table of every keybind of the setup (the keybinds spot mod)
+bind("SUPER + F1", exec "keybind-legend", "Keybinds on a keyboard")
+bind("SUPER + SHIFT + F1", exec "spot ~/.config/spot/keybinds.toml", "Keybinds table")
 
 bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
 bind("SUPER + SHIFT + P", exec "spot ~/.config/spot/display.toml", "Display settings")
 
+-- ==== Windows ====
 -- Cleanup: drop defaults that get rebound below
 hl.unbind "SUPER + T"
 hl.unbind "SUPER + B"
@@ -40,6 +44,7 @@ bind(
   "Close (or dismiss a spot dialog)"
 )
 
+-- ==== Apps ====
 -- Default
 bind(
   "SUPER + T",
