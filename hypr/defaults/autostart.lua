@@ -9,7 +9,7 @@ hl.on("hyprland.start", function()
     -- graphical-session.target (install.sh enables them): the desktop spot mod
     -- turns hypridle and waybar on and off.
 
-    -- Clipboard history for arch-clipboard (SUPER+CTRL+V): cliphist stores everything copied.
+    -- Clipboard history for spot-config/clipboard.toml (SUPER+CTRL+V): cliphist stores everything copied.
     hl.exec_cmd("uwsm-app -- wl-paste --type text --watch cliphist store")
     hl.exec_cmd("uwsm-app -- wl-paste --type image --watch cliphist store")
 

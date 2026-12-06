@@ -1,8 +1,16 @@
-# Clipboard history (arch-clipboard, SUPER+CTRL+V): the cliphist entries, newest
-# first, one preview per line. Type to filter (every word has to match); Enter
-# copies the entry back and pastes it.
+# Clipboard history (SUPER+CTRL+V): the cliphist entries, newest first, one preview
+# per line. Type to filter (every word has to match); Enter copies the entry back
+# and pastes it into the window you came from (Shift+Insert). Clear history is at
+# the bottom.
+#
+#   spot ~/.config/spot/clipboard.toml
+#
+# cliphist keeps the history, fed by `wl-paste --watch` (hypr/defaults/autostart.lua).
+# A row's key is cliphist's id: the pick is decoded by it, images too. The paste is
+# a key sent to the focused window, which spot's own actions never do, so it is
+# this config's command. Was bin/arch-clipboard.
 
-title    = ""
+title    = "Clipboard"
 anchor   = "center"
 width    = 720
 style    = "spot.css"
@@ -12,16 +20,28 @@ toggle   = true
 [opacity]
 outside = 100
 
-[back]
-show = "never"
-
-[[items]]
-type        = "list"
-id          = "entry"
-match       = "smart"
-stdin       = true
+[menu]
 height      = 420
 placeholder = "Search clipboard history…"
 
-[submit]
-stdout = "{entry}"
+# cliphist prints ID<TAB>PREVIEW; a page wants LABEL<TAB>KEY.
+[page.main]
+title = "Clipboard"
+run   = '''
+command -v cliphist >/dev/null || { echo "cliphist is not installed:  sudo pacman -S cliphist" >&2; exit 1; }
+set -o pipefail
+cliphist list | awk -F '\t' '{ id = $1; sub(/^[^\t]*\t/, ""); gsub(/\t/, " "); print $0 "\t" id }'
+'''
+exec  = '''
+printf '%s\t\n' "$SPOT_PICKED" | cliphist decode | wl-copy || exit
+sleep 0.15
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" })' >/dev/null 2>&1
+'''
+
+[[page.main.entry]]
+heading = "History"
+
+[[page.main.entry]]
+label   = "  Clear history"
+exec    = 'cliphist wipe && notify-send -u low -a spot "Clipboard history" "Cleared"'
+confirm = "Forget everything copied?"
