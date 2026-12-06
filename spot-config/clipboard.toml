@@ -24,22 +24,23 @@ outside = 100
 height      = 420
 placeholder = "Search clipboard history…"
 
-# cliphist prints ID<TAB>PREVIEW; a page wants LABEL<TAB>KEY.
+# cliphist prints ID<TAB>PREVIEW; a page wants LABEL<TAB>KEY. The run never
+# fails (spot would show the whole command as the page's note): without cliphist
+# it says so as a notification, and with nothing copied yet (no database, or
+# wiped) the page is empty. The pick's key is in $SPOT_VALUE.
 [page.main]
 title = "Clipboard"
 run   = '''
-command -v cliphist >/dev/null || { echo "cliphist is not installed:  sudo pacman -S cliphist" >&2; exit 1; }
-set -o pipefail
-cliphist list | awk -F '\t' '{ id = $1; sub(/^[^\t]*\t/, ""); gsub(/\t/, " "); print $0 "\t" id }'
+command -v cliphist >/dev/null || { notify-send -u critical -a spot "Clipboard history" "cliphist is not installed:  sudo pacman -S cliphist"; exit 0; }
+cliphist list 2>/dev/null | awk -F '\t' '{ id = $1; sub(/^[^\t]*\t/, ""); gsub(/\t/, " "); print $0 "\t" id }'
 '''
 exec  = '''
-printf '%s\t\n' "$SPOT_PICKED" | cliphist decode | wl-copy || exit
+t=$(mktemp) || exit
+trap 'rm -f "$t"' EXIT
+printf '%s\t\n' "$SPOT_VALUE" | cliphist decode >"$t" && wl-copy <"$t" || exit
 sleep 0.15
 hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" })' >/dev/null 2>&1
 '''
-
-[[page.main.entry]]
-heading = "History"
 
 [[page.main.entry]]
 label   = "  Clear history"

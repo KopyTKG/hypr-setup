@@ -30,7 +30,7 @@ collapsed   = true
 match       = "smart"
 run         = '''
 f=/usr/share/unicode/emoji/emoji-test.txt
-[ -r "$f" ] || { echo "No emoji data. Install it:  sudo pacman -S unicode-emoji" >&2; exit 1; }
+[ -r "$f" ] || { notify-send -u critical -a spot "Emoji picker" "No emoji data. Install it:  sudo pacman -S unicode-emoji"; exit 0; }
 awk '/^# group: / { g = substr($0, 10); next }
   /; fully-qualified/ && g != "Component" { sub(/^[^#]*# /, ""); e = $1; $1 = ""; $2 = ""; sub(/^ +/, ""); printf "%s\t%s  %s\n", g, e, $0 }' "$f"
 '''

@@ -63,7 +63,7 @@ PACMAN_PKGS=(
   # bar / launcher / notifications
   waybar mako swaybg swayosd
   # terminal & CLI (xdg-terminal-exec is AUR-only as -git, installed below)
-  kitty cliphist unicode-emoji python-emoji fzf gum jq python neovim fastfetch starship trash-cli
+  kitty cliphist unicode-emoji fzf gum jq python neovim fastfetch starship trash-cli
   # fish helpers: frecency cd, per-project env, searchable history
   zoxide direnv atuin
   # disk usage: gdu = interactive explorer, duf = overview table (System -> Disk, arch-disk)
