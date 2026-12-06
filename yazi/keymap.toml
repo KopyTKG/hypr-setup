@@ -3,7 +3,7 @@
 # ("$1" and "$@" arrive empty since yazi 26.)
 
 # Extras on top of yazi's defaults (press ~ in yazi for the full list; these are
-# listed in arch-keybinds → Terminal UIs as well).
+# listed in the keybinds table (SUPER+F1) → Terminal UIs as well).
 
 [[mgr.prepend_keymap]]
 on   = "l"

@@ -308,7 +308,7 @@ terminal = "nvim ~/.config/hypr/hyprlock.conf"
 
 [[page.config.entry]]
 label = "  Keybinds"
-exec = "arch-keybinds"
+dialog = "keybinds.toml"
 
 [[page.config.entry]]
 label = "  Reload"

@@ -1,212 +1,82 @@
 #!/bin/bash
-# arch-keybinds — every keybind in one place: Hyprland, dialogs, shell, terminal,
-# editor, waybar clicks, terminal UIs. Bound to SUPER+F1 and reachable from
-# arch-menu → Keybinds.
+# arch-keybinds — the installed apps' keys for the keybinds spot mod, and KEYBINDS.md.
 #
-#   arch-keybinds           spot dialog; type to filter ("fish", "yazi seek", "super 3")
-#   arch-keybinds --md      the same data as Markdown (KEYBINDS.md is this output)
-#   arch-keybinds --list    scope<TAB>keys<TAB>description, no colours (scripts, tests)
-#   arch-keybinds --refresh rebuild the app caches (fish / kitty / yazi / mpv / nvim keys)
-#   arch-keybinds header    the dialog's column header (also the label in spot-config/keybinds.toml)
-#   arch-keybinds --table   the same rows as one aligned table (SCOPE KEYS WHAT), for the terminal
+#   arch-keybinds            rebuild the app caches that are stale (12 h, or the app's config
+#                            changed); run hourly by arch-keybinds-cache.timer
+#   arch-keybinds --refresh  rebuild them all
+#   arch-keybinds --md       every keybind as Markdown, from the mod (KEYBINDS.md is this output)
 #
-# Sources:
-#   - Hyprland binds        live from `hyprctl binds -j`, each put in a category
-#   - Waybar clicks         generated from waybar/modules.jsonc (never goes stale)
-#   - installed apps        read from the apps themselves: fish (`bind`), kitty (its default
-#                           shortcuts), yazi (its compiled-in keymap + ~/.config/yazi/keymap.toml),
-#                           mpv (input.conf), nvim (every mapping with a description). Cached in
-#                           ~/.cache/arch-keybinds for 12 h or until the app's config changes.
-#   - everything else       arch-menu/keybinds.conf  (Scope | Keys | Description), also the place
-#                           for apps that cannot be read (btop, lazygit, zathura, ...)
-#
-# Where two Hyprland binds share a key combination both are listed and marked ⚠:
-# both are registered, so expect one key press to be able to trigger both.
+# The table itself (SUPER+F1, Menu > Keybinds) is spot-config/keybinds.toml over the
+# keybinds mod: Hyprland's binds, the waybar clicks and arch-menu/keybinds.conf it reads
+# itself. What it cannot do is run the apps to ask them for their keys, so this does:
+# fish (`bind`), kitty (its default shortcuts), yazi (its compiled-in keymap and
+# ~/.config/yazi/keymap.toml), mpv (input.conf), nvim (every mapping with a description).
+# Each is cached in ~/.cache/arch-keybinds, and apps.json there is what the mod reads:
+#   {"installed": [the apps keybinds.conf has a scope for, that are installed],
+#    "scopes": [{"scope": "Shell (fish)", "rows": [[keys, what it does], ...]}, ...]}
 #
 # Refresh the document:  arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md
-#
-# Test hooks: ARCH_KEYBINDS_HYPR_JSON (a file instead of hyprctl),
-# ARCH_KEYBINDS_CONF, ARCH_KEYBINDS_WAYBAR, ARCH_KEYBINDS_NO_PROVIDERS=1 (skip the app
-# sources), ARCH_KEYBINDS_REFRESH=1, ARCH_SPOT_DIR.
 
 set -e
 
-SW=28 KW=32                           # column widths (scope / keys); the spot config's label must match
-INDENT=4                              # spot indents the rows of a folded group by this much (groups.go)
-export SW KW
-mode=view
 case ${1:-} in
-  "")       ;;
-  header)   printf '%*s%-*s %s\n' "$INDENT" "" "$KW" KEYS "WHAT IT DOES"; exit 0 ;;
-  --refresh) export ARCH_KEYBINDS_REFRESH=1; mode=none ;;
-  --md)     mode=md ;;
-  --list)   mode=list ;;
-  --table)  mode=table ;;
+  "")        mode=stale ;;
+  --refresh) mode=all ;;
+  --md)      mode=md ;;
   -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  *)        echo "arch-keybinds: unknown argument '$1' (see --help)" >&2; exit 2 ;;
+  *)         echo "arch-keybinds: unknown argument '$1' (see --help)" >&2; exit 2 ;;
 esac
 
-if [[ -n ${ARCH_KEYBINDS_HYPR_JSON:-} ]]; then
-  HYPR_JSON=$(cat "$ARCH_KEYBINDS_HYPR_JSON")
-else
-  HYPR_JSON=$(hyprctl binds -j 2>/dev/null) || { echo "arch-keybinds: hyprctl failed; Hyprland binds are missing" >&2; HYPR_JSON='[]'; }
-fi
-export HYPR_JSON
-export CONF=${ARCH_KEYBINDS_CONF:-$HOME/.config/arch-menu/keybinds.conf}
-export WAYBAR=${ARCH_KEYBINDS_WAYBAR:-$HOME/.config/waybar/modules.jsonc}
-
-generate() {
-python3 -I - "${1:-$mode}" << 'PY'
-import json, os, re, sys
-
-mode = sys.argv[1]
-
-MOD_ORDER = [(64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT")]
-KEYCODE = {10: "1", 11: "2", 12: "3", 13: "4", 14: "5", 15: "6", 16: "7", 17: "8", 18: "9", 19: "0"}
-KEYNAME = {"minus": "-", "equal": "=", "slash": "/", "COMMA": ",", "ESCAPE": "ESC", "Delete": "DELETE",
-           "mouse_down": "SCROLL DOWN", "mouse_up": "SCROLL UP", "mouse:272": "LEFT DRAG", "mouse:273": "RIGHT DRAG"}
-
-HYPR_CATEGORIES = [   # first match wins; (name, test on (key, description, mouse))
-    ("Media & hardware", lambda k, d, m: k.startswith("XF86")),
-    ("Mouse & scroll",   lambda k, d, m: m or k.startswith("mouse")),
-    ("Workspaces",       lambda k, d, m: re.search(r"workspace|scratchpad", d, re.I)),
-    ("Clipboard",        lambda k, d, m: re.search(r"\bcopy\b|\bpaste\b|\bcut\b|clipboard", d, re.I)),
-    ("Notifications",    lambda k, d, m: re.search(r"notification", d, re.I)),
-    ("Screenshots",      lambda k, d, m: re.search(r"screenshot|color picker", d, re.I)),
-    ("Windows",          lambda k, d, m: re.search(r"window|focus|split|pseudo|full ?screen|group|scaling|"
-                                                   r"expand|shrink|swap|close|monitor|full width", d, re.I)),
-    ("Menus & system",   lambda k, d, m: re.search(r"menu|keybinds|lock|nightlight|idle|top bar|display|"
-                                                   r"laptop|power|battery|bluetooth|wifi|activity|time|"
-                                                   r"emoji|calculator|launch|settings|zoom", d, re.I)),
-]
-def hypr_category(key, desc, mouse):
-    for name, test in HYPR_CATEGORIES:
-        if test(key, desc, mouse):
-            return name
-    return "Apps"
-# display order (classification above is first-match-wins; this is only how groups are listed)
-HYPR_ORDER = ["Apps", "Menus & system", "Windows", "Workspaces", "Mouse & scroll",
-              "Clipboard", "Screenshots", "Notifications", "Media & hardware"]
-assert set(HYPR_ORDER) == {n for n, _ in HYPR_CATEGORIES} | {"Apps"}
-
-rows = []                              # dicts: scope, group, plain, desc, sortkey
-def add(scope, plain, desc, group=None, sortkey=None, extra=""):
-    rows.append({"scope": scope, "group": group, "plain": plain, "desc": desc,
-                 "sortkey": sortkey if sortkey is not None else len(rows), "extra": extra})
-
-try:
-    binds = json.loads(os.environ.get("HYPR_JSON") or "[]")
-except json.JSONDecodeError:
-    binds = []
-seen = set()
-for b in binds:
-    desc = (b.get("description") or "").strip()
-    if not desc:
-        continue
-    raw = b.get("key") or KEYCODE.get(b.get("keycode", 0), "code:" + str(b.get("keycode", 0)))
-    mouse = bool(b.get("mouse"))
-    mods = [name for bit, name in MOD_ORDER if b.get("modmask", 0) & bit]
-    plain = " + ".join(mods + [KEYNAME.get(raw, raw)])
-    if (plain, desc) in seen:
-        continue
-    seen.add((plain, desc))
-    cat = hypr_category(raw, desc, mouse)
-    add("Hyprland", plain, desc, group=cat, sortkey=(plain.count("+"), plain.lower()))
-
-# ---------------------------------------------------------------- conflicts
-by_combo = {}
-for r in rows:
-    if r["scope"] == "Hyprland" and "DRAG" not in r["plain"] and "SCROLL" not in r["plain"]:
-        by_combo.setdefault(r["plain"], []).append(r)
-conflicts = {k: v for k, v in by_combo.items() if len(v) > 1}
-for combo, rs in conflicts.items():
+if [[ $mode == md ]]; then
+  json=$(spot get keybinds.all --json --fresh) || { echo "arch-keybinds: the keybinds spot mod did not answer (spot mods allow keybinds)" >&2; exit 1; }
+  python3 -I - "$json" <<'PY'
+import json, sys
+data = json.loads(sys.argv[1])
+rows, conflicts = data.get("rows", []), data.get("conflicts", [])
+esc = lambda s: s.replace("|", "\\|")
+out = ["# Keybinds", "",
+       "Every keybind in this setup, generated by `arch-keybinds --md` from the keybinds spot mod "
+       "(the same table SUPER+F1 shows, where you can type to filter). Hyprland binds come from the live "
+       "session, the waybar clicks from `waybar/modules.jsonc`, the keys of installed apps "
+       "(fish, kitty, yazi, mpv, nvim) from the apps themselves, and the rest from "
+       "[`arch-menu/keybinds.conf`](arch-menu/keybinds.conf) — edit that file for keys that "
+       "cannot be read from an app, then regenerate:", "",
+       "```sh", "arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md", "```", ""]
+if conflicts:
+    shared = []
+    for c in conflicts:
+        ds = [r["desc"] for r in rows if r["scope"] == "Hyprland" and r["keys"] == c]
+        shared.append(f"`{c}` ({' / '.join(ds)})")
+    out += ["> **⚠ Shared key combinations.** Two binds are registered for each of these, so one "
+            "key press can trigger both: " + "; ".join(shared) + ".", ""]
+def table(rs):
+    t = ["| Keys | What it does |", "|------|--------------|"]
     for r in rs:
-        others = [o["desc"] for o in rs if o is not r]
-        r["extra"] = "⚠ also: " + ", ".join(others)
+        d = esc(r["desc"]) + (f" **{esc(r['extra'])}**" if r["extra"] else "")
+        t.append(f"| `{esc(r['keys'])}` | {d} |")
+    return t + [""]
+scopes, groups = [], {}
+for r in rows:
+    if r["scope"] not in scopes:
+        scopes.append(r["scope"])
+    groups.setdefault(r["scope"], [])
+    if r["group"] not in groups[r["scope"]]:
+        groups[r["scope"]].append(r["group"])
+for scope in scopes:
+    out += [f"## {scope}", ""]
+    for g in groups[scope]:
+        rs = [r for r in rows if r["group"] == g]
+        if scope == "Hyprland":
+            out += [f"### {g.split(' · ', 1)[1]}", ""]
+        out += table(rs)
+print("\n".join(out).rstrip() + "\n")
+PY
+  exit 0
+fi
 
-# ---------------------------------------------------------------- waybar clicks
-PRETTY = {"cpu": "CPU", "network": "Network", "bluetooth": "Bluetooth", "battery": "Battery",
-          "pulseaudio": "Volume", "custom/launcher": "Logo", "custom/sockets": "Sockets",
-          "custom/firewall": "Firewall", "custom/idle-indicator": "Idle lock",
-          "custom/notification-silencing-indicator": "Notifications", "custom/updates": "Updates",
-          "hyprland/language": "Keyboard layout"}
-KNOWN = {"spot ~/.config/spot/power.toml": "Power menu", "spot ~/.config/spot/sockets.toml": "Sockets table (every socket)",
-         "spot --page listening ~/.config/spot/sockets.toml": "Sockets table (listening only)",
-         "arch-firewall": "Firewall rules (add / delete / enable)",
-         "spot ~/.config/spot/ufw.toml": "Quick firewall toggle (enable / disable / reload)",
-         "spot call desktop.idle": "Toggle locking on idle",
-         "spot call desktop.silence": "Toggle silencing notifications",
-         "systemctl --user start --no-block arch-update-check.service": "Check for updates now", "spot ~/.config/spot/keyboard.toml": "Pick the keyboard layout",
-         "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle": "Mute / unmute"}
-CLICKS = {"on-click": "CLICK", "on-click-right": "RIGHT CLICK", "on-click-middle": "MIDDLE CLICK",
-          "on-scroll-up": "SCROLL UP", "on-scroll-down": "SCROLL DOWN"}
-
-def describe(cmd):
-    c = cmd.strip()
-    if c in KNOWN:
-        return KNOWN[c]
-    m = re.match(r"arch-floatterm\s+\S+\s+(.*)$", c)
-    if m:
-        rest = m.group(1)
-        e = re.search(r"exec\s+(\S+)", rest)
-        prog = (e.group(1) if e else rest.split()[0]).strip("'\"")
-        return f"Open {prog} in a floating terminal"
-    if "xdg-terminal-exec" in c and "update" in c:
-        return "Run the system update in a terminal"
-    return c if len(c) <= 60 else c[:57] + "…"
-
-try:
-    text = re.sub(r"^\s*//.*$", "", open(os.environ["WAYBAR"]).read(), flags=re.M)
-    modules = json.loads(text)
-except (OSError, json.JSONDecodeError):
-    modules = {}
-for name, cfg in modules.items():
-    if not isinstance(cfg, dict):
-        continue
-    pretty = PRETTY.get(name, name.split("/")[-1].replace("-", " ").title())
-    for opt, label in CLICKS.items():
-        if opt in cfg:
-            add("Waybar", label, f"{pretty}: {describe(cfg[opt])}")
-
-# ---------------------------------------------------------------- keybinds.conf
-import shutil
-NEEDS = {"lazygit": "lazygit", "lazydocker": "lazydocker", "btop": "btop", "zathura": "zathura", "gdu": "gdu",
-         "Terminal (kitty)": "kitty"}
-conf_scopes = []
-try:
-    for line in open(os.environ["CONF"]):
-        line = line.rstrip("\n")
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        parts = [p.strip() for p in line.split("|", 2)]
-        if len(parts) != 3 or not all(parts):
-            continue
-        scope, keys, desc = parts
-        need = NEEDS.get(scope)
-        if need and shutil.which(need) is None:
-            continue                       # that app is not installed: its keys do not belong here
-        if scope not in conf_scopes:
-            conf_scopes.append(scope)
-        add(scope, keys, desc)
-except OSError:
-    print("arch-keybinds: no keybinds.conf; only Hyprland and waybar are listed", file=sys.stderr)
-
-# ---------------------------------------------------------------- installed apps
-# Read from the apps themselves where they expose their keys (never goes stale);
-# anything curated lives in keybinds.conf. Slow sources are cached (providers.json).
-import hashlib, shlex, shutil, subprocess, time
-
-def norm(k): return re.sub(r"\s+", "", k).upper()
-have_keys = {(r["scope"], norm(r["plain"])) for r in rows}
-auto_scopes = []
-def add_auto(scope, plain, desc):
-    key = (scope, norm(plain))
-    if not plain or key in have_keys:
-        return
-    have_keys.add(key)
-    if scope not in auto_scopes and scope not in conf_scopes:
-        auto_scopes.append(scope)
-    add(scope, plain, desc)
+ARCH_KEYBINDS_REFRESH=$([[ $mode == all ]] && echo 1 || echo 0) python3 -I - << 'PY'
+import json, os, re, shutil, sys, time
+import hashlib, shlex, subprocess
 
 def have(cmd): return shutil.which(cmd) is not None
 def run(cmd, timeout=20):
@@ -282,7 +152,6 @@ def cached(name, make, sources):
     return data
 
 HOME = os.path.expanduser("~")
-
 def fish_rows():
     out = []
     for line in run(["fish", "-c", "bind"]).splitlines():
@@ -400,86 +269,18 @@ PROVIDERS = [
     ("mpv",              "mpv",    mpv_rows,   ["/usr/share/doc/mpv/input.conf"]),
     ("Editor (nvim)",    "nvim",   nvim_rows,  [os.path.join(HOME, ".config/nvim")]),
 ]
-if os.environ.get("ARCH_KEYBINDS_NO_PROVIDERS") != "1":
-    for scope, binary, fn, srcs in PROVIDERS:
-        if not have(binary):
-            continue
-        for keys, desc in cached(re.sub(r"\W+", "_", scope.lower()), fn, srcs):
-            add_auto(scope, keys, desc)
 
-# ---------------------------------------------------------------- order
-scope_order = ["Hyprland"] + conf_scopes + auto_scopes
-if "Waybar" not in scope_order:
-    scope_order.append("Waybar")
-def order(r):
-    gi = HYPR_ORDER.index(r["group"]) if r["scope"] == "Hyprland" else 0
-    return (scope_order.index(r["scope"]), gi, r["sortkey"] if isinstance(r["sortkey"], tuple) else (0, r["sortkey"]))
-rows.sort(key=order)
-
-def label(r):
-    return f"Hyprland · {r['group']}" if r["scope"] == "Hyprland" else r["scope"]
-
-# ---------------------------------------------------------------- output
-if mode == "list":
-    for r in rows:
-        print(f"{label(r)}\t{r['plain']}\t{r['desc']}" + (f"  {r['extra']}" if r["extra"] else ""))
-
-elif mode == "md":
-    esc = lambda s: s.replace("|", "\\|")
-    out = ["# Keybinds", "",
-           "Every keybind in this setup, generated by `arch-keybinds --md` (the same data "
-           "SUPER+F1 shows, where you can type to filter). Hyprland binds come from the live "
-           "session, the waybar clicks from `waybar/modules.jsonc`, the keys of installed apps "
-           "(fish, kitty, yazi, mpv, nvim) from the apps themselves, and the rest from "
-           "[`arch-menu/keybinds.conf`](arch-menu/keybinds.conf) — edit that file for keys that "
-           "cannot be read from an app, then regenerate:", "",
-           "```sh", "arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md", "```", ""]
-    if conflicts:
-        out += ["> **⚠ Shared key combinations.** Two binds are registered for each of these, so one "
-                "key press can trigger both: " + "; ".join(f"`{k}` ({' / '.join(r['desc'] for r in v)})" for k, v in conflicts.items()) + ".", ""]
-    def table(rs):
-        t = ["| Keys | What it does |", "|------|--------------|"]
-        for r in rs:
-            d = esc(r["desc"]) + (f" **{esc(r['extra'])}**" if r["extra"] else "")
-            t.append(f"| `{esc(r['plain'])}` | {d} |")
-        return t + [""]
-    for scope in scope_order:
-        srows = [r for r in rows if r["scope"] == scope]
-        if not srows:
-            continue
-        out += [f"## {scope}", ""]
-        if scope == "Hyprland":
-            for cat in HYPR_ORDER:
-                crs = [r for r in srows if r["group"] == cat]
-                if crs:
-                    out += [f"### {cat}", ""] + table(crs)
-        else:
-            out += table(srows)
-    print("\n".join(out).rstrip() + "\n")
-
-else:  # grouped / table: aligned plain rows (widths shared with `header`)
-    SW, KW = int(os.environ["SW"]), int(os.environ["KW"])
-    cut = lambda t, w: t if len(t) <= w else t[:w - 1] + "~"
-    for r in rows:
-        desc = r["desc"] + (f"  {r['extra']}" if r["extra"] else "")
-        if mode == "grouped":      # GROUP<TAB>KEYS DESCRIPTION, for a collapsible spot list
-            # SUPER+C, not SUPER + C: then "super+c", "super c" and "super + c" all find it
-            keys = r["plain"].replace(" + ", "+")
-            print(f"{label(r)}\t{cut(keys, KW):<{KW}} {desc}")
-        else:
-            print(f"{cut(label(r), SW):<{SW}} {cut(r['plain'], KW):<{KW}} {desc}")
+# The apps keybinds.conf has a scope for: the mod shows a scope only when its app is here.
+NEEDS = ["lazygit", "lazydocker", "btop", "zathura", "gdu", "kitty"]
+d = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "arch-keybinds")
+scopes = []
+for scope, binary, fn, srcs in PROVIDERS:
+    if have(binary):
+        scopes.append({"scope": scope, "rows": cached(re.sub(r"\W+", "_", scope.lower()), fn, srcs)})
+data = {"installed": [n for n in NEEDS if have(n)], "scopes": scopes}
+os.makedirs(d, exist_ok=True)
+tmp = os.path.join(d, ".apps.json.new")
+with open(tmp, "w") as f:
+    json.dump(data, f)
+os.replace(tmp, os.path.join(d, "apps.json"))
 PY
-}
-
-case $mode in
-  view)
-    if ! command -v spot >/dev/null 2>&1; then
-      echo "arch-keybinds: spot is not installed; printing the table instead" >&2
-      generate table; exit 0
-    fi
-    table=$(generate grouped)
-    printf '%s\n' "$table" | SPOT_TITLE="Keybinds · $(grep -c . <<<"$table") of them, in $(cut -f1 <<<"$table" | sort -u | grep -c .) groups" spot "${ARCH_SPOT_DIR:-$HOME/.config/spot}/keybinds.toml" >/dev/null || true ;;
-  none)  generate list >/dev/null; echo "keybind caches refreshed" ;;
-  table) generate table ;;
-  *)     generate ;;
-esac

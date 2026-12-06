@@ -1,0 +1,10 @@
+[Unit]
+Description=Cache the installed apps' keys for the keybinds spot mod (SUPER+F1)
+
+[Service]
+Type=oneshot
+# Rebuilds only what is stale (12 h old, or the app's config changed): fish, kitty,
+# yazi, mpv and nvim are asked for their keys, which a mod may not do itself.
+# Full path: systemd user services don't inherit the interactive-shell PATH.
+ExecStart=%h/.local/bin/arch-keybinds
+Nice=10

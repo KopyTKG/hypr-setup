@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep the keybinds table's app keys fresh (arch-keybinds)
+
+[Timer]
+OnBootSec=3min
+# Cheap when nothing changed: a stale check every hour.
+OnUnitActiveSec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
