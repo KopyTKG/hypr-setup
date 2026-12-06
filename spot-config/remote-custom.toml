@@ -1,9 +1,11 @@
-# A custom SSH connection (Menu > Remote > Custom...): user, host and port, then
-# ssh in a tiled terminal (class ssh-session). A password, if any, is typed into
-# ssh itself, never here. Was bin/arch-remote-custom (a gum prompt).
+# A custom SSH connection (Menu > Remote > Custom...): host, and optionally user
+# and port, then ssh in a tiled terminal (class ssh-session). A password, if
+# any, is typed into ssh itself, never here. Was bin/arch-remote-custom.
 #
-# The values reach ssh only as quoted variables, after "--", and none may start
-# with "-": nothing typed here is read as an option or run.
+# Left empty, user and port are what ~/.ssh/config says for that host (an alias
+# works), else your user name and 22. The values reach ssh only as arguments,
+# after "--", and none may start with "-": nothing typed here is read as an
+# option or run. When ssh fails the window stays until Enter, to read why.
 
 title    = "Custom SSH connection"
 anchor   = "center"
@@ -13,31 +15,31 @@ keyboard = "exclusive"
 
 [[items]]
 type        = "field"
-id          = "user"
-label       = "User"
-placeholder = "user"
+id          = "host"
+label       = "Host"
+placeholder = "host name, alias or address"
 required    = true
-pattern     = '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
-error       = "A user name: letters, digits, _ . -"
+# A name or IPv4 address, or an IPv6 address with an optional %scope; no brackets.
+pattern     = '^([A-Za-z0-9_][A-Za-z0-9_.-]*|[0-9A-Fa-f]*:[0-9A-Fa-f:.]*(%[A-Za-z0-9_.-]+)?)$'
+error       = "A host name, alias or address only (the user goes below)"
 
 [[items]]
 type        = "field"
-id          = "host"
-label       = "Host"
-placeholder = "host or IP"
-required    = true
-pattern     = '^[A-Za-z0-9_:\[][A-Za-z0-9_.:%\[\]-]*$'
-error       = "A host name or an address"
+id          = "user"
+label       = "User  (optional)"
+placeholder = "from ~/.ssh/config, else yours"
+# user@domain logins are fine: ssh splits on the last @.
+pattern     = '^[A-Za-z0-9_][A-Za-z0-9_.@-]*$'
+error       = "A user name: letters, digits, _ . - @"
 
 [[items]]
-type     = "field"
-id       = "port"
-label    = "Port"
-default  = "22"
-required = true
-pattern  = '^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$'
-error    = "A port, 1–65535"
+type        = "field"
+id          = "port"
+label       = "Port  (optional)"
+placeholder = "from ~/.ssh/config, else 22"
+pattern     = '^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$'
+error       = "A port, 1–65535"
 
 [submit]
-exec  = 'arch-floatterm ssh-session ssh -p "$SPOT_VALUE_PORT" -- "$SPOT_VALUE_USER@$SPOT_VALUE_HOST"'
+exec  = '''arch-floatterm ssh-session sh -c 'ssh ${2:+-p "$2"} -- "${3:+$3@}$1" || { s=$?; printf "\nssh ended with %s. Enter closes. " "$s"; read -r _; }' ssh "$SPOT_VALUE_HOST" "$SPOT_VALUE_PORT" "$SPOT_VALUE_USER"'''
 spawn = true
