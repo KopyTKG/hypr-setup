@@ -225,9 +225,10 @@ keywords = "fastfetch hardware"
 [page.temps]
 title = "Temperatures"
 # Every sensor, from the temps mod (spot mods allow temps): F5 reads them again.
-# Picking one opens btop, which follows them as they change.
+# Picking one opens s-tui: every sensor graphed over time, with the CPU's
+# frequency, load and power (and a stress test, to see how hot it gets).
 from  = "temps.rows"
-exec  = "arch-floatterm arch-btop btop"
+exec  = "arch-floatterm arch-stui s-tui"
 
 [page.packages]
 title = "Packages"
