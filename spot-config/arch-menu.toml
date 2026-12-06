@@ -153,8 +153,7 @@ heading = "Network"
 
 [[page.system.entry]]
 label    = "  Firewall"
-exec     = "arch-firewall"
-back     = true
+dialog   = "firewall.toml"
 keywords = "ufw rules ports"
 
 [[page.system.entry]]

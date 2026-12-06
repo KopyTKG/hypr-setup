@@ -1,6 +1,9 @@
-# Add a firewall rule (arch-firewall → "Add rule…"). JSON out:
-#   {"action":"allow","direction":"in","proto":"tcp","port":"22","from":"","to":""}
-# arch-firewall turns it into:  ufw <action> <direction> [proto P] [from F] to <to|any> port <port>
+# Add a firewall rule (Firewall > Add rule > Custom rule…), or change one (a rule's
+# Edit, which fills the form through SPOT_DEFAULT_<ID> and passes the old rule in
+# FW_OLD). On submit the firewall mod adds it, or adds the new one and deletes the
+# old, as root after a password each time:
+#   ufw <action> <direction> proto P from F|any to T|any port <port>
+# What the mod refuses (a port range or list with proto any) is said here.
 
 title    = "Add rule"
 anchor   = "center"
@@ -55,4 +58,4 @@ pattern     = '^[0-9a-fA-F:.]+(/[0-9]{1,3})?$'
 error       = "An address or network, e.g. 172.17.0.1"
 
 [submit]
-format = "json"
+exec = 'spot call firewall.save "$SPOT_VALUE_ACTION" "$SPOT_VALUE_DIRECTION" "$SPOT_VALUE_PROTO" "$SPOT_VALUE_PORT" "$SPOT_VALUE_FROM" "$SPOT_VALUE_TO" ${FW_OLD:+"$FW_OLD"}'

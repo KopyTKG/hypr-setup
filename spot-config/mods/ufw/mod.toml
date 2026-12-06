@@ -5,7 +5,7 @@ description = "UFW rules as table rows"
 input       = "the contents of /etc/ufw/user.rules and user6.rules, one after the other"
 
 [returns]
-label  = "string" # one line of the table, as arch-firewall reads it back
+label  = "string" # one line of the firewall menu's table
 key    = "string" # the same line
 action = "string" # allow, deny, limit, reject; rt: first for a route rule
 dir    = "string" # in, out, in_<interface>, ...

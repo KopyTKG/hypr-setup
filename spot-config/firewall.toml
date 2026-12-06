@@ -1,29 +1,108 @@
-# Firewall — searchable UFW rules table plus actions (arch-firewall).
+# Firewall (System > Firewall, the bar's firewall click): UFW's state and rules,
+# and every change to them. A menu over the firewall spot mod (spot mods allow
+# firewall); each change runs as root through spot's escalator, a password popup
+# that shows the exact ufw command, and says how it went as a notification.
 #
-# Rows: "Add rule…", enable/disable, reload, reset, then one row per rule. Smart
-# matching: every word you type has to match ("allow 22", "docker", "deny in").
-# Picking a rule asks before deleting it; the other rows run their action.
+#   spot ~/.config/spot/firewall.toml
 #
-# The list's label is the column header and must equal `arch-firewall header`
-# (same fixed column widths; spot.css sets the monospace family).
-# SPOT_TITLE (state, default policies, rule count) comes from the script.
+# - The first line is the state and the default policies; then the rules, in
+#   file order (ufw is first-match-wins). Smart matching: "allow 22", "docker".
+# - A rule picked opens Edit / Delete. Edit is the add form filled with the
+#   rule; ufw cannot change a rule in place, so saving adds the new rule and
+#   then deletes the old one (the new one ends up last: check the order if rules
+#   overlap). Rules bound to an interface, route rules, rules with a source port
+#   or without a port are left to the ufw command line: Edit and Delete say so.
+# - Add rule: a service template from arch-menu/firewall-services.conf (from
+#   anywhere, or from the local network only), or a custom rule (the form).
+# Was bin/arch-firewall.
 
+title    = "Firewall"
 anchor   = "center"
 width    = 980
 style    = "spot.css"
 keyboard = "exclusive"
+toggle   = true
 
-[opacity]
-outside = 100
+[menu]
+height = 520
 
-[[items]]
-type        = "list"
-id          = "row"
-label       = " ACTION   DIR       PROTO PORT          FROM                   TO                 NOTE"
+[page.main]
+title       = "Firewall"
+ask         = "firewall.table"
+then        = "rule"
 placeholder = "Filter…  allow 22 · deny · docker"
-match       = "smart"
-stdin       = true
-height      = 520
 
-[submit]
-stdout = "{row}"
+[[page.main.entry]]
+heading = "Actions"
+
+[[page.main.entry]]
+label = "  Add rule…"
+page  = "add"
+
+[[page.main.entry]]
+label   = "  Enable firewall"
+exec    = "spot call firewall.enable"
+confirm = "Enable the firewall?"
+
+[[page.main.entry]]
+label   = "  Disable firewall"
+exec    = "spot call firewall.disable"
+confirm = "Disable the firewall?"
+
+[[page.main.entry]]
+label = "  Reload rules"
+exec  = "spot call firewall.reload"
+
+[[page.main.entry]]
+label   = "  Reset (delete ALL rules)"
+exec    = "spot call firewall.reset"
+confirm = "Delete ALL rules and disable the firewall? (ufw --force reset)"
+
+# A rule: its key is "action dir proto from to port" (or "no: <why>", which the
+# mod's check refuses and says why).
+[page.rule]
+title = "Rule"
+
+[[page.rule.entry]]
+label = "✎  Edit…"
+back  = true
+exec  = '''
+spot call firewall.check "$SPOT_PICKED" >/dev/null || exit 0
+read -r a d p f t port <<<"$SPOT_PICKED"
+[ "$f" = any ] && f=
+[ "$t" = any ] && t=
+FW_OLD=$SPOT_PICKED SPOT_TITLE="Edit rule" SPOT_DEFAULT_ACTION=$a SPOT_DEFAULT_DIRECTION=$d SPOT_DEFAULT_PROTO=$p \
+  SPOT_DEFAULT_PORT=$port SPOT_DEFAULT_FROM=$f SPOT_DEFAULT_TO=$t exec spot ~/.config/spot/firewall-add.toml
+'''
+
+[[page.rule.entry]]
+label   = "✗  Delete"
+exec    = 'spot call firewall.remove "$SPOT_PICKED"'
+confirm = "Delete this rule? The password popup shows the exact ufw command."
+
+[page.add]
+title       = "Add rule"
+ask         = "firewall.services"
+then        = "service"
+placeholder = "Search…  ssh · localsend · samba"
+
+[[page.add.entry]]
+heading = "Or"
+
+[[page.add.entry]]
+label = "  Custom rule…"
+back  = true
+exec  = "spot ~/.config/spot/firewall-add.toml"
+
+[page.service]
+title = "Allow it from"
+
+[[page.service.entry]]
+label   = "  Anywhere"
+exec    = 'spot call firewall.service "$SPOT_PICKED" any'
+confirm = "Add the template's rules from anywhere? A password for each."
+
+[[page.service.entry]]
+label   = "  The local network only"
+exec    = 'spot call firewall.service "$SPOT_PICKED" lan'
+confirm = "Add the template's rules from 192.168.0.0/16, 10.0.0.0/8 and 172.16.0.0/12? A password for each."
