@@ -464,7 +464,7 @@ arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md
 |------|--------------|
 | `= 2+2` | Calculator: Enter copies the result ("5 ft to cm" converts units) |
 | `. report` | Find files and folders under ~ : Enter opens them |
-| `@ gtk4` | Web search: one row per engine (arch-menu/websearch.conf) |
+| `@ gtk4` | Web search: one row per engine (spot-config/websearch.conf) |
 | `> htop` | Run a command (it completes from your PATH) |
 | `>> htop` | Run a command in a terminal |
 

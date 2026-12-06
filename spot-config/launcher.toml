@@ -4,10 +4,11 @@
 # A prefix hands the search to a command instead (the [[sources]] at the bottom):
 #   = 2+2        calculator (qalc); Enter copies the result      ("5 ft to cm")
 #   . report     files and folders under ~ (fd); Enter opens them
-#   @ gtk4       web search, one row per engine (arch-menu/websearch.conf)
+#   @ gtk4       web search, one row per engine (spot-config/websearch.conf)
 #   > htop       run a command ("> fire" completes from PATH); a terminal program such as
 #                htop is rerun in a terminal automatically; ">> htop" forces a terminal
-# The most-launched apps come first. Needs spot >= 0.5.0.
+# The most-launched apps come first. The sources are spot's own scripts, installed in
+# /usr/lib/spot/sources/ (spot >= 0.13.1).
 #
 # How apps start is [apps.launch]: through uwsm-app like every other launcher in
 # this setup, terminal apps wrapped in xdg-terminal-exec. Webapps from the arch
@@ -49,33 +50,33 @@ terminal = "xdg-terminal-exec {exec}"
 name     = "calc"
 prefix   = "="
 icon     = "accessories-calculator"
-exec     = "arch-launcher-calc {query}"
+exec     = "/usr/lib/spot/sources/calc.sh {query}"
 activate = "wl-copy {value}"
 
 [[sources]]
 name     = "files"
 prefix   = "."
 icon     = "system-file-manager"
-exec     = "arch-launcher-files {query}"
+exec     = "/usr/lib/spot/sources/files.sh {query}"
 activate = "xdg-open {value}"
 
 [[sources]]
 name     = "web"
 prefix   = "@"
 icon     = "web-browser"
-exec     = "arch-launcher-web {query}"
+exec     = "/usr/lib/spot/sources/web.sh {query}"
 activate = "xdg-open {value}"
 
 [[sources]]
 name     = "run"
 prefix   = ">"
 icon     = "utilities-terminal"
-exec     = "arch-launcher-run {query}"
-activate = "arch-run-command {value}"      # runs it; a terminal program that fails at once is rerun in a terminal
+exec     = "/usr/lib/spot/sources/run.sh {query}"
+activate = "/usr/lib/spot/sources/run-command.sh {value}"      # runs it; a terminal program that fails at once is rerun in a terminal
 
 [[sources]]
 name     = "run in terminal"
 prefix   = ">>"
 icon     = "utilities-terminal"
-exec     = "arch-launcher-run {query}"
+exec     = "/usr/lib/spot/sources/run.sh {query}"
 activate = "uwsm-app -- xdg-terminal-exec sh -c {value}"
