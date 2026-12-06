@@ -195,7 +195,7 @@ spot.value("bar", { every = 10000 }, function()
     tip[#tip + 1] = pad(s.name, 18) .. deg(s.now) .. mark
   end
   tip[#tip + 1] = ""
-  tip[#tip + 1] = "click: every sensor  \194\183  right-click: graphs (s-tui)"
+  tip[#tip + 1] = "click: graphs (s-tui)  \194\183  right-click: every sensor"
   return {
     text = "\239\139\137 " .. deg(top.now),   -- the thermometer icon
     tooltip = table.concat(tip, "\n"),
