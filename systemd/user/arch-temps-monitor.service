@@ -7,3 +7,5 @@ After=graphical-session.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/spot call temps.check
+# Every 30 s: what it prints ("fine") stays out of the journal; failures still show.
+StandardOutput=null

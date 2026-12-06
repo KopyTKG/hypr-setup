@@ -108,7 +108,7 @@ if systemctl --user list-unit-files gcr-ssh-agent.socket >/dev/null 2>&1; then
 fi
 
 # Timers: the update check (feeds waybar's custom/updates module), the battery
-# monitor, and the keybinds table's app keys. Link the units, reload, enable.
+# and temperature monitors, and the keybinds table's app keys. Link the units, reload, enable.
 if [[ -d "$REPO/systemd/user" ]]; then
   for unit in "$REPO/systemd/user"/*; do
     link_to "$unit" "$HOME/.config/systemd/user/$(basename "$unit")"
