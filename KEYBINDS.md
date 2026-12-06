@@ -481,7 +481,7 @@ arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md
 | `CLICK` | Logo: Power menu |
 | `CLICK` | Sockets: Sockets table (every socket) |
 | `RIGHT CLICK` | Sockets: Sockets table (listening only) |
-| `CLICK` | Firewall: Firewall rules (add / delete / enable) |
+| `CLICK` | Firewall: Firewall rules (add / edit / delete / enable) |
 | `RIGHT CLICK` | Firewall: Quick firewall toggle (enable / disable / reload) |
 | `CLICK` | Idle lock: Toggle locking on idle |
 | `CLICK` | Notifications: Toggle silencing notifications |

@@ -1,12 +1,13 @@
 -- firewall.status    for the bar: shield on or off
--- firewall.rules     the rules as rows (label: the table's line)
--- firewall.title     state, default policies and the number of rules
 --
 -- For spot-config/firewall.toml, a menu (System > Firewall, the bar's click):
---   firewall.table     ask: the title as a heading, then a row per rule; a rule's
+-- (requests, for the menu's `ask`; the state and rules are read each time)
+--   firewall.table     the state as a heading, then a row per rule; a rule's
 --                      key is its six words (below), or "no: <why>" for one
 --                      changed only with the ufw command line
---   firewall.services  ask: the service templates of arch-menu/firewall-services.conf
+--   firewall.rule      <key>: the rule's page, its line and the ufw delete it runs
+--   firewall.services  the service templates of arch-menu/firewall-services.conf
+--   firewall.template  <name>: the rules a template adds, from anywhere or the LAN
 --   spot call firewall.check   <key>    fails, and says why, for a "no:" key
 --   spot call firewall.remove  <key>    delete the rule of that key
 --   spot call firewall.save    <action> <dir> <proto> <port> <from> <to> [<old key>]
@@ -49,22 +50,6 @@ spot.value("status", { every = 5000 }, function()
     return { text = "\243\176\149\165", tooltip = "Firewall active", class = "active" }
   end
   return { text = "\243\176\166\158", tooltip = "Firewall inactive" }
-end)
-
-spot.value("rules", { ttl = 1000 }, function()
-  local out = {}
-  for _, r in ipairs(rules()) do out[#out + 1] = { label = r.label, key = r.key } end
-  return out
-end)
-
-spot.value("title", { ttl = 1000 }, function()
-  local defaults = "\n" .. must("defaults", spot.read("/etc/default/ufw"))
-  local names = { DROP = "deny", ACCEPT = "allow", REJECT = "reject" }
-  local function policy(chain)
-    return names[defaults:match("\nDEFAULT_" .. chain .. '_POLICY="?(%u+)')] or "?"
-  end
-  return ("Firewall · %s · in: %s · out: %s · %d rule(s)"):format(
-    enabled() and "ACTIVE" or "INACTIVE", policy("INPUT"), policy("OUTPUT"), #rules())
 end)
 
 -- --- changes ----------------------------------------------------------------
@@ -138,8 +123,6 @@ spot.on("root_ended", function(a)   -- id, entry name, status, "true"/"false", h
     end
   end
   spot.refresh("status")
-  spot.refresh("rules")
-  spot.refresh("title")
   next_step()
 end)
 
@@ -190,7 +173,7 @@ local function words(r)
   return table.concat({ r.action, r.dir, r.proto, from, to, r.port }, " ")
 end
 
-spot.value("table", { ttl = 1000 }, function()
+spot.on("table", function()
   local defaults = "\n" .. must("defaults", spot.read("/etc/default/ufw"))
   local names = { DROP = "deny", ACCEPT = "allow", REJECT = "reject" }
   local function policy(chain)
@@ -199,9 +182,6 @@ spot.value("table", { ttl = 1000 }, function()
   local list = rules()
   local out = { { heading = true, label = ("%s · in: %s · out: %s · %d rule(s)"):format(
     enabled() and "ACTIVE" or "INACTIVE", policy("INPUT"), policy("OUTPUT"), #list) } }
-  -- The columns of the ufw parser's lines.
-  out[#out + 1] = { heading = true, label = ("%-8s %-9s %-5s %-13s %-22s %-18s %s"):format(
-    "ACTION", "DIR", "PROTO", "PORT", "FROM", "TO", "NOTE") }
   if #list == 0 then out[#out + 1] = { heading = true, label = "(no rules yet)" } end
   for _, r in ipairs(list) do
     local key, why = words(r)
@@ -222,20 +202,37 @@ local function key_words(key)
   return w
 end
 
--- What the menu cannot do is said as a notification too: it has closed.
+-- A refusal without the Lua location: the menu's commands show it as a
+-- critical notification, the form under its fields.
 local function said(f)
   return function(a)
     local ok, r = pcall(f, a)
-    if not ok then
-      local why = (tostring(r):gsub("^%S-:%d+: ", ""))
-      tell("Firewall: not done", why)
-      error(why, 0)
-    end
+    if not ok then error((tostring(r):gsub("^%S-:%d+: ", "")), 0) end
     return r
   end
 end
 
 spot.on("check", said(function(a) key_words(a[1]); return "ok" end))
+
+-- The page of a picked rule: what it is, and the command Delete runs (or why
+-- the menu cannot change it).
+spot.on("rule", said(function(a)
+  local key = a[1] or ""
+  local rows = {}
+  for _, r in ipairs(rules()) do
+    local k, why = words(r)
+    if (k or ("no: " .. why)) == key then
+      rows[#rows + 1] = { heading = true, label = r.label }
+      if k then
+        rows[#rows + 1] = { heading = true, label = "Delete runs: " .. rule("delete", key_words(k)).text }
+      else
+        rows[#rows + 1] = { heading = true, label = "Changed only with the ufw command line: " .. why }
+      end
+      return rows
+    end
+  end
+  return { { heading = true, label = "This rule is gone (changed since the table was read)" } }
+end))
 
 spot.on("remove", said(function(a)
   return ask({ rule("delete", key_words(a[1])) })
@@ -260,7 +257,8 @@ end))
 
 -- arch-menu/firewall-services.conf: "Name | ACTION DIR PROTO PORT; ... | note".
 local function services()
-  local text = spot.read("~/.config/arch-menu/firewall-services.conf")
+  local text, why = spot.read("~/.config/arch-menu/firewall-services.conf")
+  if not text then error("firewall-services.conf: " .. tostring(why)) end
   local out = {}
   for line in ((text or "") .. "\n"):gmatch("([^\n]*)\n") do
     if not line:match("^%s*#") then
@@ -278,7 +276,7 @@ local function services()
   return out
 end
 
-spot.value("services", { ttl = 1000 }, function()
+spot.on("services", function()
   local rows = {}
   for _, s in ipairs(services()) do
     rows[#rows + 1] = { label = ("%-17s %s"):format(s.name, s.note), key = s.name }
@@ -289,9 +287,8 @@ end)
 -- The private ranges: "from the local network only".
 local LAN = { "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12" }
 
-spot.on("service", said(function(a)
-  local name, where = a[1], a[2]
-  if where ~= "any" and where ~= "lan" then error("service: from any or lan, not " .. tostring(where)) end
+-- A template's rules, as Add runs them: from anywhere, or from each range.
+local function template_steps(name, where)
   for _, s in ipairs(services()) do
     if s.name == name then
       if #s.rules == 0 then error("the template " .. name .. " has no rules") end
@@ -301,8 +298,26 @@ spot.on("service", said(function(a)
           steps[#steps + 1] = rule("add", { r[1], r[2], r[3], from, "any", r[4] })
         end
       end
-      return ask(steps)
+      return steps
     end
   end
   error("no template " .. tostring(name))
+end
+
+-- The page of a picked template: the rules each choice adds.
+spot.on("template", said(function(a)
+  local rows = {}
+  for _, where in ipairs({ "any", "lan" }) do
+    local steps = template_steps(a[1], where)
+    rows[#rows + 1] = { heading = true, label = (where == "any" and "Anywhere" or "The local network only")
+      .. ": " .. #steps .. " rule(s), a password each" }
+    for _, s in ipairs(steps) do rows[#rows + 1] = { heading = true, label = "  " .. s.text } end
+  end
+  return rows
+end))
+
+spot.on("service", said(function(a)
+  local name, where = a[1], a[2]
+  if where ~= "any" and where ~= "lan" then error("service: from any or lan, not " .. tostring(where)) end
+  return ask(template_steps(name, where))
 end))

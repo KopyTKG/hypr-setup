@@ -6,14 +6,19 @@
 #   spot ~/.config/spot/firewall.toml
 #
 # - The first line is the state and the default policies; then the rules, in
-#   file order (ufw is first-match-wins). Smart matching: "allow 22", "docker".
-# - A rule picked opens Edit / Delete. Edit is the add form filled with the
+#   file order (ufw is first-match-wins), then the actions. The columns are
+#   ACTION DIR PROTO PORT FROM TO NOTE. Smart matching: "allow 22", "docker".
+# - A rule picked shows itself and the ufw delete it would run, then Edit /
+#   Delete. Edit is the add form filled with the
 #   rule; ufw cannot change a rule in place, so saving adds the new rule and
 #   then deletes the old one (the new one ends up last: check the order if rules
 #   overlap). Rules bound to an interface, route rules, rules with a source port
 #   or without a port are left to the ufw command line: Edit and Delete say so.
-# - Add rule: a service template from arch-menu/firewall-services.conf (from
-#   anywhere, or from the local network only), or a custom rule (the form).
+# - Add rule: a service template from arch-menu/firewall-services.conf (its page
+#   lists the rules each choice adds: from anywhere, or from the local network
+#   only), or a custom rule (the form).
+# - Every command here says when it could not be done, as a critical
+#   notification (the menu has closed); the mod says how a change went.
 # Was bin/arch-firewall.
 
 title    = "Firewall"
@@ -24,13 +29,13 @@ keyboard = "exclusive"
 toggle   = true
 
 [menu]
-height = 520
+height      = 520
+placeholder = "Filter…  allow 22 · deny · docker   (ACTION DIR PROTO PORT FROM TO NOTE)"
 
 [page.main]
-title       = "Firewall"
-ask         = "firewall.table"
-then        = "rule"
-placeholder = "Filter…  allow 22 · deny · docker"
+title = "Firewall"
+ask   = "firewall.table"
+then  = "rule"
 
 [[page.main.entry]]
 heading = "Actions"
@@ -41,50 +46,55 @@ page  = "add"
 
 [[page.main.entry]]
 label   = "  Enable firewall"
-exec    = "spot call firewall.enable"
+exec    = 'out=$(spot call firewall.enable 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
 confirm = "Enable the firewall?"
 
 [[page.main.entry]]
 label   = "  Disable firewall"
-exec    = "spot call firewall.disable"
+exec    = 'out=$(spot call firewall.disable 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
 confirm = "Disable the firewall?"
 
 [[page.main.entry]]
 label = "  Reload rules"
-exec  = "spot call firewall.reload"
+exec  = 'out=$(spot call firewall.reload 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
 
 [[page.main.entry]]
 label   = "  Reset (delete ALL rules)"
-exec    = "spot call firewall.reset"
+exec    = 'out=$(spot call firewall.reset 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
 confirm = "Delete ALL rules and disable the firewall? (ufw --force reset)"
 
-# A rule: its key is "action dir proto from to port" (or "no: <why>", which the
-# mod's check refuses and says why).
+# A rule: its key is "action dir proto from to port", or "no: <why>" for one the
+# menu does not change (the page says why; Edit and Delete refuse it). The page's
+# rows are headings only, so its call is never made.
 [page.rule]
 title = "Rule"
+ask   = "firewall.rule"
+call  = "firewall.check"
 
+# The form's Back goes to the table, without what this put in its environment
+# (else a Custom rule opened after it would be this edit).
 [[page.rule.entry]]
 label = "✎  Edit…"
 back  = true
 exec  = '''
-spot call firewall.check "$SPOT_PICKED" >/dev/null || exit 0
+out=$(spot call firewall.check "$SPOT_PICKED" 2>&1) || { notify-send -u critical -a spot "Firewall: not done" "$out"; exit 0; }
 read -r a d p f t port <<<"$SPOT_PICKED"
 [ "$f" = any ] && f=
 [ "$t" = any ] && t=
+SPOT_BACK="env -u FW_OLD -u SPOT_TITLE -u SPOT_DEFAULT_ACTION -u SPOT_DEFAULT_DIRECTION -u SPOT_DEFAULT_PROTO -u SPOT_DEFAULT_PORT -u SPOT_DEFAULT_FROM -u SPOT_DEFAULT_TO spot --page main $HOME/.config/spot/firewall.toml" \
 FW_OLD=$SPOT_PICKED SPOT_TITLE="Edit rule" SPOT_DEFAULT_ACTION=$a SPOT_DEFAULT_DIRECTION=$d SPOT_DEFAULT_PROTO=$p \
   SPOT_DEFAULT_PORT=$port SPOT_DEFAULT_FROM=$f SPOT_DEFAULT_TO=$t exec spot ~/.config/spot/firewall-add.toml
 '''
 
 [[page.rule.entry]]
 label   = "✗  Delete"
-exec    = 'spot call firewall.remove "$SPOT_PICKED"'
-confirm = "Delete this rule? The password popup shows the exact ufw command."
+exec    = 'out=$(spot call firewall.remove "$SPOT_PICKED" 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
+confirm = "Delete this rule? (the command is shown above, and again in the password popup)"
 
 [page.add]
-title       = "Add rule"
-ask         = "firewall.services"
-then        = "service"
-placeholder = "Search…  ssh · localsend · samba"
+title = "Add rule"
+ask   = "firewall.services"
+then  = "service"
 
 [[page.add.entry]]
 heading = "Or"
@@ -92,17 +102,20 @@ heading = "Or"
 [[page.add.entry]]
 label = "  Custom rule…"
 back  = true
-exec  = "spot ~/.config/spot/firewall-add.toml"
+exec  = "exec env -u FW_OLD -u SPOT_TITLE -u SPOT_DEFAULT_ACTION -u SPOT_DEFAULT_DIRECTION -u SPOT_DEFAULT_PROTO -u SPOT_DEFAULT_PORT -u SPOT_DEFAULT_FROM -u SPOT_DEFAULT_TO spot ~/.config/spot/firewall-add.toml"
 
+# A template: the page lists the rules each choice adds (headings only).
 [page.service]
 title = "Allow it from"
+ask   = "firewall.template"
+call  = "firewall.check"
 
 [[page.service.entry]]
 label   = "  Anywhere"
-exec    = 'spot call firewall.service "$SPOT_PICKED" any'
+exec    = 'out=$(spot call firewall.service "$SPOT_PICKED" any 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
 confirm = "Add the template's rules from anywhere? A password for each."
 
 [[page.service.entry]]
 label   = "  The local network only"
-exec    = 'spot call firewall.service "$SPOT_PICKED" lan'
-confirm = "Add the template's rules from 192.168.0.0/16, 10.0.0.0/8 and 172.16.0.0/12? A password for each."
+exec    = 'out=$(spot call firewall.service "$SPOT_PICKED" lan 2>&1) || notify-send -u critical -a spot "Firewall: not done" "$out"'
+confirm = "Add the template's rules from the local network only? A password for each."
