@@ -13,14 +13,16 @@
 # Layout, for every page:
 #   - a handful of equal actions (Menu, Capture, Reload, Docs, Webapps, Links): tiles,
 #     `columns = 3` (2 for two entries); a tiled page has no headings
-#   - long or mixed pages (Display, System, Packages, Config): a list, in sections
-#     with a `heading` each
-#   - rows from your files (Bookmarks, Remote, Hosts): a plain list
-#   - one icon per entry, and the same icon for the same thing on every page
-#     (Hyprland , Waybar , Hypridle , Hyprlock , wallpaper )
+#   - long or mixed pages (Display, System, Packages, Config): a list in sections, each
+#     with a `heading`; a page's main action may come first, above them (Update)
+#   - rows from your files (Bookmarks, Remote, Hosts), and a page of one entry (Work):
+#     a plain list
+#   - an icon per thing, the same on every page and in quick.toml (Hyprland ,
+#     Waybar , Hypridle , Hyprlock , Nightlight , wallpaper ); what comes in
+#     pairs (Install / Remove dev tools) shares one
 
 anchor   = "center"
-width    = 360   # three tiles a row on the tiled pages
+width    = 400   # three tiles a row, wide enough for a 12-letter label (so no page widens it)
 style    = "spot.css"
 keyboard = "exclusive"
 toggle   = true
@@ -130,7 +132,7 @@ off       = "off"
 keywords  = "blue light warm sunset"
 
 [[page.display.entry]]
-label     = "  Wallpaper on battery"
+label     = "  Wallpaper on battery"
 state     = "~/.config/spot/quick.sh state battery-wallpaper"
 on_change = "~/.config/spot/quick.sh set battery-wallpaper {value}"
 on        = "on"
@@ -301,7 +303,7 @@ title = "Config"
 heading = "Edit"
 
 [[page.config.entry]]
-label = "  Hyprland"
+label = "  Hyprland"
 terminal = "nvim ~/.config/hypr/hyprland.lua"
 
 [[page.config.entry]]
@@ -313,7 +315,7 @@ label = "  Waybar"
 terminal = "nvim ~/.config/waybar/config.jsonc"
 
 [[page.config.entry]]
-label = "  Hypridle"
+label = "  Hypridle"
 terminal = "nvim ~/.config/hypr/hypridle.conf"
 
 [[page.config.entry]]
@@ -338,7 +340,7 @@ columns = 3
 # hypridle are user services); mako and the wallpaper are their own commands.
 
 [[page.reload.entry]]
-label = "  Hyprland"
+label = "  Hyprland"
 action = { do = "hyprland.reload" }
 
 [[page.reload.entry]]
@@ -350,7 +352,7 @@ label = "  Mako"
 exec = "makoctl reload"
 
 [[page.reload.entry]]
-label = "  Hypridle"
+label = "  Hypridle"
 action = { do = "service.restart", unit = "hypridle.service" }
 
 [[page.reload.entry]]
@@ -378,7 +380,7 @@ label = "  Arch Wiki"
 exec = "uwsm-app -- chromium https://wiki.archlinux.org/title/Main_page"
 
 [[page.docs.entry]]
-label = "  Hyprland Wiki"
+label = "  Hyprland Wiki"
 exec = "uwsm-app -- chromium https://wiki.hypr.land/"
 
 [[page.docs.entry]]
