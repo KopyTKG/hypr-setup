@@ -23,5 +23,6 @@
 # Apps occasionally touch ~/.bashrc which resolves here via symlink.
 /.bashrc
 
-# Written at runtime by bin/arch-display (per-machine monitor layout)
+# Written by the old bin/arch-display (per-machine monitor layout); still read by
+# hypr/monitors.lua until the display spot mod keeps one in ~/.local/state/hypr-display
 /hypr/display.lua

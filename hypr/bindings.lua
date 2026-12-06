@@ -12,7 +12,7 @@ end
 bind("SUPER + F1", exec "arch-keybinds", "Keybinds")
 
 bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
-bind("SUPER + SHIFT + P", exec "arch-display", "Display settings")
+bind("SUPER + SHIFT + P", exec "spot ~/.config/spot/display.toml", "Display settings")
 
 -- Cleanup: drop defaults that get rebound below
 hl.unbind "SUPER + T"

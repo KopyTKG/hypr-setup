@@ -1,109 +1,133 @@
-# Unified display settings (Setup > Display), tiles in four sections:
-# mode, placement, per-monitor settings and the rest.
+# Display settings (Menu > Display > Monitors, SUPER+SHIFT+P), needs spot >= 0.14.3
+# and the display mod (spot mods allow display). A grid of tiles: the layout, a
+# monitor's resolution, scale, rotation and adaptive sync, night light, reset.
 #
-#   spot ~/.config/spot/display.toml     (driven by bin/arch-display, which sets
-#                                         SPOT_FOOTER to the live monitor summary)
+#   spot ~/.config/spot/display.toml
+#   spot --page scale ~/.config/spot/display.toml    straight to one setting
+#
+# The display mod does the work with spot's Hyprland actions, and keeps the
+# layout in ~/.local/state/hypr-display/layout, which hypr/monitors.lua reads at
+# start (as data: a monitor a line). A layout tile applies at once and closes; a
+# setting asks for the monitor, then the value.
 
 title    = "Display"
 anchor   = "center"
 width    = 640
 style    = "spot.css"
 keyboard = "exclusive"
-toggle   = true        # a keybind dialog: pressing the key again closes it, repeats never queue up (spot >= 0.5.0)
+toggle   = true
 
-[[items]]
-type    = "tiles"
-id      = "mode"
-label   = "Mode"
+[menu]
+height  = 420
 columns = 4
 
-[[items.tiles]]
-icon  = "󰩠"
-label = "Extend"
-value = "extend"
+[page.main]
+title = "Display"
 
-[[items.tiles]]
-icon  = "󱃧"
-label = "Mirror"
-value = "mirror"
+[[page.main.entry]]
+label = "󰩠  Extend"
+exec  = "spot call display.layout extend"
 
-[[items.tiles]]
-icon  = "󰌢"
-label = "Laptop only"
-value = "internal"
+[[page.main.entry]]
+label = "󱃧  Mirror"
+exec  = "spot call display.layout mirror"
 
-[[items.tiles]]
-icon  = "󰍹"
-label = "External only"
-value = "external"
+[[page.main.entry]]
+label = "󰌢  Laptop only"
+exec  = "spot call display.layout internal"
 
-[[items]]
-type    = "tiles"
-id      = "placement"
-label   = "Placement"
-columns = 4
+[[page.main.entry]]
+label = "󰍹  External only"
+exec  = "spot call display.layout external"
 
-[[items.tiles]]
-icon  = "󰁔"
-label = "Right"
-value = "extend-right"
+[[page.main.entry]]
+label = "󰁔  Right"
+exec  = "spot call display.layout extend-right"
 
-[[items.tiles]]
-icon  = "󰁍"
-label = "Left"
-value = "extend-left"
+[[page.main.entry]]
+label = "󰁍  Left"
+exec  = "spot call display.layout extend-left"
 
-[[items.tiles]]
-icon  = "󰅃"
-label = "Above"
-value = "extend-top"
+[[page.main.entry]]
+label = "󰅃  Above"
+exec  = "spot call display.layout extend-top"
 
-[[items.tiles]]
-icon  = "󰁅"
-label = "Below"
-value = "extend-bottom"
+[[page.main.entry]]
+label = "󰁅  Below"
+exec  = "spot call display.layout extend-bottom"
 
-[[items]]
-type    = "tiles"
-id      = "monitor"
-label   = "Monitor"
-columns = 4
+[[page.main.entry]]
+label = "󰩟  Resolution"
+page  = "resolution"
 
-[[items.tiles]]
-icon  = "󰩟"
-label = "Resolution"
-value = "resolution"
+[[page.main.entry]]
+label = "󰍉  Scale"
+page  = "scale"
 
-[[items.tiles]]
-icon  = "󰍉"
-label = "Scale"
-value = "scale"
+[[page.main.entry]]
+label = "󰑧  Rotate"
+page  = "rotate"
 
-[[items.tiles]]
-icon  = "󰑧"
-label = "Rotate"
-value = "rotate"
+[[page.main.entry]]
+label = "󰓦  Sync"
+page  = "vrr"
 
-[[items.tiles]]
-icon  = "󰓦"
-label = "Sync"
-value = "vrr"
+[[page.main.entry]]
+label  = "󰖔  Night light"
+dialog = "nightlight.toml"
 
-[[items]]
-type    = "tiles"
-id      = "other"
-label   = "Other"
-columns = 4
+[[page.main.entry]]
+label = "󰦛  Reset"
+exec  = "spot call display.reset"
 
-[[items.tiles]]
-icon  = "󰖔"
-label = "Night light"
-value = "nightlight"
+# Resolution: the monitor, then its choices; each key is "<monitor> <what> <value>".
+[page.resolution]
+title   = "Resolution: which monitor"
+columns = 1
+ask     = "display.monitors"
+then    = "resolution_of"
 
-[[items.tiles]]
-icon  = "󰦛"
-label = "Reset"
-value = "reset"
+[page.resolution_of]
+title   = "Resolution"
+columns = 1
+ask     = "display.modes"
+call    = "display.set"
 
-[submit]
-format = "json"
+# Scale: the monitor, then its choices; each key is "<monitor> <what> <value>".
+[page.scale]
+title   = "Scale: which monitor"
+columns = 1
+ask     = "display.monitors"
+then    = "scale_of"
+
+[page.scale_of]
+title   = "Scale"
+columns = 1
+ask     = "display.scales"
+call    = "display.set"
+
+# Rotate: the monitor, then its choices; each key is "<monitor> <what> <value>".
+[page.rotate]
+title   = "Rotate: which monitor"
+columns = 1
+ask     = "display.monitors"
+then    = "rotate_of"
+
+[page.rotate_of]
+title   = "Rotate"
+columns = 1
+ask     = "display.rotations"
+call    = "display.set"
+
+# Adaptive sync: the monitor, then its choices; each key is "<monitor> <what> <value>".
+[page.vrr]
+title   = "Adaptive sync: which monitor"
+columns = 1
+ask     = "display.monitors"
+then    = "vrr_of"
+
+[page.vrr_of]
+title   = "Adaptive sync"
+columns = 1
+ask     = "display.syncs"
+call    = "display.set"

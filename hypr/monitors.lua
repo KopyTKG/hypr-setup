@@ -19,5 +19,43 @@ hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1.3
 -- hl.monitor({ output = "DP-5", mode = "6016x3384@60", position = "auto", scale = 2 })
 -- hl.monitor({ output = "eDP-1", mode = "2880x1920@120", position = "auto", scale = 2 })
 
--- Layout saved by arch-display (Setup > Display); overrides the rules above.
-pcall(require, "display")
+-- The layout the display spot mod keeps (Menu > Display > Monitors, SUPER+SHIFT+P);
+-- it overrides the rules above. It is data, read here line by line: a monitor
+-- per line, "<name> <mode> <x> <y> <scale> <transform> <vrr 0-2 or -> <mirror or ->"
+-- or "<name> off". Nothing in it is run, and a line that is not exactly that is
+-- skipped. A layout with every monitor off is not applied. Without it, the layout
+-- the old arch-display saved (~/.config/hypr/display.lua) still counts.
+local function kept_layout()
+  local home = os.getenv("HOME")
+  local f = home and io.open(home .. "/.local/state/hypr-display/layout")
+  if not f then return false end
+  local rules, on = {}, 0
+  for line in f:lines() do
+    local name, rest = line:match("^([%w_.%-]+) (.+)$")
+    if name and rest == "off" then
+      rules[#rules + 1] = { output = name, disabled = true }
+    elseif name then
+      local mode, x, y, scale, transform, vrr, mirror =
+        rest:match("^(%d+x%d+@[%d.]+) (%-?%d+) (%-?%d+) ([%d.]+) ([0-7]) ([012%-]) ([%w_.%-]+)$")
+      scale = tonumber(scale)
+      if mode and scale and scale >= 0.5 and scale <= 4 then
+        local r = { output = name, mode = mode, position = x .. "x" .. y, scale = scale,
+          transform = tonumber(transform), mirror = "", disabled = false }  -- else one that is off stays off
+        if vrr ~= "-" then r.vrr = tonumber(vrr) end
+        if mirror ~= "-" then r.mirror = mirror end
+        rules[#rules + 1] = r
+        on = on + 1
+      end
+    end
+  end
+  f:close()
+  if on == 0 then return false end
+  for _, r in ipairs(rules) do
+    hl.monitor(r)
+  end
+  return true
+end
+
+if not kept_layout() then
+  pcall(require, "display")
+end
