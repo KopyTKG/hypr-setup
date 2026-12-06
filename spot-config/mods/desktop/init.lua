@@ -8,7 +8,7 @@
 --   spot call desktop.scale [next|prev]          the focused monitor's scaling
 --   spot call desktop.internal [on|off]          the laptop display (eDP), toggled without
 --   spot call desktop.pop                        float, size, centre and pin; again to put back
---   spot call desktop.idle [on|off]              locking on idle (hypridle.service)
+--   spot call desktop.idle [on|off]              locking on idle (idle-inhibit.service; hypridle keeps running)
 --   spot call desktop.waybar [on|off]            the top bar (waybar.service)
 --   spot call desktop.opaque                     the active window transparent or not
 --   spot call desktop.closeall                   close every window, and go to workspace 1
@@ -89,6 +89,14 @@ end
 
 local function running(unit)
   return act("service.state", { unit = unit }) == "active"
+end
+
+-- Locking on idle: hypridle runs and no inhibitor of ours holds it off. An
+-- inhibitor unit systemd does not know (install.sh not run since) is not held.
+local function idle_on()
+  if not running("hypridle.service") then return false end
+  local ok, held = pcall(running, "idle-inhibit.service")
+  return not (ok and held)
 end
 
 local function service(unit, want, label)
@@ -326,10 +334,17 @@ end
 local toggles = {
   gaps       = function(want) return gaps(want) end,
   touchpad   = function(want) return touchpad(want) end,
+  -- Idle locking off is an idle inhibitor held (idle-inhibit.service), never
+  -- hypridle stopped: hypridle also locks before suspend (the power menu, the
+  -- lid), which must not go with it. Either way hypridle is started if it is
+  -- not running (an older toggle stopped it).
   idle       = function(want)
-    local r = service("hypridle.service", want, "Idle lock")
+    if want == nil then want = not idle_on() end
+    if not running("hypridle.service") then act("service.start", { unit = "hypridle.service" }) end
+    act(want and "service.stop" or "service.start", { unit = "idle-inhibit.service" })
+    tell("Idle lock: " .. onoff(want))
     refresh("idle") refresh("idle_bar")
-    return r
+    return onoff(want)
   end,
   waybar     = function(want) local r = service("waybar.service", want) refresh("waybar") return r end,
   notifications = function(want)   -- on: not silenced
@@ -378,7 +393,7 @@ spot.value("touchpad", { ttl = 1000 }, function()
   local on = touchpad_on()
   return on == nil and "off" or onoff(on)
 end)
-spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.service")) end)
+spot.value("idle", { ttl = 1000 }, function() return onoff(idle_on()) end)
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
 spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
 spot.value("notifications", { ttl = 1000 }, function() return onoff(not silenced()) end)
@@ -389,6 +404,6 @@ spot.value("silence_bar", { every = 30000 }, function()
   return { text = "\243\176\130\155", tooltip = "Notifications silenced", class = "active" }
 end)
 spot.value("idle_bar", { every = 30000 }, function()
-  if running("hypridle.service") then return "" end   -- "" hides the module
+  if idle_on() then return "" end   -- "" hides the module
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }
 end)

@@ -125,7 +125,9 @@ if [[ -d "$REPO/systemd/user" ]]; then
 fi
 
 # The bar, the idle lock and the spot daemon start with graphical-session.target
-# (uwsm): the desktop spot mod turns hypridle and waybar on and off as services.
+# (uwsm): the desktop spot mod turns waybar on and off as a service. hypridle
+# always runs (it locks before suspend); idle locking off is idle-inhibit.service,
+# linked above and never enabled.
 # Not --now: in a session that started them the old way they already run, and
 # a second copy would join them; they start as services at the next login.
 for unit in spot.service hypridle.service waybar.service; do
