@@ -394,7 +394,7 @@ then  = "remote-hosts"
 
 [[page.remote.entry]]
 label    = "  Custom..."
-exec     = "arch-floatterm arch-installer arch-remote-custom"
+dialog   = "remote-custom.toml"
 
 [page.remote-hosts]
 title = "Hosts"
