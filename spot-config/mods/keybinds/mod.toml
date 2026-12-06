@@ -1,13 +1,11 @@
 type        = "provider"
 api         = 1
-version     = "1.0.0"
-description = "Every keybind in one table: Hyprland's (read live, grouped, shared combinations marked), the waybar clicks, keybinds.conf, and the installed apps' keys that arch-keybinds --refresh caches (fish, kitty, yazi, mpv, nvim)"
+version     = "1.1.0"
+description = "Every keybind of the setup in one table: Hyprland's (read live, grouped, shared combinations marked), the waybar clicks, and the setup's own keys from keybinds.conf"
 
 [permissions.hyprland]
 read = "list Hyprland's key bindings: keys, description and dispatcher, never what a binding runs"
 
 [permissions.read]
 "~/.config/waybar/modules.jsonc"      = "list the bar's clicks"
-"~/.config/arch-menu/keybinds.conf"   = "list the keys that cannot be read from an app (dialogs, lazygit, btop, ...)"
-# The file, not its folder: a file replaced is followed, a folder re-created is not.
-"~/.cache/arch-keybinds/apps.json"    = "list the installed apps' keys, which arch-keybinds reads from the apps and caches there"
+"~/.config/arch-menu/keybinds.conf"   = "list the setup's own keys that Hyprland does not have (dialogs, the launcher, fish and kitty as configured)"

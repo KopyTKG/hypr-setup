@@ -1,18 +1,18 @@
--- keybinds: every keybind in one table, for spot-config/keybinds.toml (SUPER+F1,
--- Menu > Keybinds) and KEYBINDS.md (arch-keybinds --md).
+-- keybinds: every keybind of the setup in one table, for spot-config/keybinds.toml
+-- (SUPER+SHIFT+F1, System > Keybinds) and KEYBINDS.md (keybinds.markdown).
 --
 --   keybinds.rows   rows for the collapsible list: label "KEYS  WHAT IT DOES",
 --                   key the group ("Hyprland · Windows", "Yazi", ...)
 --   keybinds.all    the same as a table: scope, group, keys, desc, extra
+--   keybinds.markdown  the whole table as KEYBINDS.md
 --
 -- Sources:
 --   Hyprland     hyprland.read.binds, put in categories; two binds on one key
 --                combination are both marked ⚠
 --   Waybar       the clicks in ~/.config/waybar/modules.jsonc
---   keybinds.conf  "Scope | Keys | What it does" lines, for what cannot be read
---                from an app; an app's scope is left out when it is not installed
---   the apps     ~/.cache/arch-keybinds/apps.json, which bin/arch-keybinds
---                --refresh writes (it runs fish, kitty, yazi, nvim: a mod may not)
+--   keybinds.conf  "Scope | Keys | What it does" lines: the setup's own keys that
+--                Hyprland does not have (dialogs, the launcher, fish and kitty as
+--                configured here). Apps show their own (F1 in yazi, ? in most TUIs).
 
 local KW = 32 -- the keys column; spot-config/keybinds.toml's label matches it
 
@@ -213,28 +213,12 @@ local function waybar(add)
   end
 end
 
--- --- keybinds.conf and the apps ----------------------------------------------------
+-- --- keybinds.conf -----------------------------------------------------------------
 
--- A scope of keybinds.conf shown only when its app is installed. bin/arch-keybinds
--- has the same programs in its NEEDS: change both.
-local NEEDS = { lazygit = "lazygit", lazydocker = "lazydocker", btop = "btop", zathura = "zathura", gdu = "gdu",
-  ["Terminal (kitty)"] = "kitty" }
-
-local function apps()
-  local text, why = spot.read("~/.cache/arch-keybinds/apps.json")
-  local ok, data = pcall(function() return spot.json.decode(text or "") end)
-  if not ok or type(data) ~= "table" then
-    spot.log(text and "no app keys: the app key cache is not JSON; run arch-keybinds"
-      or ("no app keys: the app key cache could not be read (" .. tostring(why) .. "); run arch-keybinds"))
-    return nil
-  end
-  return data
-end
-
-local function conf(add, installed)
+local function conf(add)
   local text = spot.read("~/.config/arch-menu/keybinds.conf")
   if not text then
-    spot.log("no keybinds.conf; only Hyprland, waybar and the apps are listed")
+    spot.log("no keybinds.conf; only Hyprland and waybar are listed")
     return
   end
   for line in (text .. "\n"):gmatch("([^\n]*)\n") do
@@ -242,9 +226,7 @@ local function conf(add, installed)
       local scope, keys, desc = line:match("^([^|]+)|([^|]+)|(.+)$")
       if scope then
         scope, keys, desc = trim(scope), trim(keys), trim(desc)
-        local need = NEEDS[scope]
-        -- Without the cache it is not known what is installed: everything is shown.
-        if scope ~= "" and keys ~= "" and desc ~= "" and not (need and installed and not installed[need]) then
+        if scope ~= "" and keys ~= "" and desc ~= "" then
           add(scope, keys, desc)
         end
       end
@@ -268,12 +250,6 @@ local function build()
   end
   add("Hyprland", "", "", "Apps").drop = true -- Hyprland first, whatever comes
   local conflicts = hyprland(add)
-  local cache = apps()
-  local installed
-  if cache and type(cache.installed) == "table" then
-    installed = {}
-    for _, name in ipairs(cache.installed) do installed[name] = true end
-  end
   -- Waybar is placed where keybinds.conf first names it, else last.
   local waybar_rows = {}
   waybar(function(scope, keys, desc) waybar_rows[#waybar_rows + 1] = { keys, desc } end)
@@ -283,20 +259,7 @@ local function build()
       waybar_rows = nil
     end
     add(scope, keys, desc)
-  end, installed)
-  -- The apps' own keys, unless keybinds.conf already says that key of that scope.
-  local have = {}
-  for _, r in ipairs(rows) do have[r.scope .. "\0" .. r.keys:gsub("%s+", ""):upper()] = true end
-  for _, s in ipairs(cache and type(cache.scopes) == "table" and cache.scopes or {}) do
-    for _, kd in ipairs(type(s.rows) == "table" and s.rows or {}) do
-      local keys, desc = tostring(kd[1] or ""), tostring(kd[2] or "")
-      local id = tostring(s.scope) .. "\0" .. keys:gsub("%s+", ""):upper()
-      if keys ~= "" and not have[id] then
-        have[id] = true
-        add(tostring(s.scope), keys, desc)
-      end
-    end
-  end
+  end)
   if waybar_rows then
     for _, w in ipairs(waybar_rows) do add("Waybar", w[1], w[2]) end
   end
@@ -340,4 +303,54 @@ spot.value("all", { ttl = 2000 }, function()
     out[#out + 1] = { scope = r.scope, group = label(r), keys = r.keys, desc = r.desc, extra = r.extra }
   end
   return { rows = out, conflicts = conflicts }
+end)
+
+-- The whole table as Markdown, for KEYBINDS.md. As JSON: plain spot get prints a value
+-- on one line (a newline as \n), so it is decoded:
+--   spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md
+spot.value("markdown", { ttl = 2000 }, function()
+  local rows, conflicts = build()
+  local function esc(t) return (t:gsub("|", "\\|")) end
+  local out = { "# Keybinds", "",
+    "Every keybind of this setup, generated from the keybinds spot mod (the same table SUPER+SHIFT+F1 shows, " ..
+    "where you can type to filter): Hyprland's from the live session, the waybar clicks from " ..
+    "`waybar/modules.jsonc`, and the setup's own keys (dialogs, the launcher, fish and kitty as configured " ..
+    "here) from [`arch-menu/keybinds.conf`](arch-menu/keybinds.conf). Apps show their own keys (F1 in yazi, " ..
+    "`?` in most TUIs). Regenerate with:", "",
+    "```sh", "spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md", "```", "" }
+  if #conflicts > 0 then
+    local shared = {}
+    for _, c in ipairs(conflicts) do
+      local ds = {}
+      for _, r in ipairs(rows) do
+        if r.scope == "Hyprland" and r.keys == c then ds[#ds + 1] = r.desc end
+      end
+      shared[#shared + 1] = "`" .. c .. "` (" .. table.concat(ds, " / ") .. ")"
+    end
+    out[#out + 1] = "> **⚠ Shared key combinations.** Two binds are registered for each of these, so one key " ..
+      "press can trigger both: " .. table.concat(shared, "; ") .. "."
+    out[#out + 1] = ""
+  end
+  local scope, group
+  for _, r in ipairs(rows) do
+    if r.scope ~= scope then
+      if scope then out[#out + 1] = "" end
+      scope, group = r.scope, nil
+      out[#out + 1] = "## " .. scope
+      out[#out + 1] = ""
+    end
+    local g = label(r)
+    if g ~= group then
+      if group then out[#out + 1] = "" end
+      group = g
+      if r.scope == "Hyprland" then
+        out[#out + 1] = "### " .. r.group
+        out[#out + 1] = ""
+      end
+      out[#out + 1] = "| Keys | What it does |"
+      out[#out + 1] = "|------|--------------|"
+    end
+    out[#out + 1] = "| `" .. esc(r.keys) .. "` | " .. esc(r.desc) .. (r.extra ~= "" and (" **" .. esc(r.extra) .. "**") or "") .. " |"
+  end
+  return table.concat(out, "\n") .. "\n"
 end)

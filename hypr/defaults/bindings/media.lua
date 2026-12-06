@@ -1,5 +1,6 @@
 local exec = hl.dsp.exec_cmd
 
+-- ==== Media & hardware ====
 -- Held keys repeat and work on the lock screen
 local function held(keys, cmd, desc)
     hl.bind(keys, exec(cmd), { locked = true, repeating = true, description = desc })
