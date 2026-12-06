@@ -1,0 +1,86 @@
+# Disk (System > Disk; the Disk Usage app): where the space went. A menu over
+# the disk spot mod (spot mods allow disk). Was bin/arch-disk.
+#
+#   spot ~/.config/spot/disk.toml
+#
+# - The filesystems first: one heading per filesystem (a btrfs's subvolumes,
+#   / /home /var/log and the pacman cache, are one pool), its mounts below.
+#   Picking a mount explores it with gdu (keyboard-driven; `d` deletes), in a
+#   floating terminal, without leaving that filesystem.
+# - Then places to explore, the biggest folders in ~ (counted by dust when the
+#   page opens), and the btrfs allocation (as root, in a terminal).
+#
+# btrfs: gdu and dust count only files that exist now. Space still held by
+# snapper snapshots is invisible to them, so after deleting files "free" can
+# stay the same until the snapshots go:  sudo snapper -c root list
+
+title    = "Disk"
+anchor   = "center"
+width    = 860
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[menu]
+height      = 520
+placeholder = "Filter…  home · boot · cache"
+
+[page.main]
+title = "Disk"
+ask   = "disk.filesystems"
+exec  = 'arch-floatterm arch-installer gdu --no-cross -- "$SPOT_VALUE"'
+
+[[page.main.entry]]
+heading = "Explore"
+
+[[page.main.entry]]
+label = "  Biggest folders in ~"
+page  = "biggest"
+
+[[page.main.entry]]
+label = "  Home"
+exec  = 'arch-floatterm arch-installer gdu --no-cross -- "$HOME"'
+
+[[page.main.entry]]
+label = "  Downloads"
+exec  = 'arch-floatterm arch-installer gdu --no-cross -- "$HOME/Downloads"'
+
+[[page.main.entry]]
+label = "  Cache (~/.cache)"
+exec  = 'arch-floatterm arch-installer gdu --no-cross -- "$HOME/.cache"'
+
+[[page.main.entry]]
+label = "  Local data (~/.local/share)"
+exec  = 'arch-floatterm arch-installer gdu --no-cross -- "$HOME/.local/share"'
+
+[[page.main.entry]]
+label    = "  Pacman cache (sudo)"
+exec     = "arch-floatterm arch-installer sudo gdu --no-cross -- /var/cache/pacman/pkg"
+keywords = "packages root"
+
+[[page.main.entry]]
+label    = "  Whole system (sudo)"
+exec     = "arch-floatterm arch-installer sudo gdu --no-cross -- /"
+keywords = "root everything"
+
+[[page.main.entry]]
+label    = "  btrfs allocation (sudo)"
+exec     = '''arch-floatterm arch-installer sh -c 'sudo btrfs filesystem usage -h /; sudo btrfs filesystem df -h /; echo; echo "Snapshots hold space du cannot see: sudo snapper -c root list"; printf "Enter closes. "; read -r _' '''
+keywords = "pool snapshots chunks"
+
+[[page.main.entry]]
+label    = "  Clean the package caches…"
+dialog   = "cache.toml"
+keywords = "yay pacman free space"
+
+# The direct folders of ~, the biggest first, as dust counts them (it stays on
+# one filesystem; about 4 s for a home of 2.6 million files). Picking one
+# explores it.
+[page.biggest]
+title   = "Biggest folders in ~"
+timeout = 30000
+run     = '''
+set -o pipefail
+dust -j -x -d 1 -n 16 -P "$HOME" 2>/dev/null | jq -r --arg h "$HOME" '.children[] | "\(.size)\t\(.name | sub("^" + $h; "~"))\t\(.name)" | split("\t") | "\(.[0] + (" " * ([8 - (.[0] | length), 1] | max)))\(.[1])\t\(.[2])"'
+'''
+exec    = 'arch-floatterm arch-installer gdu --no-cross -- "$SPOT_VALUE"'
