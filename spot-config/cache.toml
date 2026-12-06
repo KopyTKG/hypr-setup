@@ -1,0 +1,52 @@
+# Clean cache (Packages > Clean cache; Disk > Clean the package caches): what
+# yay's and pacman's caches cost, and cleaning them. A menu over the cache spot
+# mod (spot mods allow cache). Was bin/arch-cache-clean.
+#
+#   spot ~/.config/spot/cache.toml
+#
+# - yay: ~/.cache/yay's per-package build folders (sources, build trees, built
+#   packages). yay clones and builds again the next time a package updates;
+#   nothing installed is touched; completion.cache and vcs.json are kept. The
+#   mod removes them itself, no password.
+# - pacman: /var/cache/pacman/pkg, as root after your password (one per step):
+#   paccache -rk2 keeps the newest two versions of every installed package,
+#   paccache -ruk0 drops every version of uninstalled ones, then the download-*
+#   folders interrupted downloads leave (paccache ignores them), unless pacman
+#   runs. Needs pacman-contrib.
+# What was freed is said as a notification.
+
+title    = "Clean cache"
+anchor   = "center"
+width    = 860
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[menu]
+height = 300
+
+[page.main]
+title = "Package caches"
+ask   = "cache.overview"
+call  = "cache.overview"
+
+[[page.main.entry]]
+heading = "Clean"
+
+[[page.main.entry]]
+label   = "  The yay build cache"
+exec    = 'out=$(spot call cache.yay 2>&1) || notify-send -u critical -a spot "Cache: not done" "$out"'
+confirm = "Remove yay's build folders? yay builds again on the next update."
+
+[[page.main.entry]]
+label   = "  The pacman cache (keep the newest 2 versions)"
+exec    = 'out=$(spot call cache.pacman 2>&1) || notify-send -u critical -a spot "Cache: not done" "$out"'
+confirm = "Clean pacman's cache as root? A password for each step."
+
+[[page.main.entry]]
+label   = "  Both"
+exec    = '''
+out=$(spot call cache.yay 2>&1) || notify-send -u critical -a spot "Cache: not done" "$out"
+out=$(spot call cache.pacman 2>&1) || notify-send -u critical -a spot "Cache: not done" "$out"
+'''
+confirm = "Clean both caches? pacman's asks a password for each step."

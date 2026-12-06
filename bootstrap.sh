@@ -66,8 +66,8 @@ PACMAN_PKGS=(
   kitty cliphist unicode-emoji fzf gum jq python neovim fastfetch starship trash-cli
   # fish helpers: frecency cd, per-project env, searchable history
   zoxide direnv atuin
-  # disk usage: gdu = interactive explorer, duf = overview table (System -> Disk, arch-disk)
-  gdu duf
+  # disk usage: gdu = the explorer, dust = the biggest folders (System -> Disk, spot-config/disk.toml)
+  gdu dust
   # fish is the login shell (config in fish/); bash kept as fallback
   fish bash-completion
   # tray TUIs (bluetui/impala/wiremix/jolt moved out of AUR — they're in extra now)

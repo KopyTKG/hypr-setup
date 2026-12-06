@@ -166,7 +166,7 @@ heading = "Storage"
 
 [[page.system.entry]]
 label    = "  Disk"
-exec     = "arch-floatterm arch-installer arch-disk"
+dialog   = "disk.toml"
 keywords = "space usage"
 
 [[page.system.entry]]
@@ -251,7 +251,7 @@ keywords = "uninstall delete"
 
 [[page.packages.entry]]
 label    = "  Clean cache"
-exec     = "arch-floatterm arch-installer arch-cache-clean"
+dialog   = "cache.toml"
 keywords = "free space delete"
 
 [[page.packages.entry]]

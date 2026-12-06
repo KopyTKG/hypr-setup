@@ -4,6 +4,8 @@
 
 # Caches / logs that may slip in
 **/cache/
+# ...but not the cache spot mod
+!/spot-config/mods/cache/
 **/Cache/
 **/Caches/
 **/logs/

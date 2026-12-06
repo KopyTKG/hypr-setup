@@ -1,0 +1,41 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "What the package caches cost, and cleaning them: yay's build folders by the mod itself, pacman's cache as root after your password (spot-config/cache.toml)"
+
+[permissions.size]
+"~/.cache/yay"          = "show what yay's build folders cost, and find them to remove"
+"/var/cache/pacman/pkg" = "show what pacman's package cache costs, and find leftover download folders"
+
+[permissions.read]
+"/var/cache/pacman/pkg" = "find the leftover download folders by name (the packages there are public)"
+
+[permissions.write]
+"~/.cache/yay" = "remove yay's per-package build folders (completion.cache and vcs.json are kept)"
+
+[permissions.disk]
+read = "show the free space on / beside the caches"
+
+[permissions.process]
+pacman = "leave pacman's download folders alone while pacman runs"
+
+[permissions.notify]
+send = "say what was cleaned and how much space it freed"
+
+# pacman's cache, as root. No shell: each word is one argument.
+
+[[permissions.root]]
+name    = "keep-two"
+command = ["/usr/bin/paccache", "-rk2"]
+reason  = "keep the newest two versions of every installed package, remove the older ones"
+
+[[permissions.root]]
+name    = "uninstalled"
+command = ["/usr/bin/paccache", "-ruk0"]
+reason  = "remove every cached version of packages no longer installed"
+
+[[permissions.root]]
+name    = "download"
+command = ["/usr/bin/rm", "-rf", "--", "/var/cache/pacman/pkg/download-{dir}"]
+dir     = "name"
+reason  = "remove a folder an interrupted download left (download-...), which paccache ignores"
