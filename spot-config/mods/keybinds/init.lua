@@ -35,11 +35,13 @@ local function cut(s, w)
 end
 
 -- Any of the words in s, case ignored; a word written "=copy" must stand alone.
+-- (No %f frontier: gopher-lua reads it as a plain f.)
 local function any(s, words)
   s = s:lower()
+  local padded = " " .. s .. " "
   for _, w in ipairs(words) do
     if w:sub(1, 1) == "=" then
-      if s:find("%f[%w]" .. w:sub(2) .. "%f[%W]") then return true end
+      if padded:find("%W" .. w:sub(2) .. "%W") then return true end
     elseif s:find(w, 1, true) then
       return true
     end
@@ -91,8 +93,13 @@ local function hyprland(add)
   for _, b in ipairs(binds) do
     local desc = trim(b.description or "")
     if desc ~= "" then
+      -- CAPS and the lock modifiers (MOD2 is Num Lock) are not part of how a key is pressed.
+      local LOCKS = { CAPS = true, MOD2 = true, MOD3 = true, MOD5 = true }
       local parts = {}
-      for p in (b.keys or ""):gmatch("[^+]+") do parts[#parts + 1] = trim(p) end
+      for p in (b.keys or ""):gmatch("[^+]+") do
+        if not LOCKS[trim(p)] then parts[#parts + 1] = trim(p) end
+      end
+      if #parts == 0 then parts[1] = "" end
       local raw = parts[#parts] or ""
       if raw == "" and (b.keys or ""):match("%+ *%+$") then raw = "+" end
       parts[#parts] = KEYNAME[raw] or KEYCODE[raw] or raw
@@ -185,12 +192,19 @@ local function waybar(add)
   end
   -- In the order the file has them (a decoded object has none).
   local names, seen = {}, {}
-  for name in text:gmatch('\n%s*"([^"]+)"%s*:%s*{') do
+  for name in ("\n" .. text):gmatch('\n%s*"([^"]+)"%s*:%s*{') do
     if type(modules[name]) == "table" and not seen[name] then
       seen[name] = true
       names[#names + 1] = name
     end
   end
+  -- Any the line scan missed (a minified file), after them, by name.
+  local rest = {}
+  for name, cfg in pairs(modules) do
+    if type(cfg) == "table" and not seen[name] then rest[#rest + 1] = name end
+  end
+  table.sort(rest)
+  for _, name in ipairs(rest) do names[#names + 1] = name end
   for _, name in ipairs(names) do
     for _, c in ipairs(CLICKS) do
       local cmd = modules[name][c[1]]
@@ -201,14 +215,19 @@ end
 
 -- --- keybinds.conf and the apps ----------------------------------------------------
 
--- A scope of keybinds.conf shown only when its app is installed.
+-- A scope of keybinds.conf shown only when its app is installed. bin/arch-keybinds
+-- has the same programs in its NEEDS: change both.
 local NEEDS = { lazygit = "lazygit", lazydocker = "lazydocker", btop = "btop", zathura = "zathura", gdu = "gdu",
   ["Terminal (kitty)"] = "kitty" }
 
 local function apps()
-  local text = spot.read("~/.cache/arch-keybinds/apps.json")
+  local text, why = spot.read("~/.cache/arch-keybinds/apps.json")
   local ok, data = pcall(function() return spot.json.decode(text or "") end)
-  if not ok or type(data) ~= "table" then return nil end
+  if not ok or type(data) ~= "table" then
+    spot.log(text and "no app keys: the app key cache is not JSON; run arch-keybinds"
+      or ("no app keys: the app key cache could not be read (" .. tostring(why) .. "); run arch-keybinds"))
+    return nil
+  end
   return data
 end
 
@@ -290,7 +309,7 @@ local function build()
   table.sort(out, function(a, b)
     if a.scope ~= b.scope then return scopes[a.scope] < scopes[b.scope] end
     if a.scope == "Hyprland" then
-      if a.group ~= b.group then return gi[a.group] < gi[b.group] end
+      if a.group ~= b.group then return (gi[a.group] or 0) < (gi[b.group] or 0) end
       if a.sortkey ~= b.sortkey then return a.sortkey < b.sortkey end
     end
     return a.n < b.n

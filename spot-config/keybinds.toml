@@ -32,7 +32,7 @@ collapsed   = true     # start with every group folded: a short index, open what
 label       = "     KEYS                             WHAT IT DOES"
 placeholder = "Filter…  super+3 · ctrl+shift+c · alt+tab · yazi seek · nvim lsp"
 match       = "smart"
-run         = "spot get keybinds.rows | awk -F '\\t' '{ print $2 FS $1 }'"
+run         = "set -o pipefail; spot get keybinds.rows | awk -F '\\t' '{ print $2 FS $1 }'"
 height      = 640
 
 [submit]

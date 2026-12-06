@@ -115,7 +115,8 @@ if [[ -d "$REPO/systemd/user" ]]; then
   done
   systemctl --user daemon-reload 2>/dev/null || true
   mkdir -p "$HOME/.cache/arch-update-check"   # the updates spot mod's grant: must exist when it starts
-  mkdir -p "$HOME/.cache/arch-keybinds"       # the keybinds spot mod's grant, likewise
+  # The keybinds spot mod reads ~/.cache/arch-keybinds/apps.json: there before it starts.
+  mkdir -p "$HOME/.cache/arch-keybinds" && "$REPO/bin/arch-keybinds" >/dev/null 2>&1 || true
   for timer in arch-update-check.timer arch-battery-monitor.timer arch-keybinds-cache.timer; do
     systemctl --user enable --now "$timer" 2>/dev/null \
       && gray "  $timer enabled" \

@@ -9,4 +9,5 @@ read = "list Hyprland's key bindings: keys, description and dispatcher, never wh
 [permissions.read]
 "~/.config/waybar/modules.jsonc"      = "list the bar's clicks"
 "~/.config/arch-menu/keybinds.conf"   = "list the keys that cannot be read from an app (dialogs, lazygit, btop, ...)"
-"~/.cache/arch-keybinds"              = "list the installed apps' keys, which arch-keybinds --refresh reads from the apps and caches there"
+# The file, not its folder: a file replaced is followed, a folder re-created is not.
+"~/.cache/arch-keybinds/apps.json"    = "list the installed apps' keys, which arch-keybinds reads from the apps and caches there"

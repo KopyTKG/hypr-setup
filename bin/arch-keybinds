@@ -29,9 +29,10 @@ esac
 
 if [[ $mode == md ]]; then
   json=$(spot get keybinds.all --json --fresh) || { echo "arch-keybinds: the keybinds spot mod did not answer (spot mods allow keybinds)" >&2; exit 1; }
-  python3 -I - "$json" <<'PY'
+  # The JSON on stdin (it can pass an argument's 128 KiB), the script on fd 3.
+  printf '%s' "$json" | python3 -I /dev/fd/3 3<<'PY'
 import json, sys
-data = json.loads(sys.argv[1])
+data = json.load(sys.stdin)
 rows, conflicts = data.get("rows", []), data.get("conflicts", [])
 esc = lambda s: s.replace("|", "\\|")
 out = ["# Keybinds", "",
@@ -129,7 +130,7 @@ def humanize(cmd):
 
 def cached(name, make, sources):
     """JSON cache under ~/.cache/arch-keybinds: reused until older than 12 h or a source file changed."""
-    d = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "arch-keybinds")
+    d = CACHE
     path = os.path.join(d, name + ".json")
     newest = 0
     for src in sources:
@@ -152,6 +153,8 @@ def cached(name, make, sources):
     return data
 
 HOME = os.path.expanduser("~")
+# Where the mod reads it (its grant): ~/.cache, whatever XDG_CACHE_HOME says.
+CACHE = os.path.join(HOME, ".cache", "arch-keybinds")
 def fish_rows():
     out = []
     for line in run(["fish", "-c", "bind"]).splitlines():
@@ -271,16 +274,19 @@ PROVIDERS = [
 ]
 
 # The apps keybinds.conf has a scope for: the mod shows a scope only when its app is here.
+# The keybinds mod's NEEDS has the same programs: change both.
 NEEDS = ["lazygit", "lazydocker", "btop", "zathura", "gdu", "kitty"]
-d = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "arch-keybinds")
+d = CACHE
 scopes = []
 for scope, binary, fn, srcs in PROVIDERS:
     if have(binary):
         scopes.append({"scope": scope, "rows": cached(re.sub(r"\W+", "_", scope.lower()), fn, srcs)})
 data = {"installed": [n for n in NEEDS if have(n)], "scopes": scopes}
 os.makedirs(d, exist_ok=True)
-tmp = os.path.join(d, ".apps.json.new")
-with open(tmp, "w") as f:
+import tempfile
+fd, tmp = tempfile.mkstemp(dir=d, prefix=".apps.", suffix=".json")   # two runs never share one
+with os.fdopen(fd, "w") as f:
     json.dump(data, f)
+os.chmod(tmp, 0o644)
 os.replace(tmp, os.path.join(d, "apps.json"))
 PY
