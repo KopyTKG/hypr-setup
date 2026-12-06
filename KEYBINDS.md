@@ -494,11 +494,6 @@ arch-keybinds --md > ~/Projects/hypr-setup/KEYBINDS.md
 
 | Keys | What it does |
 |------|--------------|
-| `A / D / L` | arch-firewall-tui: allow / deny / limit a port |
-| `X` | arch-firewall-tui: delete the selected rule |
-| `E` | arch-firewall-tui: enable / disable the firewall |
-| `SHIFT + R / R` | arch-firewall-tui: reset all rules / refresh |
-| `? / Q` | arch-firewall-tui: details / quit |
 | `TAB` | fzf pickers (install / remove): mark several, ENTER confirms |
 | `SPACE` | gum menus: toggle an entry in a multi-select, ENTER confirms |
 | `D` | gdu (System → Disk): delete the selected file or folder |

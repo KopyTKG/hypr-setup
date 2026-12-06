@@ -1,6 +1,6 @@
 #!/bin/bash
 # arch-firewall — manage UFW from spot dialogs: a searchable rules table plus
-# add / delete / enable / reload / reset. (The old fzf TUI is arch-firewall-tui.)
+# add / delete / enable / reload / reset.
 #
 #   arch-firewall            open the rules table
 #   arch-firewall rules      print the table (header + rows) and exit
