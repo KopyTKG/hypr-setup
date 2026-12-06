@@ -1,4 +1,4 @@
-# Display settings (Menu > Display > Monitors, SUPER+SHIFT+P), needs spot >= 0.14.3
+# Display settings (Menu > Display > Monitors, SUPER+SHIFT+P), needs spot >= 0.16.0
 # and the display mod (spot mods allow display). A grid of tiles: the layout, a
 # monitor's resolution, scale, rotation and adaptive sync, night light, reset.
 #
@@ -22,6 +22,7 @@ toggle   = true
 [menu]
 height  = 420
 columns = 4
+search  = false   # a dozen tiles: no box until you type (typing still searches; spot >= 0.16.0)
 
 [page.main]
 title = "Display"
