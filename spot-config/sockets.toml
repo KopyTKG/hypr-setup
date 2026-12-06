@@ -1,31 +1,81 @@
-# Sockets — searchable table of every TCP/UDP socket (arch-sockets).
+# Sockets — a searchable table of every TCP/UDP socket (needs spot >= 0.14.0).
 #
-#   arch-sockets              all sockets
-#   arch-sockets --listening  only what is listening / bound
+#   spot ~/.config/spot/sockets.toml                    every socket (waybar click)
+#   spot --page listening ~/.config/spot/sockets.toml   what is listening or bound
+#                                                       (waybar right-click)
 #
 # Smart matching: every word you type has to match the row, so "tcp listen 22",
 # "ssh estab" or "docker" all work. Enter copies the row's local address.
 #
-# The list's label is the column header. It must equal `arch-sockets header`
-# (same fixed column widths); the table is monospace (spot.css sets the family).
-# SPOT_TITLE (counts) is supplied by the script.
+# The rows are `ss` as you run it, turned into columns by the `ss` parser mod
+# (spot mods allow ss): proto, state, local, peer, process. ss names the process
+# of your own sockets only; "Root mode" names every one: the `sockets` mod runs
+# `ss -H -tunap` as root after spot's password popup (spot mods allow sockets)
+# and keeps what it printed for a minute, which the root page reads.
 
 anchor   = "center"
 width    = 960
 style    = "spot.css"
 keyboard = "exclusive"
+toggle   = true
+title    = "Sockets"
 
 [opacity]
 outside = 100
 
-[[items]]
-type        = "list"
-id          = "row"
-label       = " PROTO STATE       LOCAL                        PEER                         PROCESS"
+[menu]
 placeholder = "Filter…  tcp listen 22 · ssh estab · docker"
-match       = "smart"
-stdin       = true
 height      = 520
 
-[submit]
-stdout = "{row}"
+[page.main]
+title = "Sockets · PROTO STATE LOCAL PEER PROCESS"
+run   = "ss -H -tunap"
+parse = "ss"
+exec  = 'wl-copy -- "$SPOT_VALUE" && notify-send -u low -a spot -- "Copied $SPOT_VALUE" "$SPOT_LABEL"'
+
+[[page.main.entry]]
+label = "  Listening only"
+page  = "listening"
+
+[[page.main.entry]]
+label = "  Root mode: show every process…"
+page  = "root"
+
+[page.listening]
+title = "Sockets · listening"
+run   = "ss -H -tulnp"
+parse = "ss"
+exec  = 'wl-copy -- "$SPOT_VALUE" && notify-send -u low -a spot -- "Copied $SPOT_VALUE" "$SPOT_LABEL"'
+
+[[page.listening.entry]]
+label = "  Root mode: show every process…"
+page  = "root"
+
+# Root mode: ask the sockets mod to run ss as root (spot's password popup comes
+# up), then wait until it has what that run printed. sockets.root_ss is rows:
+# the first "<id> <state>" (running, done, failed or expired), then ss's lines.
+# An older id means the mod was restarted and lost this run.
+[page.root]
+title   = "Sockets · root"
+timeout = 60000
+parse   = "ss"
+exec    = 'wl-copy -- "$SPOT_VALUE" && notify-send -u low -a spot -- "Copied $SPOT_VALUE" "$SPOT_LABEL"'
+run     = '''
+# A run that ended less than a minute ago (the mod forgets one after that) is
+# shown again rather than asking for the password again.
+out=$(spot get --fresh sockets.root_ss 2>/dev/null)
+read -r _ state _ <<<"${out%%$'\t'*}"
+[[ $state == done ]] && { tail -n +2 <<<"$out" | cut -f1; exit 0; }
+id=$(spot call sockets.root) || { echo "the sockets mod is not running: spot mods allow sockets" >&2; exit 1; }
+while :; do
+  out=$(spot get --fresh sockets.root_ss) || exit 1
+  read -r got state _ <<<"${out%%$'\t'*}"
+  [[ $got =~ ^[0-9]+$ ]] && (( got >= id )) || { echo "the sockets mod was restarted: try again" >&2; exit 1; }
+  if (( got == id )) && [[ $state != running ]]; then
+    [[ $state == done ]] || { echo "cancelled, or a wrong password" >&2; exit 1; }
+    tail -n +2 <<<"$out" | cut -f1
+    exit 0
+  fi
+  sleep 0.1
+done
+'''

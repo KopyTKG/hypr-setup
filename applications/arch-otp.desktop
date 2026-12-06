@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nextcloud OTP Manager
+Comment=The extension's popup as its own window, for use over the webapps (SUPER+ALT+O; spot call desktop.passwords otp)
+Exec=/usr/bin/chromium --app=chrome-extension://ljbdflkioncfbcncbnijleofalpakhlf/popup.html
+Icon=dialog-password
+Terminal=false
+NoDisplay=true
+StartupNotify=false

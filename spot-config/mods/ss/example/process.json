@@ -1,0 +1,6 @@
+[
+  {"label": "tcp   LISTEN     0.0.0.0:22                  0.0.0.0:*                   sshd(812)", "key": "0.0.0.0:22", "proto": "tcp", "state_name": "LISTEN", "peer": "0.0.0.0:*", "process": "sshd(812)"},
+  {"label": "udp   UNCONN     0.0.0.0:5353                0.0.0.0:*                   -", "key": "0.0.0.0:5353", "proto": "udp", "state_name": "UNCONN", "peer": "0.0.0.0:*", "process": ""},
+  {"label": "tcp   ESTAB      192.0.2.10:51234            192.0.2.80:443              firefox(4242)", "key": "192.0.2.10:51234", "proto": "tcp", "state_name": "ESTAB", "peer": "192.0.2.80:443", "process": "firefox(4242)"},
+  {"label": "tcp   TIME-WAIT  192.0.2.10:51200            192.0.2.80:443              -", "key": "192.0.2.10:51200", "proto": "tcp", "state_name": "TIME-WAIT", "peer": "192.0.2.80:443", "process": ""}
+]

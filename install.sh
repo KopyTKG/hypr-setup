@@ -250,4 +250,5 @@ mods_notice() {
   for name in "${waiting[@]}"; do red "      spot mods allow $name"; done
   red "      then restart waybar. 'spot mods' shows their state."
 }
+mkdir -p "$HOME/.local/state/hypr-display"   # the display spot mod's grant: must exist when it starts
 mods_notice

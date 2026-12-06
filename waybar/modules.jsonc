@@ -93,8 +93,8 @@
   },
   "custom/sockets": {
     "exec": "spot watch --waybar sockets.count",
-    "on-click": "arch-sockets",
-    "on-click-right": "arch-sockets --listening",
+    "on-click": "spot ~/.config/spot/sockets.toml",
+    "on-click-right": "spot --page listening ~/.config/spot/sockets.toml",
     "return-type": "json"
   },
   "custom/firewall": {

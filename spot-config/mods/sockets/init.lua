@@ -2,7 +2,8 @@
 -- sockets.listening  only what is listening or bound
 -- sockets.count      for a bar: the total, with a breakdown
 --
--- Root mode, for arch-sockets (a password popup each time):
+-- Root mode, for the root page of spot-config/sockets.toml (a password popup
+-- each time):
 --   spot call sockets.root   runs `ss -H -tunap` as root; returns its id
 --   sockets.root_ss          rows: the first is "<id> <state>" (running, done or
 --                            failed), then, once done, one row per line ss printed.

@@ -131,8 +131,7 @@ heading = "Settings"
 
 [[page.display.entry]]
 label    = "󰍹  Monitors"
-exec     = "arch-display"
-back     = true
+dialog   = "display.toml"
 keywords = "screen resolution scale"
 
 [[page.display.entry]]
@@ -160,8 +159,7 @@ keywords = "ufw rules ports"
 
 [[page.system.entry]]
 label    = "  Sockets"
-exec     = "arch-sockets"
-back     = true
+dialog   = "sockets.toml"
 keywords = "ports listening connections"
 
 [[page.system.entry]]

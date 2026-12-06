@@ -1,0 +1,21 @@
+type        = "provider"
+api         = 1
+version     = "1.0.0"
+description = "The monitors: extend (on any side), mirror, laptop or external only, each monitor's resolution, scale, rotation and adaptive sync; the layout kept for Hyprland to read at start"
+
+[permissions.hyprland]
+read    = "know the monitors, their modes, scales and places"
+monitor = "lay the monitors out and set their resolution, scale, rotation and adaptive sync"
+look    = "Reset: reload Hyprland's own config, which puts back monitors.lua's rules"
+
+# Hyprland's monitors.lua reads this file at start and on every reload, as data
+# (a monitor, its mode, place, scale, rotation, sync and mirror a line), never as
+# code. The folder is made by install.sh.
+[permissions.write]
+"~/.local/state/hypr-display" = "keep the layout, for Hyprland to put back at start"
+
+[permissions.read]
+"~/.local/state/hypr-display" = "remember each monitor's adaptive sync, which Hyprland does not report"
+
+[permissions.notify]
+send = "say what changed, or why it could not"

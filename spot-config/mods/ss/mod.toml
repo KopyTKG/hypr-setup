@@ -1,8 +1,8 @@
 type        = "parser"
 api         = 1
-version     = "1.1.1"
+version     = "1.2.0"
 description = "Sockets from ss"
-input       = "output of `ss -H -tuna`"
+input       = "output of `ss -H -tuna`, or `ss -H -tunap` (then with the process)"
 
 [returns]
 label      = "string" # one line for a list
@@ -10,3 +10,4 @@ key        = "string" # the local address
 proto      = "string" # tcp, udp, ...
 state_name = "string" # LISTEN, ESTAB, UNCONN, ...  (`state` is a switch in rows)
 peer       = "string"
+process    = "string" # "sshd(1234)" with ss -p; "" when it names none

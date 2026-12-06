@@ -10,8 +10,8 @@ ss = "list the sockets"
 [permissions.netlink]
 diag = "ss asks the kernel for the sockets"
 
-# arch-sockets' root mode: the process of every socket, which ss -p shows only
-# as root. What it prints is handed to this mod and on to arch-sockets.
+# Root mode of spot-config/sockets.toml: the process of every socket, which ss -p
+# shows only as root. What it prints is handed to this mod and on to that page.
 [[permissions.root]]
 name    = "ss"
 command = ["/usr/bin/ss", "-H", "-tunap"]
