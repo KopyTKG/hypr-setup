@@ -1,14 +1,19 @@
 type        = "provider"
 api         = 1
-version     = "1.1.0"
-description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, a window's transparency, closing every window, idle lock, bar, silencing notifications, the audio output, the keyboard light) for keybinds, the quick menu and waybar"
+version     = "1.2.0"
+description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, a window's transparency, closing every window, opening or focusing apps, idle lock, bar, silencing notifications, the audio output, the keyboard light) for keybinds, the quick menu and waybar"
 
 [permissions.hyprland]
-read    = "know the gaps, the monitors, the touchpad and the windows, to toggle them and to close every window"
+read    = "know the gaps, the monitors, the touchpad and the windows, to toggle them, to close every window and to find an app's window"
 look    = "toggle the gaps, the workspace layout and the night light"
 monitor = "cycle a monitor's scaling and turn the laptop display on or off"
-window  = "pop the active window out (float, size, centre and pin it), make it transparent or not, close every window"
+window  = "pop the active window out (float, size, centre and pin it), make it transparent or not, close every window (and go to workspace 1), focus an app's window"
 input   = "turn the touchpad on or off"
+
+[permissions.app]
+"com.spotify.Client.desktop"      = "start Spotify on SUPER+M when it is not open"
+"com.discordapp.Discord.desktop"  = "start Discord on SUPER+D when it is not open"
+"org.mozilla.thunderbird.desktop" = "start Thunderbird on SUPER+E when it is not open"
 
 [permissions.service]
 "hypridle.service"   = "turn locking on idle on or off"
