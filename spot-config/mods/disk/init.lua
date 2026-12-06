@@ -7,7 +7,7 @@
 -- What holds nothing worth showing is left out: the small tmpfs of /run,
 -- /dev and the firmware's variables.
 
-local SKIP = { devtmpfs = true, efivarfs = true, ramfs = true, squashfs = true }
+local SKIP = { devtmpfs = true, efivarfs = true, ramfs = true, squashfs = true, overlay = true }
 
 -- 1536 -> "1.5 KiB", as df -h counts.
 local function human(n)
@@ -43,9 +43,13 @@ spot.on("filesystems", function()
   local rows = {}
   for _, id in ipairs(order) do
     local f = groups[id].first
-    local pct = f.size > 0 and math.floor(f.used * 100 / f.size + 0.5) or 0
-    rows[#rows + 1] = { heading = true, label = ("%s  %s · %s used of %s (%d%%) · %s free"):format(
-      f.device, f.type, human(f.used), human(f.size), pct, human(f.free)) }
+    -- As df: what is used of what you may use, rounded up.
+    local room = f.used + f.free
+    local pct = room > 0 and math.ceil(f.used * 100 / room) or 0
+    -- A device that is no path (tmpfs, a server's share) says no more than its type.
+    local what = f.device:sub(1, 1) == "/" and (f.device .. "  " .. f.type) or f.type
+    rows[#rows + 1] = { heading = true, label = ("%s · %s used of %s (%d%%) · %s free"):format(
+      what, human(f.used), human(f.size), pct, human(f.free)) }
     for _, m in ipairs(groups[id].mounts) do
       rows[#rows + 1] = { label = "  " .. m, key = m }
     end

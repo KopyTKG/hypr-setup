@@ -80,7 +80,8 @@ keywords = "yay pacman free space"
 title   = "Biggest folders in ~"
 timeout = 30000
 run     = '''
+command -v dust >/dev/null || { echo "dust is not installed:  sudo pacman -S dust" >&2; exit 1; }
 set -o pipefail
-dust -j -x -d 1 -n 16 -P "$HOME" 2>/dev/null | jq -r --arg h "$HOME" '.children[] | "\(.size)\t\(.name | sub("^" + $h; "~"))\t\(.name)" | split("\t") | "\(.[0] + (" " * ([8 - (.[0] | length), 1] | max)))\(.[1])\t\(.[2])"'
+dust -j -x -d 1 -n 16 -P "$HOME" | jq -r --arg h "$HOME" '.children[] | select(.name | test("[\\t\\n]") | not) | .size as $s | (.name | if startswith($h + "/") then "~" + .[($h | length):] else . end) as $l | "\($s)\(" " * ([8 - ($s | length), 1] | max))\($l)\t\(.name)"'
 '''
 exec    = 'arch-floatterm arch-installer gdu --no-cross -- "$SPOT_VALUE"'

@@ -67,7 +67,7 @@ PACMAN_PKGS=(
   # fish helpers: frecency cd, per-project env, searchable history
   zoxide direnv atuin
   # disk usage: gdu = the explorer, dust = the biggest folders (System -> Disk, spot-config/disk.toml)
-  gdu duf
+  gdu dust
   # fish is the login shell (config in fish/); bash kept as fallback
   fish bash-completion
   # tray TUIs (bluetui/impala/wiremix/jolt moved out of AUR — they're in extra now)

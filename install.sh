@@ -253,4 +253,5 @@ mods_notice() {
   red "      then restart waybar. 'spot mods' shows their state."
 }
 mkdir -p "$HOME/.local/state/hypr-display"   # the display spot mod's grant: must exist when it starts
+mkdir -p "$HOME/.cache/yay"                  # the cache spot mod's grants: must exist when it starts
 mods_notice
