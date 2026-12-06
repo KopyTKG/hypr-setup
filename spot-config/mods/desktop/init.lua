@@ -14,6 +14,9 @@
 --   spot call desktop.closeall                   close every window, and go to workspace 1
 --   spot call desktop.open <app>                 focus the app if it is open, else start it
 --                                                (spotify, discord, thunderbird: APPS below)
+--   spot call desktop.passwords [otp]            the Nextcloud passwords (or OTP) extension's
+--                                                popup as a window: closed if it is open, else
+--                                                started (applications/arch-*.desktop)
 --   spot call desktop.silence [on|off]           silence notifications (mako's do-not-disturb)
 --   spot call desktop.audio [next|prev]          the next audio output
 --   spot call desktop.kbd up|down|cycle|off      the keyboard light
@@ -240,6 +243,29 @@ local function hasword(s, word)
   end
 end
 
+-- The password extensions' popups (bin/ had arch-passwords): Chromium names
+-- an app window after its page, so the class says which popup it is.
+local POPUPS = {
+  passwords = { class = "chrome-mhajlicjhgoofheldnmollgbgjheenbi__html_popup.html-Default", entry = "arch-passwords.desktop" },
+  otp       = { class = "chrome-ljbdflkioncfbcncbnijleofalpakhlf__popup.html-Default",      entry = "arch-otp.desktop" },
+}
+
+-- Press the key again to close it: webapps have no toolbar to click it away.
+local function passwords(which)
+  local p = POPUPS[which == nil and "passwords" or which]
+  if not p then error("passwords: passwords or otp, not " .. tostring(which)) end
+  local closed = false
+  for _, w in ipairs(act("hyprland.read.clients")) do
+    if w.class == p.class then
+      act("hyprland.window.close", { window = w.address })
+      closed = true
+    end
+  end
+  if closed then return "closed" end
+  act("app.launch", { app = p.entry })
+  return "started"
+end
+
 local function open(name)
   local app = APPS[name]
   if not app then error("open: no app " .. tostring(name)) end
@@ -327,6 +353,7 @@ spot.on("pop", function() return pop() end)
 spot.on("opaque", function() return opaque() end)
 spot.on("closeall", function() return closeall() end)
 spot.on("open", function(a) return open(a[1]) end)
+spot.on("passwords", function(a) return passwords(a[1] ~= "" and a[1] or nil) end)
 spot.on("silence", function(a) return silence(wanted(a)) end)
 spot.on("audio", function(a) return audio(a[1]) end)
 spot.on("kbd", function(a) return kbd(a[1]) end)

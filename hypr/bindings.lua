@@ -67,15 +67,16 @@ bind(
   "Discord"
 )
 
--- Password extensions as floating windows over any webapp (see bin/arch-passwords)
+-- Password extensions as floating windows over any webapp; again to close
+-- (the desktop mod's passwords, applications/arch-passwords.desktop and arch-otp.desktop)
 bind(
   "SUPER + ALT + P",
-  exec "arch-passwords",
+  exec "spot call desktop.passwords",
   "Passwords (Nextcloud extension popup)"
 )
 bind(
   "SUPER + ALT + O",
-  exec "arch-passwords otp",
+  exec "spot call desktop.passwords otp",
   "One-time codes (Nextcloud OTP popup)"
 )
 
