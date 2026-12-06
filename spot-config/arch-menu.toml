@@ -9,9 +9,20 @@
 #   spot mods allow ssh-hosts
 #   spot mods allow ssh-groups
 # ssh-hosts needs its own approval, although ssh-groups uses it.
+#
+# Layout, for every page:
+#   - a handful of equal actions (Menu, Capture, Reload, Docs, Webapps, Links): tiles,
+#     `columns = 3` (2 for two entries); a tiled page has no headings
+#   - long or mixed pages (Display, System, Packages, Config): a list in sections, each
+#     with a `heading`; a page's main action may come first, above them (Update)
+#   - rows from your files (Bookmarks, Remote, Hosts), and a page of one entry (Work):
+#     a plain list
+#   - an icon per thing, the same on every page and in quick.toml (Hyprland ,
+#     Waybar , Hypridle , Hyprlock , Nightlight , wallpaper ); what comes in
+#     pairs (Install / Remove dev tools) shares one
 
 anchor   = "center"
-width    = 320
+width    = 400   # three tiles a row, wide enough for a 12-letter label (so no page widens it)
 style    = "spot.css"
 keyboard = "exclusive"
 toggle   = true
@@ -27,9 +38,10 @@ terminal    = "uwsm-app -- xdg-terminal-exec"
 
 [page.main]
 title = "Menu"
+columns = 3
 
 [[page.main.entry]]
-label = "  Apps"
+label = "  Apps"
 dialog = "launcher.toml"
 keywords = "launcher run program"
 
@@ -77,6 +89,7 @@ keywords = "shutdown reboot restart logout suspend lock"
 
 [page.capture]
 title = "Capture"
+columns = 3
 
 [[page.capture.entry]]
 label    = "  Region"
@@ -94,7 +107,7 @@ exec     = "hyprshot -m output"
 keywords = "screenshot screen monitor"
 
 [[page.capture.entry]]
-label    = "  Color Picker"
+label    = "  Color Picker"
 exec     = "pkill hyprpicker || hyprpicker -a"
 keywords = "colour pipette hex"
 
@@ -111,7 +124,7 @@ title = "Display"
 heading = "Switches"
 
 [[page.display.entry]]
-label     = "  Nightlight"
+label     = "  Nightlight"
 state     = "~/.config/spot/quick.sh state nightlight"
 on_change = "~/.config/spot/quick.sh set nightlight {value}"
 on        = "on"
@@ -135,13 +148,13 @@ dialog   = "display.toml"
 keywords = "screen resolution scale"
 
 [[page.display.entry]]
-label    = "󰍹  Wallpaper"
+label    = "  Wallpaper"
 exec     = "arch-wallpaper pick"
 back     = true
 keywords = "background"
 
 [[page.display.entry]]
-label    = "  Nightlight temperature"
+label    = "  Nightlight temperature"
 dialog   = "nightlight.toml"
 keywords = "kelvin"
 
@@ -207,7 +220,7 @@ keywords = "upgrade"
 heading = "Install"
 
 [[page.packages.entry]]
-label    = "  Install packages"
+label    = "  Install packages"
 dialog   = "pkg.toml"
 keywords = "search add apps pacman aur"
 
@@ -232,7 +245,7 @@ keywords = "kernel lts zen hardened realtime"
 heading = "Remove"
 
 [[page.packages.entry]]
-label    = "  Remove packages"
+label    = "  Remove packages"
 exec     = "~/.config/spot/pkg.sh remove"
 back     = true
 keywords = "uninstall delete"
@@ -269,28 +282,32 @@ page  = "webapps"
 
 [page.webapps]
 title = "Webapps"
+columns = 3
 
 [[page.webapps.entry]]
-label = "  Install"
+label = "  Install"
 exec = "arch-floatterm arch-installer arch-webapp-install"
 
 [[page.webapps.entry]]
-label = "  Edit"
+label = "  Edit"
 exec = "arch-floatterm arch-installer arch-webapp-edit"
 
 [[page.webapps.entry]]
-label = "  Remove"
+label = "  Remove"
 exec = "arch-floatterm arch-installer arch-webapp-remove"
 
 [page.config]
 title = "Config"
 
 [[page.config.entry]]
-label = "  Hyprland"
+heading = "Edit"
+
+[[page.config.entry]]
+label = "  Hyprland"
 terminal = "nvim ~/.config/hypr/hyprland.lua"
 
 [[page.config.entry]]
-label = "  Bindings"
+label = "  Bindings"
 terminal = "nvim ~/.config/hypr/bindings.lua"
 
 [[page.config.entry]]
@@ -298,12 +315,15 @@ label = "  Waybar"
 terminal = "nvim ~/.config/waybar/config.jsonc"
 
 [[page.config.entry]]
-label = "  Hypridle"
+label = "  Hypridle"
 terminal = "nvim ~/.config/hypr/hypridle.conf"
 
 [[page.config.entry]]
-label = "  Hyprlock"
+label = "  Hyprlock"
 terminal = "nvim ~/.config/hypr/hyprlock.conf"
+
+[[page.config.entry]]
+heading = "Desktop"
 
 [[page.config.entry]]
 label = "  Keybinds"
@@ -315,31 +335,33 @@ page = "reload"
 
 [page.reload]
 title = "Reload"
+columns = 3
 # Hyprland, the bar and the idle lock are spot's own actions (waybar and
 # hypridle are user services); mako and the wallpaper are their own commands.
 
 [[page.reload.entry]]
-label = "  Hyprland"
+label = "  Hyprland"
 action = { do = "hyprland.reload" }
 
 [[page.reload.entry]]
-label = "  Waybar"
+label = "  Waybar"
 action = { do = "service.restart", unit = "waybar.service" }
 
 [[page.reload.entry]]
-label = "  Mako"
+label = "  Mako"
 exec = "makoctl reload"
 
 [[page.reload.entry]]
-label = "  Hypridle"
+label = "  Hypridle"
 action = { do = "service.restart", unit = "hypridle.service" }
 
 [[page.reload.entry]]
-label = "  Wallpaper"
+label = "  Wallpaper"
 exec = "arch-wallpaper restart"
 
 [page.links]
 title = "Links"
+columns = 2
 
 [[page.links.entry]]
 label = "  Bookmarks"
@@ -351,21 +373,22 @@ page = "docs"
 
 [page.docs]
 title = "Docs"
+columns = 3
 
 [[page.docs.entry]]
-label = "  Arch Wiki"
+label = "  Arch Wiki"
 exec = "uwsm-app -- chromium https://wiki.archlinux.org/title/Main_page"
 
 [[page.docs.entry]]
-label = "  Hyprland Wiki"
+label = "  Hyprland Wiki"
 exec = "uwsm-app -- chromium https://wiki.hypr.land/"
 
 [[page.docs.entry]]
-label = "  Waybar Wiki"
+label = "  Waybar Wiki"
 exec = "uwsm-app -- chromium https://github.com/Alexays/Waybar/wiki"
 
 [[page.docs.entry]]
-label = "  Spot"
+label = "  Spot"
 exec = "uwsm-app -- chromium https://github.com/KopyTKG/spot/tree/main/docs"
 
 [[page.docs.entry]]
@@ -392,7 +415,7 @@ parse = "ssh-groups"
 then  = "remote-hosts"
 
 [[page.remote.entry]]
-label    = "  Custom..."
+label    = "  Custom…"
 dialog   = "remote-custom.toml"
 
 [page.remote-hosts]
