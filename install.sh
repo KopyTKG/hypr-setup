@@ -107,15 +107,17 @@ if systemctl --user list-unit-files gcr-ssh-agent.socket >/dev/null 2>&1; then
     || gray "  gcr-ssh-agent.socket: already enabled or failed (check 'systemctl --user status gcr-ssh-agent.socket')"
 fi
 
-# Update-check timer (feeds waybar's custom/updates module): link the units,
-# reload, and enable the timer so it fires on boot + every 30 min.
+# Timers: the update check (feeds waybar's custom/updates module), the battery
+# monitor, and the keybinds table's app keys. Link the units, reload, enable.
 if [[ -d "$REPO/systemd/user" ]]; then
   for unit in "$REPO/systemd/user"/*; do
     link_to "$unit" "$HOME/.config/systemd/user/$(basename "$unit")"
   done
   systemctl --user daemon-reload 2>/dev/null || true
   mkdir -p "$HOME/.cache/arch-update-check"   # the updates spot mod's grant: must exist when it starts
-  for timer in arch-update-check.timer arch-battery-monitor.timer; do
+  # The keybinds spot mod reads ~/.cache/arch-keybinds/apps.json: there before it starts.
+  mkdir -p "$HOME/.cache/arch-keybinds" && "$REPO/bin/arch-keybinds" >/dev/null 2>&1 || true
+  for timer in arch-update-check.timer arch-battery-monitor.timer arch-keybinds-cache.timer; do
     systemctl --user enable --now "$timer" 2>/dev/null \
       && gray "  $timer enabled" \
       || gray "  $timer: enable failed (check 'systemctl --user status $timer')"

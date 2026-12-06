@@ -9,7 +9,7 @@ local function bind(keys, action, desc)
 end
 
 -- Keybinds
-bind("SUPER + F1", exec "arch-keybinds", "Keybinds")
+bind("SUPER + F1", exec "spot ~/.config/spot/keybinds.toml", "Keybinds")
 
 bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
 bind("SUPER + SHIFT + P", exec "spot ~/.config/spot/display.toml", "Display settings")

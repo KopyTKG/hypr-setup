@@ -1,16 +1,20 @@
-# Keybinds — every keybind in the setup (arch-keybinds, SUPER+F1, Menu → Keybinds),
-# as a COLLAPSIBLE list: one folded group per scope (Hyprland · Apps, Yazi, fish,
-# kitty, nvim, mpv, waybar clicks, ...). Enter, click or Left/Right on a group header
-# folds / unfolds it; typing searches every group at once, folded or not, and the group
-# name counts as part of the row: "yazi seek", "fish ctrl r", "nvim lsp". You can also
-# search by the key combination itself, typed any way: "super+3", "super 3", "ctrl+shift+c"
-# (the dialog shows keys as SUPER+3 so that all of those match).
-# Needs spot >= 0.5.0 (collapsible lists). Enter on a row just closes the dialog.
+# Keybinds — every keybind in the setup (SUPER+F1, Menu → Keybinds), as a COLLAPSIBLE
+# list: one folded group per scope (Hyprland · Apps, Yazi, fish, kitty, nvim, mpv, waybar
+# clicks, ...). Enter, click or Left/Right on a group header folds / unfolds it; typing
+# searches every group at once, folded or not, and the group name counts as part of the
+# row: "yazi seek", "fish ctrl r", "nvim lsp". You can also search by the key combination
+# itself, typed any way: "super+3", "super 3", "ctrl+shift+c" (rows show keys as SUPER+3
+# so that all of those match). Enter on a row just closes the dialog.
 #
-# The list's label is the column header. It must equal `arch-keybinds header` (it is
-# indented like the rows of a group); the table is monospace (spot.css sets the family).
-# SPOT_TITLE (the count) is supplied by the script.
+# The rows are the keybinds spot mod's (spot mods allow keybinds): Hyprland's binds, the
+# waybar clicks and arch-menu/keybinds.conf it reads itself, the installed apps' keys
+# from what arch-keybinds caches hourly (arch-keybinds-cache.timer). spot get prints rows
+# as LABEL<TAB>GROUP; the list wants GROUP<TAB>ROW.
+#
+# The list's label is the column header: the keys column is 32 wide (KW in the mod), and
+# the table is monospace (spot.css sets the family).
 
+title    = "Keybinds"
 anchor   = "center"
 width    = 1180
 style    = "spot.css"
@@ -28,7 +32,7 @@ collapsed   = true     # start with every group folded: a short index, open what
 label       = "     KEYS                             WHAT IT DOES"
 placeholder = "Filter…  super+3 · ctrl+shift+c · alt+tab · yazi seek · nvim lsp"
 match       = "smart"
-stdin       = true
+run         = "set -o pipefail; spot get keybinds.rows | awk -F '\\t' '{ print $2 FS $1 }'"
 height      = 640
 
 [submit]
