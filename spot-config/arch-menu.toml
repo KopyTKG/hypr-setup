@@ -151,7 +151,7 @@ back     = true
 keywords = "background"
 
 [[page.display.entry]]
-label    = "  Nightlight temperature"
+label    = "  Nightlight temperature"
 dialog   = "nightlight.toml"
 keywords = "kelvin"
 
@@ -212,10 +212,22 @@ exec     = "arch-floatterm arch-jolt jolt"
 keywords = "jolt power"
 
 [[page.system.entry]]
+label    = "  Temperatures"
+page     = "temps"
+keywords = "sensors heat hot cpu gpu nvme thermal"
+
+[[page.system.entry]]
 label    = "  Info"
 terminal = "fastfetch"
 hold     = true
 keywords = "fastfetch hardware"
+
+[page.temps]
+title = "Temperatures"
+# Every sensor, from the temps mod (spot mods allow temps): F5 reads them again.
+# Picking one opens btop, which follows them as they change.
+from  = "temps.rows"
+exec  = "arch-floatterm arch-btop btop"
 
 [page.packages]
 title = "Packages"
