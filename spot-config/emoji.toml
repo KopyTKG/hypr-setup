@@ -1,8 +1,13 @@
-# Emoji picker (arch-emoji, SUPER+CTRL+E): a collapsible list, one group per Unicode
-# category. Type to search every group at once ("grin", "heart eyes", "flag cz") or by
-# the chat shortcode Discord / Slack use (":rofl:", ":joy:", ":+1:", ":sob:");
-# Enter on an emoji copies and pastes it; Enter or Left/Right on a group header
-# folds it. Needs spot >= 0.5.0 (collapsible lists).
+# Emoji picker (SUPER+CTRL+E): a collapsible list, one group per Unicode category.
+# Type to search every group at once ("grin", "heart eyes", "flag cz"); Enter on an
+# emoji copies it and pastes it into the window you came from (Shift+Insert); Enter
+# or Left/Right on a group header folds it.
+#
+#   spot ~/.config/spot/emoji.toml
+#
+# The rows are Unicode's list (/usr/share/unicode/emoji/emoji-test.txt, package
+# unicode-emoji), fully-qualified forms only, as GROUP<TAB>EMOJI  name. Was
+# bin/arch-emoji (which also added python-emoji's chat shortcodes when installed).
 
 title    = ""
 anchor   = "center"
@@ -23,9 +28,23 @@ id          = "emoji"
 collapsible = true
 collapsed   = true
 match       = "smart"
-stdin       = true
+run         = '''
+f=/usr/share/unicode/emoji/emoji-test.txt
+[ -r "$f" ] || { notify-send -u critical -a spot "Emoji picker" "No emoji data. Install it:  sudo pacman -S unicode-emoji"; exit 0; }
+awk '/^# group: / { g = substr($0, 10); next }
+  /; fully-qualified/ && g != "Component" { sub(/^[^#]*# /, ""); e = $1; $1 = ""; $2 = ""; sub(/^ +/, ""); printf "%s\t%s  %s\n", g, e, $0 }' "$f"
+'''
 height      = 440
-placeholder = "Search emoji…  grin · :rofl: · :joy: · :+1: · flag cz"
+placeholder = "Search emoji…  grin · heart eyes · thumbs up · flag cz"
 
+# The row is "EMOJI  name": the emoji is its first word. The dialog has closed
+# when this runs, and the focus is back where you came from: paste there.
 [submit]
-stdout = "{emoji}"
+exec  = '''
+e=${SPOT_VALUE_EMOJI%% *}
+[ -n "$e" ] || exit 0
+printf '%s' "$e" | wl-copy || exit
+sleep 0.15
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" })' >/dev/null 2>&1
+'''
+spawn = true
