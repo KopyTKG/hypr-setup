@@ -29,11 +29,14 @@ bind(
   "Fullscreen"
 )
 
--- Smart close: dismiss a spot dialog if one is showing, otherwise close the focused window
--- (spot --dismiss exits 1 when there was none; spot 0.14.1)
+-- Smart close: dismiss a spot dialog if one is showing, otherwise close the focused window.
+-- spot --dismiss exits 1 when the daemon had none (spot 0.14.1), 3 when it could not say.
+-- The window is closed only on 1 with no spot layer on screen: a password popup runs as
+-- a process of its own, unknown to the daemon (Escape closes it), and a chained menu is
+-- held a moment between dialogs; closing then would close the window under the popup.
 bind(
   "SUPER + W",
-  exec "spot --dismiss || hyprctl dispatch 'hl.dsp.window.close()'",
+  exec "spot --dismiss; [ $? -eq 1 ] && ! hyprctl layers | grep -q 'namespace: spot' && hyprctl dispatch 'hl.dsp.window.close()'",
   "Close (or dismiss a spot dialog)"
 )
 

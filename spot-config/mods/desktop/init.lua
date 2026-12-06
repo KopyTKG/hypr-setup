@@ -218,13 +218,14 @@ local function closeall()
   return n
 end
 
--- The apps desktop.open knows: the window class it looks for (a whole word of
--- the class, any case: "thunderbird" is org.mozilla.thunderbird's too) and the
--- desktop entry it starts, which mod.toml's [permissions.app] lists.
+-- The apps desktop.open knows: the window classes it looks for (each a whole
+-- word of the class, any case: "thunderbird" is org.mozilla.thunderbird's too;
+-- Vesktop is a Discord as well) and the desktop entry it starts, which
+-- mod.toml's [permissions.app] lists.
 local APPS = {
-  spotify     = { class = "spotify",     entry = "com.spotify.Client.desktop" },
-  discord     = { class = "discord",     entry = "com.discordapp.Discord.desktop" },
-  thunderbird = { class = "thunderbird", entry = "org.mozilla.thunderbird.desktop" },
+  spotify     = { classes = { "spotify" },            entry = "com.spotify.Client.desktop" },
+  discord     = { classes = { "discord", "vesktop" }, entry = "com.discordapp.Discord.desktop" },
+  thunderbird = { classes = { "thunderbird" },        entry = "org.mozilla.thunderbird.desktop" },
 }
 
 -- Whether word is a whole word of s: no letter or digit just before or after.
@@ -243,9 +244,12 @@ local function open(name)
   local app = APPS[name]
   if not app then error("open: no app " .. tostring(name)) end
   for _, w in ipairs(act("hyprland.read.clients")) do
-    if hasword(string.lower(w.class or ""), app.class) then
-      act("hyprland.window.focus", { window = w.address })
-      return "focused"
+    local class = string.lower(w.class or "")
+    for _, c in ipairs(app.classes) do
+      if hasword(class, c) then
+        act("hyprland.window.focus", { window = w.address })
+        return "focused"
+      end
     end
   end
   act("app.launch", { app = app.entry })
