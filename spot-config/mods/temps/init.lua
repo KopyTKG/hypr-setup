@@ -203,15 +203,15 @@ spot.value("bar", { every = 10000 }, function()
   }
 end)
 
+-- A row fits the menu (about 30 characters): the name, the reading, and the
+-- limit only where the driver gives one; a warning sign when warm or hot.
 spot.value("rows", { ttl = 2000 }, function()
   local rows = {}
   for i, s in ipairs(sensors()) do
-    local mark = level(s) == "critical" and "  hot" or level(s) == "warning" and "  warm" or ""
-    rows[#rows + 1] = {
-      label = pad(s.name, 18) .. pad(deg(s.now), 6) .. (s.high and "high " or "warn ") .. deg(s.warn)
-        .. " · crit " .. deg(s.crit) .. (s.default and " (default)" or "") .. mark,
-      key = tostring(i),
-    }
+    local label = pad(s.name, 16) .. pad(deg(s.now), 5)
+    if not s.default then label = label .. "of " .. deg(s.crit) end
+    if level(s) ~= "normal" then label = label .. "  \239\129\177" end   -- the warning sign
+    rows[#rows + 1] = { label = label, key = tostring(i) }
   end
   return rows
 end)
