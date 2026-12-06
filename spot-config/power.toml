@@ -82,7 +82,10 @@ esac
 sleep 0.5   # let the dialog leave the screen first
 case $action in
   lock)     hyprlock ;;
-  suspend)  systemctl suspend ;;
+  # hypridle locks before sleep (before_sleep_cmd). If it is not running, the
+  # screen is locked here first, so the machine never wakes unlocked.
+  suspend)  pidof hypridle >/dev/null || { setsid -f hyprlock; sleep 1; }
+            systemctl suspend ;;
   logout)   uwsm stop ;;
   restart)  systemctl reboot --no-wall ;;
   shutdown) systemctl poweroff --no-wall ;;

@@ -7,7 +7,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sleep 2 && uwsm-app -- arch-wallpaper watch")
     -- hypridle, waybar and the spot daemon are user services started with
     -- graphical-session.target (install.sh enables them): the desktop spot mod
-    -- turns hypridle and waybar on and off.
+    -- turns waybar on and off, and holds off idle locking with an inhibitor
+    -- (idle-inhibit.service) while hypridle keeps running, to lock before suspend.
 
     -- Clipboard history for spot-config/clipboard.toml (SUPER+CTRL+V): cliphist stores everything copied.
     hl.exec_cmd("uwsm-app -- wl-paste --type text --watch cliphist store")

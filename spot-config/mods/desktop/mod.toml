@@ -1,6 +1,6 @@
 type        = "provider"
 api         = 1
-version     = "1.3.0"
+version     = "1.4.0"
 description = "The desktop's toggles (gaps, layout, touchpad, night light, scaling, laptop display, pop-out window, a window's transparency, closing every window, opening or focusing apps, the password extensions' popups, idle lock, bar, silencing notifications, the audio output, the keyboard light) for keybinds, the quick menu and waybar"
 
 [permissions.hyprland]
@@ -18,7 +18,8 @@ input   = "turn the touchpad on or off"
 "arch-otp.desktop"                = "open the Nextcloud OTP extension's popup on SUPER+ALT+O (Chromium with the extension's page)"
 
 [permissions.service]
-"hypridle.service"   = "turn locking on idle on or off"
+"hypridle.service"   = "start the idle daemon again when idle locking is turned on (it also locks before suspend)"
+"idle-inhibit.service" = "turn locking on idle off and on, by holding an idle inhibitor while hypridle keeps running"
 "waybar.service"     = "show or hide the top bar"
 "hyprsunset.service" = "start the night light's daemon when it is first turned on"
 

@@ -91,6 +91,11 @@ local function running(unit)
   return act("service.state", { unit = unit }) == "active"
 end
 
+-- Locking on idle: hypridle runs and no inhibitor of ours holds it off.
+local function idle_on()
+  return running("hypridle.service") and not running("idle-inhibit.service")
+end
+
 local function service(unit, want, label)
   if want == nil then want = not running(unit) end
   act(want and "service.start" or "service.stop", { unit = unit })
@@ -326,10 +331,21 @@ end
 local toggles = {
   gaps       = function(want) return gaps(want) end,
   touchpad   = function(want) return touchpad(want) end,
+  -- Idle locking off is an idle inhibitor held (idle-inhibit.service), never
+  -- hypridle stopped: hypridle also locks before suspend, which must not go
+  -- with it. On: the inhibitor let go, and hypridle started if it is not
+  -- running (an older toggle stopped it).
   idle       = function(want)
-    local r = service("hypridle.service", want, "Idle lock")
+    if want == nil then want = not idle_on() end
+    if want then
+      act("service.stop", { unit = "idle-inhibit.service" })
+      if not running("hypridle.service") then act("service.start", { unit = "hypridle.service" }) end
+    else
+      act("service.start", { unit = "idle-inhibit.service" })
+    end
+    tell("Idle lock: " .. onoff(want))
     refresh("idle") refresh("idle_bar")
-    return r
+    return onoff(want)
   end,
   waybar     = function(want) local r = service("waybar.service", want) refresh("waybar") return r end,
   notifications = function(want)   -- on: not silenced
@@ -378,7 +394,7 @@ spot.value("touchpad", { ttl = 1000 }, function()
   local on = touchpad_on()
   return on == nil and "off" or onoff(on)
 end)
-spot.value("idle", { ttl = 1000 }, function() return onoff(running("hypridle.service")) end)
+spot.value("idle", { ttl = 1000 }, function() return onoff(idle_on()) end)
 spot.value("waybar", { ttl = 1000 }, function() return onoff(running("waybar.service")) end)
 spot.value("nightlight", { ttl = 1000 }, function() return onoff(lit(sunset_now())) end)
 spot.value("notifications", { ttl = 1000 }, function() return onoff(not silenced()) end)
@@ -389,6 +405,6 @@ spot.value("silence_bar", { every = 30000 }, function()
   return { text = "\243\176\130\155", tooltip = "Notifications silenced", class = "active" }
 end)
 spot.value("idle_bar", { every = 30000 }, function()
-  if running("hypridle.service") then return "" end   -- "" hides the module
+  if idle_on() then return "" end   -- "" hides the module
   return { text = "\243\177\171\150", tooltip = "Idle lock disabled", class = "active" }
 end)

@@ -1,0 +1,9 @@
+[Unit]
+Description=Hold off locking and screen-off on idle (the idle toggle: bar, quick menu, spot call desktop.idle)
+# hypridle honours a systemd idle inhibitor (ignore_systemd_inhibit is false), so
+# it keeps running while this holds one: the lock before suspend still happens.
+# Started and stopped by the desktop spot mod; never enabled.
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/systemd-inhibit --what=idle --who=hypr-setup --why="Idle lock turned off" --mode=block /usr/bin/sleep infinity
