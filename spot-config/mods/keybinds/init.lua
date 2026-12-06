@@ -305,9 +305,9 @@ spot.value("all", { ttl = 2000 }, function()
   return { rows = out, conflicts = conflicts }
 end)
 
--- The whole table as Markdown, for KEYBINDS.md. As JSON: plain spot get prints a value
--- on one line (a newline as \n), so it is decoded:
---   spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md
+-- The whole table as Markdown, for KEYBINDS.md: a list of its lines (one string may be
+-- at most 4096 bytes, the document is more), read as JSON and joined:
+--   spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; print(*json.load(sys.stdin), sep=chr(10))' > ~/Projects/hypr-setup/KEYBINDS.md
 spot.value("markdown", { ttl = 2000 }, function()
   local rows, conflicts = build()
   local function esc(t) return (t:gsub("|", "\\|")) end
@@ -317,7 +317,7 @@ spot.value("markdown", { ttl = 2000 }, function()
     "`waybar/modules.jsonc`, and the setup's own keys (dialogs, the launcher, fish and kitty as configured " ..
     "here) from [`arch-menu/keybinds.conf`](arch-menu/keybinds.conf). Apps show their own keys (F1 in yazi, " ..
     "`?` in most TUIs). Regenerate with:", "",
-    "```sh", "spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; sys.stdout.write(json.load(sys.stdin))' > ~/Projects/hypr-setup/KEYBINDS.md", "```", "" }
+    "```sh", "spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; print(*json.load(sys.stdin), sep=chr(10))' > ~/Projects/hypr-setup/KEYBINDS.md", "```", "" }
   if #conflicts > 0 then
     local shared = {}
     for _, c in ipairs(conflicts) do
@@ -352,5 +352,5 @@ spot.value("markdown", { ttl = 2000 }, function()
     end
     out[#out + 1] = "| `" .. esc(r.keys) .. "` | " .. esc(r.desc) .. (r.extra ~= "" and (" **" .. esc(r.extra) .. "**") or "") .. " |"
   end
-  return table.concat(out, "\n") .. "\n"
+  return out
 end)
