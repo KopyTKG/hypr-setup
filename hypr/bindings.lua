@@ -15,17 +15,6 @@ end
 bind("SUPER + F1", exec "command -v keycap >/dev/null && exec keycap || exec spot ~/.config/spot/keybinds.toml", "Keybinds on a keyboard")
 bind("SUPER + SHIFT + F1", exec "spot ~/.config/spot/keybinds.toml", "Keybinds table")
 
--- While keycap is open it puts Hyprland in this submap (and out of it when it
--- closes or loses the focus): Hyprland's other binds rest, so every key goes to
--- keycap, which shows what it does instead. SUPER+W alone is bound: it closes
--- keycap, and leaves the submap even if keycap is gone or stuck.
-hl.define_submap("keycap", function()
-  hl.bind("SUPER + W", function()
-    hl.dispatch(hl.dsp.submap("reset"))
-    hl.dispatch(exec("pkill -TERM -x keycap"))
-  end, { description = "Close keycap" })
-end)
-
 bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
 bind("SUPER + SHIFT + P", exec "spot ~/.config/spot/display.toml", "Display settings")
 
@@ -55,6 +44,19 @@ bind(
   exec "spot --dismiss; [ $? -eq 1 ] && ! hyprctl layers | grep -q 'namespace: spot' && hyprctl dispatch 'hl.dsp.window.close()'",
   "Close (or dismiss a spot dialog)"
 )
+
+-- While keycap is open it puts Hyprland in this submap (and out of it when it
+-- closes or loses the focus): Hyprland's other binds rest, so every key goes to
+-- keycap, which shows what it does instead. SUPER+W alone is bound: it closes
+-- keycap, and leaves the submap even if keycap is gone or stuck.
+-- It stays below the hl.unbind "SUPER + W" above: unbind ignores submaps and
+-- would drop this SUPER+W too, leaving a submap Hyprland refuses to enter.
+hl.define_submap("keycap", function()
+  hl.bind("SUPER + W", function()
+    hl.dispatch(hl.dsp.submap("reset"))
+    hl.dispatch(exec("pkill -TERM -x keycap"))
+  end, { description = "Close keycap" })
+end)
 
 -- ==== Apps ====
 -- Default
