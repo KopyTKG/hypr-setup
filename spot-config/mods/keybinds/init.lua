@@ -1,5 +1,5 @@
 -- keybinds: every keybind of the setup in one table, for spot-config/keybinds.toml
--- (SUPER+F1, System > Keybinds) and KEYBINDS.md (keybinds.markdown).
+-- (SUPER+SHIFT+F1, System > Keybinds) and KEYBINDS.md (keybinds.markdown).
 --
 --   keybinds.rows   rows for the collapsible list: label "KEYS  WHAT IT DOES",
 --                   key the group ("Hyprland · Windows", "Yazi", ...)
@@ -312,7 +312,7 @@ spot.value("markdown", { ttl = 2000 }, function()
   local rows, conflicts = build()
   local function esc(t) return (t:gsub("|", "\\|")) end
   local out = { "# Keybinds", "",
-    "Every keybind of this setup, generated from the keybinds spot mod (the same table SUPER+F1 shows, " ..
+    "Every keybind of this setup, generated from the keybinds spot mod (the same table SUPER+SHIFT+F1 shows, " ..
     "where you can type to filter): Hyprland's from the live session, the waybar clicks from " ..
     "`waybar/modules.jsonc`, and the setup's own keys (dialogs, the launcher, fish and kitty as configured " ..
     "here) from [`arch-menu/keybinds.conf`](arch-menu/keybinds.conf). Apps show their own keys (F1 in yazi, " ..
