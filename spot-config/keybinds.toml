@@ -1,4 +1,4 @@
-# Keybinds — every keybind of the setup (SUPER+F1, System → Keybinds), as a COLLAPSIBLE
+# Keybinds — every keybind of the setup (SUPER+SHIFT+F1, System → Keybinds), as a COLLAPSIBLE
 # list: one folded group per scope (Hyprland · Apps, Dialogs & menus, Shell (fish),
 # Waybar, ...). Enter, click or Left/Right on a group header folds / unfolds it; typing
 # searches every group at once, folded or not, and the group name counts as part of the
