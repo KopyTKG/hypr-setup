@@ -66,6 +66,8 @@ PACMAN_PKGS=(
   kitty cliphist unicode-emoji fzf gum jq python neovim fastfetch starship trash-cli
   # fish helpers: frecency cd, per-project env, searchable history
   zoxide direnv atuin
+  # `fuck` corrects the last command (fish/config.fish)
+  thefuck
   # disk usage: gdu = the explorer, dust = the biggest folders (System -> Disk, spot-config/disk.toml)
   gdu dust
   # fish is the login shell (config in fish/); bash kept as fallback

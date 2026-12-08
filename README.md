@@ -39,7 +39,7 @@ Start from a plain Arch install without a desktop (`base`, a user with `sudo`, n
 
 **Bar / launcher / notifications** — `waybar` `mako` `swaybg` `swayosd`
 
-**Terminal & CLI** — `kitty` (the terminal: every `arch-*` installer + TUI runs here under `--class arch-*`; `xdg-terminals.list`, linked from the repo, makes it the terminal `xdg-terminal-exec` uses) · `xdg-terminal-exec` · `gum` `jq` `python` (required by the helper scripts) · `fzf` (the shell's pickers, `fssh`) · `neovim` · `fastfetch` · `starship` (prompt) · `bash-completion` · `git` `openssh` `curl` `tar` `wl-clipboard`
+**Terminal & CLI** — `kitty` (the terminal: every `arch-*` installer + TUI runs here under `--class arch-*`; `xdg-terminals.list`, linked from the repo, makes it the terminal `xdg-terminal-exec` uses) · `xdg-terminal-exec` · `gum` `jq` `python` (required by the helper scripts) · `fzf` (the shell's pickers, `fssh`) · `neovim` · `fastfetch` · `starship` (prompt) · `thefuck` (type `fuck` to correct the last command, fish) · `bash-completion` · `git` `openssh` `curl` `tar` `wl-clipboard`
 
 **Waybar tray TUIs** — `btop` (CPU/mem) · `bluetui` + `bluez bluez-utils` (bluetooth) · `impala` + `iwd` (wifi) · `wiremix` (audio) · `jolt` (battery, SUPER+CTRL+P / click battery) · `s-tui` (temperature graphs, click the temperature) · `yazi` (file manager, arch-menu → System → Files)
 
