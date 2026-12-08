@@ -68,7 +68,7 @@ PACMAN_PKGS=(
   zoxide direnv atuin
   # `fuck` corrects the last command (fish/config.fish)
   thefuck
-  # disk usage: gdu = the explorer, dust = the biggest folders (System -> Disk, spot-config/disk.toml)
+  # disk usage: gdu = the explorer (System -> Disk), dust = the biggest folders in a terminal
   gdu dust
   # fish is the login shell (config in fish/); bash kept as fallback
   fish bash-completion

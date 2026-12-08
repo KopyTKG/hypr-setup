@@ -1,7 +1,0 @@
-type        = "provider"
-api         = 1
-version     = "1.0.0"
-description = "The filesystems mounted and how full each is, for the Disk menu (spot-config/disk.toml)"
-
-[permissions.disk]
-read = "list the filesystems with their size, used and free space, as df does"

@@ -2,10 +2,10 @@
 Version=1.0
 Type=Application
 Name=Disk Usage
-Comment=Where the disk space went: filesystems, btrfs pool, biggest folders, interactive explorer
-Exec=spot disk
+Comment=Where the disk space went: mounted disks and an interactive explorer (gdu)
+Exec=arch-floatterm arch-installer gdu --show-disks
 Icon=drive-harddisk
 Terminal=false
 Categories=System;Filesystem;
-Keywords=disk;usage;space;storage;btrfs;gdu;dust;
+Keywords=disk;usage;space;storage;gdu;
 StartupNotify=false

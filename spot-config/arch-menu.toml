@@ -181,8 +181,8 @@ heading = "Storage"
 
 [[page.system.entry]]
 label    = "  Disk"
-dialog   = "disk.toml"
-keywords = "space usage"
+exec     = "arch-floatterm arch-installer gdu --show-disks"
+keywords = "space usage gdu"
 
 [[page.system.entry]]
 label    = "  Files"
