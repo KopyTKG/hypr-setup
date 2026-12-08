@@ -1,0 +1,14 @@
+
+/* ---- The root password popup only (spot-askpass) ----------------------------
+   It reads /etc/spot/askpass.css, root's file, never anything of yours: that
+   file is spot.css with this after it. Install or update it, after reading
+   both, from the repo:
+
+     cat spot-config/spot.css spot-config/askpass.css |
+       sudo install -D -m 644 -o root -g root /dev/stdin /etc/spot/askpass.css
+*/
+
+/* The command and who asks are what to read: full strength, not a dim label. */
+.spot-label {
+  color: #fafaf9;
+}

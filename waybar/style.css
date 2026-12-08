@@ -104,6 +104,16 @@ tooltip label {
   color: #e0af68;            /* amber — matches the mise-active accent */
 }
 
+/* VPN marker — hidden (empty text) with no tunnel */
+#custom-vpn {
+  min-width: 12px;
+  margin: 0 7.5px;
+}
+
+#custom-vpn.up {
+  color: #4ade80;            /* green-400 */
+}
+
 /* Tray right-click context menus (Steam, Discord, etc.) */
 menu {
   background-color: rgba(28, 25, 23, 0.97);     /* stone-900 @ 97% */

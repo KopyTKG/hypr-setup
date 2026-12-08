@@ -1,0 +1,28 @@
+# VPN (System > VPN, a click on the bar's VPN icon): every WireGuard and OpenVPN
+# config; picking one connects it, or disconnects it when it is connected (●).
+# See vpn.sh, and the vpn spot mod (spot mods allow vpn).
+#
+#   spot ~/.config/spot/vpn.toml
+
+title    = "VPN"
+anchor   = "center"
+width    = 640
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[menu]
+height      = 360
+placeholder = "Filter…"
+
+[page.main]
+title = "VPN"
+run   = '"$SPOT_CONFIG_DIR/vpn.sh" rows'
+exec  = '"$SPOT_CONFIG_DIR/vpn.sh" pick "$SPOT_VALUE"'
+
+[[page.main.entry]]
+heading = "Actions"
+
+[[page.main.entry]]
+label = "↻  Read configs…"
+exec  = '"$SPOT_CONFIG_DIR/vpn.sh" scan'

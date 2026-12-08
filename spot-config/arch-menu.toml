@@ -167,6 +167,11 @@ dialog   = "firewall.toml"
 keywords = "ufw rules ports"
 
 [[page.system.entry]]
+label    = "󰖂  VPN"
+dialog   = "vpn.toml"
+keywords = "wireguard openvpn tunnel connect"
+
+[[page.system.entry]]
 label    = "  Sockets"
 dialog   = "sockets.toml"
 keywords = "ports listening connections"

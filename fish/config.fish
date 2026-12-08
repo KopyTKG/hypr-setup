@@ -17,3 +17,4 @@
 
 # Host-specific override, loaded last if present (parity with ~/.bashrc.local)
 test -f ~/.config/fish/local.fish; and source ~/.config/fish/local.fish
+thefuck --alias | source

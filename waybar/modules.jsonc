@@ -3,7 +3,7 @@
 {
   "group/connectivity": {
     "orientation": "horizontal",
-    "modules": ["custom/sockets", "custom/firewall", "bluetooth", "network"]
+    "modules": ["custom/vpn", "custom/sockets", "custom/firewall", "bluetooth", "network"]
   },
   "group/system": {
     "orientation": "horizontal",
@@ -90,6 +90,11 @@
   "custom/expand-icon": {
     "format": " ",
     "tooltip": false
+  },
+  "custom/vpn": {
+    "exec": "spot watch --waybar vpn.bar",
+    "on-click": "spot ~/.config/spot/vpn.toml",
+    "return-type": "json"
   },
   "custom/sockets": {
     "exec": "spot watch --waybar sockets.count",

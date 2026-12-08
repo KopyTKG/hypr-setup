@@ -1,0 +1,47 @@
+type        = "provider"
+api         = 1
+version     = "1.1.2"
+description = "A bar marker while a VPN tunnel is up, and the VPN menu's connect / disconnect (spot-config/vpn.toml), as root, after your password each time"
+
+[permissions.read]
+"/sys/devices/virtual/net" = "which tunnel interfaces exist and whether they are up"
+"~/.cache/spot-vpn"        = "the config names it read last time"
+
+[permissions.write]
+"~/.cache/spot-vpn" = "remember the config names, so listing them needs no password"
+
+[permissions.notify]
+send = "say whether connecting or disconnecting worked"
+
+# No shell: each word is one argument. The paths are written out in full, so a
+# name can only mean a file that root put in that folder (a name holds no "/").
+
+[[permissions.root]]
+name    = "list"
+command = ["/usr/bin/find", "/etc/wireguard", "/etc/openvpn/client", "-maxdepth", "1", "-name", "*.conf"]
+output  = true
+reason  = "read the names of your VPN configs, not what is in them"
+
+[[permissions.root]]
+name    = "wg-up"
+command = ["/usr/bin/wg-quick", "up", "/etc/wireguard/{config}.conf"]
+config  = "name"
+reason  = "connect the WireGuard tunnel you chose"
+
+[[permissions.root]]
+name    = "wg-down"
+command = ["/usr/bin/wg-quick", "down", "/etc/wireguard/{config}.conf"]
+config  = "name"
+reason  = "disconnect the WireGuard tunnel you chose"
+
+[[permissions.root]]
+name    = "ovpn-up"
+command = ["/usr/bin/systemctl", "start", "openvpn-client@{config}.service"]
+config  = "name"
+reason  = "connect the OpenVPN config you chose"
+
+[[permissions.root]]
+name    = "ovpn-down"
+command = ["/usr/bin/systemctl", "stop", "openvpn-client@{config}.service"]
+config  = "name"
+reason  = "disconnect the OpenVPN config you chose"
