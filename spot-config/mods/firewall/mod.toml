@@ -1,6 +1,6 @@
 type        = "provider"
 api         = 1
-version     = "3.0.0"
+version     = "3.1.0"
 description = "UFW's state and rules, for the bar and the firewall menu (spot-config/firewall.toml); and its changes, as root, after your password each time"
 uses        = ["ufw"]
 
@@ -40,42 +40,46 @@ reason  = "delete every rule and turn the firewall off"
 
 [[permissions.root]]
 name    = "add"
-command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "any", "port", "{port}"]
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "any", "port", "{port}", "comment", "{comment}"]
 action  = ["allow", "deny", "limit", "reject"]
 dir     = ["in", "out"]
 proto   = ["tcp", "udp", "any"]
 port    = "ports"
+comment = "name"
 reason  = "add a rule you made in the firewall menu"
 
 [[permissions.root]]
 name    = "add-from"
-command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "any", "port", "{port}"]
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "any", "port", "{port}", "comment", "{comment}"]
 action  = ["allow", "deny", "limit", "reject"]
 dir     = ["in", "out"]
 proto   = ["tcp", "udp", "any"]
 from    = "ip"
 port    = "ports"
+comment = "name"
 reason  = "add a rule you made in the firewall menu, from one address or network"
 
 [[permissions.root]]
 name    = "add-to"
-command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "{to}", "port", "{port}"]
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "any", "to", "{to}", "port", "{port}", "comment", "{comment}"]
 action  = ["allow", "deny", "limit", "reject"]
 dir     = ["in", "out"]
 proto   = ["tcp", "udp", "any"]
 to      = "ip"
 port    = "ports"
+comment = "name"
 reason  = "add a rule you made in the firewall menu, to one of this machine's addresses"
 
 [[permissions.root]]
 name    = "add-from-to"
-command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "{to}", "port", "{port}"]
+command = ["/usr/bin/ufw", "{action}", "{dir}", "proto", "{proto}", "from", "{from}", "to", "{to}", "port", "{port}", "comment", "{comment}"]
 action  = ["allow", "deny", "limit", "reject"]
 dir     = ["in", "out"]
 proto   = ["tcp", "udp", "any"]
 from    = "ip"
 to      = "ip"
 port    = "ports"
+comment = "name"
 reason  = "add a rule you made in the firewall menu, between two addresses"
 
 [[permissions.root]]

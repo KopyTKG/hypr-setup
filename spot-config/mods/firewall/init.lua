@@ -25,6 +25,8 @@
 -- add takes several rules (a service template); they run one after the other,
 -- and the first that fails stops the rest. edit adds the new rule, and deletes
 -- the old one only if that worked: ufw cannot change a rule in place.
+-- Every rule it adds carries a ufw comment, which the menu shows as the NOTE: a template's
+-- name ("Dev:-Vite-Next"), "custom" for the form, an edited rule keeps its own.
 -- Each call returns at once; how it went is a notification. What is refused
 -- (a rule without a port, a port range with proto any) fails the call and says why.
 local parse = spot.use("ufw")
@@ -60,7 +62,7 @@ end
 
 -- A rule as six words (action dir proto from to port), to the entry of mod.toml that
 -- runs it and that entry's values. "Anywhere" is read as any.
-local function rule(verb, w)
+local function rule(verb, w, comment)
   local action, dir, proto, from, to, port = w[1], w[2], w[3], w[4], w[5], w[6]
   if not port or port == "" or port == "any" then
     error("a rule without a port is changed with the ufw command line")
@@ -72,12 +74,23 @@ local function rule(verb, w)
   elseif from ~= "any" then name = verb .. "-from"
   elseif to ~= "any" then name = verb .. "-to" end
   local values = { name = name, action = action, dir = dir, proto = proto, port = port }
+  if verb == "add" then values.comment = comment or "custom" end
   if from ~= "any" then values.from = from end
   if to ~= "any" then values.to = to end
   local text = ("ufw %s%s %s proto %s from %s to %s port %s"):format(
     verb == "delete" and "delete " or "", action, dir, proto, from, to, port)
+  if verb == "add" then text = text .. " comment " .. values.comment end
   return { values = values, text = text }
 end
+
+-- A comment is a "name" hole of the mod (letters, digits and _ . - @ :): a
+-- template's name with every other run of characters made one "-".
+local function slug(name)
+  local s = name:gsub("[^%w_.@:-]+", "-"):gsub("^[-@]+", ""):gsub("%-+$", "")
+  return s ~= "" and s:sub(1, 128) or "custom"
+end
+
+local comment_of   -- defined with the menu below, which knows how a rule's words are read
 
 -- One root command at a time: what is asked waits its turn. A step that fails
 -- drops the rest of its group (the rules of one template, an edit's delete).
@@ -154,7 +167,7 @@ end)
 
 spot.on("edit", function(a)
   if #a ~= 12 then error("edit: six words for the new rule, six for the old") end
-  return ask({ rule("add", six(a, 1)), rule("delete", six(a, 7)) })
+  return ask({ rule("add", six(a, 1), comment_of(six(a, 7))), rule("delete", six(a, 7)) })
 end)
 
 -- --- the menu (spot-config/firewall.toml) -------------------------------------
@@ -171,6 +184,17 @@ local function words(r)
   local from = r.from == "Anywhere" and "any" or r.from
   local to = r.to == "Anywhere" and "any" or r.to
   return table.concat({ r.action, r.dir, r.proto, from, to, r.port }, " ")
+end
+
+-- The comment of the rule that has these six words, so that editing a rule keeps it.
+comment_of = function(w)
+  local key = table.concat(w, " ")
+  for _, r in ipairs(rules()) do
+    if words(r) == key and r.note ~= "" then
+      return slug(r.note)
+    end
+  end
+  return "custom"
 end
 
 spot.on("table", function()
@@ -252,7 +276,7 @@ spot.on("save", said(function(a)
     tell("Firewall", "no changes")
     return 0
   end
-  return ask({ rule("add", new), rule("delete", was) })
+  return ask({ rule("add", new, comment_of(was)), rule("delete", was) })
 end))
 
 -- arch-menu/firewall-services.conf: "Name | ACTION DIR PROTO PORT; ... | note".
@@ -295,7 +319,7 @@ local function template_steps(name, where)
       local steps = {}
       for _, r in ipairs(s.rules) do
         for _, from in ipairs(where == "lan" and LAN or { "any" }) do
-          steps[#steps + 1] = rule("add", { r[1], r[2], r[3], from, "any", r[4] })
+          steps[#steps + 1] = rule("add", { r[1], r[2], r[3], from, "any", r[4] }, slug(name))
         end
       end
       return steps
