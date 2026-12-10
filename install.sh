@@ -24,7 +24,7 @@ link_to() {
 }
 
 cyan "[1/7] Link config dirs into ~/.config/"
-for name in kitty arch-menu btop environment.d fastfetch fish hypr hyprland-preview-share-picker mako nvim swayosd uwsm waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser yazi; do
+for name in kitty arch-menu btop environment.d fastfetch fish hypr hyprland-preview-share-picker mako nvim swayosd uwsm waybar xdg-desktop-portal xdg-desktop-portal-termfilechooser thefuck yazi; do
   link_to "$REPO/$name" "$HOME/.config/$name"
 done
 
