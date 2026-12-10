@@ -197,6 +197,8 @@ comment_of = function(w)
   return "custom"
 end
 
+local guess   -- defined below, after the templates are read
+
 spot.on("table", function()
   local defaults = "\n" .. must("defaults", spot.read("/etc/default/ufw"))
   local names = { DROP = "deny", ACCEPT = "allow", REJECT = "reject" }
@@ -209,7 +211,9 @@ spot.on("table", function()
   if #list == 0 then out[#out + 1] = { heading = true, label = "(no rules yet)" } end
   for _, r in ipairs(list) do
     local key, why = words(r)
-    out[#out + 1] = { label = r.label, key = key or ("no: " .. why) }
+    local label = r.label
+    if r.note == "" then label = label .. guess(r) end
+    out[#out + 1] = { label = label, key = key or ("no: " .. why) }
   end
   return out
 end)
@@ -298,6 +302,23 @@ local function services()
     end
   end
   return out
+end
+
+-- For a rule with no comment (added before the comments, or by hand): the templates
+-- that have this direction, protocol and port, as a guess in brackets.
+guess = function(r)
+  local ok, list = pcall(services)
+  if not ok then return "" end
+  local names = {}
+  for _, s in ipairs(list) do
+    for _, t in ipairs(s.rules) do
+      if t[2] == r.dir and t[4] == r.port and (t[3] == r.proto or t[3] == "any" or r.proto == "any") then
+        names[#names + 1] = s.name
+        break
+      end
+    end
+  end
+  return #names > 0 and ("(" .. table.concat(names, " / ") .. ")") or ""
 end
 
 spot.on("services", function()
