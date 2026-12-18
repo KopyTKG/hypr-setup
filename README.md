@@ -22,6 +22,7 @@ applications/              .desktop launchers linked into ~/.local/share/applica
 plymouth-theme-arch-stone/ boot/shutdown splash (Arch logo on stone-950)
 sddm-theme-stone/          Qt6 login-screen theme
 swayosd/                   audio/brightness OSD
+easyeffects/               EasyEffects presets (output; input = microphone noise cancelling) + impulse responses (linked into ~/.local/share/easyeffects)
 hyprland-preview-share-picker/  the window shown when an app asks to share the screen
 uwsm/                      session environment (PATH, TERMINAL, EDITOR, mise)
 waybar/                    status bar + tray-menu CSS
@@ -43,7 +44,7 @@ Start from a plain Arch install without a desktop (`base`, a user with `sudo`, n
 
 **Waybar tray TUIs** — `btop` (CPU/mem) · `bluetui` + `bluez bluez-utils` (bluetooth) · `impala` + `iwd` (wifi) · `wiremix` (audio) · `jolt` (battery, SUPER+CTRL+P / click battery) · `s-tui` (temperature graphs, click the temperature) · `yazi` (file manager, arch-menu → System → Files)
 
-**Audio / input / misc** — `pipewire-pulse` (provides `pactl`) · `brightnessctl` · `libnotify` (`notify-send`) · `fcitx5`
+**Audio / input / misc** — `pipewire-pulse` (provides `pactl`) · `easyeffects` + `lsp-plugins-lv2 calf mda.lv2 x42-plugins-lv2 zam-plugins-lv2` (the plugins behind its effects) · `qpwgraph` (PipeWire patchbay) · `brightnessctl` · `libnotify` (`notify-send`) · `fcitx5`
 
 **Fonts** — `ttf-cascadia-mono-nerd` (hard-coded in waybar + kitty)
 

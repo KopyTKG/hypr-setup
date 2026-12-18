@@ -62,6 +62,13 @@ link_to "$REPO/bash/.bashrc"   "$HOME/.bashrc"
 link_to "$REPO/starship.toml"  "$HOME/.config/starship.toml"
 link_to "$REPO/xdg-terminals.list" "$HOME/.config/xdg-terminals.list"   # which terminal xdg-terminal-exec uses
 
+# EasyEffects: presets for the speakers (output) and the microphone (input), and the
+# impulse responses the convolver looks up by file name. Whole folders, so a preset
+# saved in the app lands in the repo.
+for d in output input irs; do
+  link_to "$REPO/easyeffects/$d" "$HOME/.local/share/easyeffects/$d"
+done
+
 cyan "[3/7] Link bin/arch-* into ~/.local/bin/"
 for f in "$REPO/bin"/*; do
   link_to "$f" "$HOME/.local/bin/$(basename "$f")"

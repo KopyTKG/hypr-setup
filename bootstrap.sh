@@ -76,6 +76,12 @@ PACMAN_PKGS=(
   btop yazi libnotify brightnessctl fcitx5 bluetui impala wiremix jolt s-tui
   # audio (pipewire stack — wireplumber is REQUIRED on modern Arch)
   pipewire pipewire-alsa pipewire-pulse wireplumber
+  # EasyEffects (equalizer and effects on the whole output) + the plugins behind its effects, which are
+  # only optional dependencies: lsp = equalizer, compressor, delay, loudness; calf = limiter, exciter,
+  # bass enhancer; mda = bass loudness; x42 = autotune; zam = maximizer
+  easyeffects lsp-plugins-lv2 calf mda.lv2 x42-plugins-lv2 zam-plugins-lv2
+  # patchbay: see and draw the connections between apps, effects and devices
+  qpwgraph
   # wayland fallbacks for Qt + X11 apps
   qt6-wayland xorg-xwayland
   # bluetooth + wifi backends
