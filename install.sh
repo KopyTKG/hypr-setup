@@ -219,6 +219,10 @@ else
   red "  kwriteconfig6 missing (comes with dolphin, bootstrap.sh) — Qt apps keep their default look"
 fi
 
+# Saved SMB shares (yazi's ~/.config/smb-shares.conf) as Places in Dolphin: they open
+# straight away, where the Network view waits ~10 s for WS-Discovery every time.
+python3 -I "$REPO/kde/smb-places.py" || true
+
 # The running session (uwsm/env sets these from the next login): the KDE platform
 # theme, and the menu file behind Dolphin's "Open With" (uwsm's hyprland- has none).
 systemctl --user set-environment QT_QPA_PLATFORMTHEME=kde XDG_MENU_PREFIX=arch- 2>/dev/null || true

@@ -113,7 +113,10 @@ PACMAN_PKGS=(
   xdg-desktop-portal-kde breeze breeze-icons plasma-integration
   # konsole: only for Dolphin's F4 terminal panel (its part); "Open Terminal Here" stays kitty (arch-kterm)
   konsole
+  # FTP / SFTP client
+  filezilla
   kdeconnect sshfs               # spot-config/phone.toml (sshfs: browse the phone's files)
+  avahi nss-mdns                 # .local names (NAS, printers) and finding SMB servers; nsswitch set in [5/6]
   # yazi power-ups: image/PDF/video previews (kitty graphics protocol + chafa fallback + ffmpegthumbnailer + poppler),
   # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag)
   chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool ripdrag
@@ -253,6 +256,35 @@ if [[ -L $RESOLV ]]; then
 else
   sudo ln -sf "$STUB" "$RESOLV"
   green "  → $RESOLV → $STUB"
+fi
+
+# .local names (the NAS for Dolphin's / yazi's SMB, printers) over mDNS, IPv4 only.
+# nss-mdns' mdns_minimal also asks for an IPv6 address, which most LAN boxes never
+# answer: every lookup then waited 5 s for that to time out (SMB took 5 s to connect,
+# 0.1 s after this). mdns4_minimal answers from the IPv4 record alone.
+NSS=/etc/nsswitch.conf
+if grep -qE '^hosts:.*\bmdns_minimal\b' "$NSS" 2>/dev/null; then
+  sudo sed -i -E '/^hosts:/s/\bmdns_minimal\b/mdns4_minimal/' "$NSS" \
+    && green "  → $NSS: mdns4_minimal (no 5 s wait for .local names)"
+elif ! grep -qE '^hosts:.*\bmdns4?_minimal\b' "$NSS" 2>/dev/null; then
+  sudo sed -i -E '/^hosts:/s/\b(resolve|dns)\b/mdns4_minimal [NOTFOUND=return] &/' "$NSS" \
+    && green "  → $NSS: mdns4_minimal added (.local names)"
+else
+  gray "  ✓ $NSS: mdns4_minimal"
+fi
+enable_unit avahi-daemon.service
+# Names without a dot ("lab-nas", what the NAS announces to Dolphin's network view
+# over WS-Discovery) went to LLMNR, which nothing on the LAN answers: 16 s per lookup,
+# and Dolphin stopped responding on smb:// meanwhile. Off: such names fail at once,
+# and SMB finds the box by NetBIOS broadcast or its .local name instead.
+LLMNR_CONF=/etc/systemd/resolved.conf.d/20-no-llmnr.conf
+if [[ ! -f $LLMNR_CONF ]]; then
+  sudo mkdir -p "$(dirname "$LLMNR_CONF")"
+  printf '[Resolve]\nLLMNR=no\n' | sudo tee "$LLMNR_CONF" >/dev/null
+  sudo systemctl try-restart systemd-resolved.service
+  green "  → $LLMNR_CONF (LLMNR off: no 16 s wait for names without a dot)"
+else
+  gray "  ✓ $LLMNR_CONF"
 fi
 
 # Btrfs snapshots: snapper `root` config + limine boot-menu rollback.
