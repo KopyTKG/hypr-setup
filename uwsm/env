@@ -11,3 +11,12 @@ export EDITOR=nvim
 if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate bash --shims)"
 fi
+
+# Qt and KDE apps (Dolphin, its open/save dialogs, KDE Connect) outside Plasma.
+# The KDE platform theme (plasma-integration) makes Qt read colours, icons and fonts
+# from ~/.config/kdeglobals (the stone scheme install.sh writes); without it they stay light.
+export QT_QPA_PLATFORMTHEME=kde
+# KDE builds "Open With" from $XDG_MENU_PREFIX + applications.menu. uwsm sets
+# "hyprland-", which has no menu file, so the list came out empty or half full;
+# arch-applications.menu comes with archlinux-xdg-menu.
+export XDG_MENU_PREFIX=arch-

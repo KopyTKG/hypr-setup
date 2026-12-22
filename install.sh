@@ -178,6 +178,66 @@ EOF
 done
 gray "  gtk-3.0 + gtk-4.0 settings.ini written"
 
+# Qt / KDE theme for Dolphin, its open/save dialogs and KDE Connect: the stone
+# scheme (kde/Stone.colors), breeze-dark icons, the Breeze style, the same fonts
+# as GTK and kitty. Written key by key, so what KDE apps keep in kdeglobals
+# themselves (file dialog settings, recent places) stays.
+mkdir -p "$HOME/.local/share/color-schemes"
+link_to "$REPO/kde/Stone.colors" "$HOME/.local/share/color-schemes/Stone.colors"
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+  # kde_set GROUP KEY VALUE; a sub-group is written as in the file, Colors:Header][Inactive
+  kde_set() {
+    local args=() g
+    IFS=$'\x1f' read -ra parts <<<"${1//][/$'\x1f'}"
+    for g in "${parts[@]}"; do args+=(--group "$g"); done
+    kwriteconfig6 --file kdeglobals "${args[@]}" --key "$2" -- "$3"
+  }
+  group=
+  while IFS= read -r line; do
+    case $line in
+      '#'*|'') ;;
+      '['*']')  group=${line#[}; group=${group%]} ;;
+      *=*)      [[ -n $group ]] && kde_set "$group" "${line%%=*}" "${line#*=}" ;;
+    esac
+  done < "$REPO/kde/Stone.colors"
+  # translated names of the Breeze Dark scheme written by earlier versions
+  sed -i '/^Name\[[^]]*\]=/d' "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+  kde_set Icons Theme breeze-dark
+  kde_set KDE widgetStyle Breeze
+  kde_set General font            'Adwaita Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+  kde_set General menuFont        'Adwaita Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+  kde_set General toolBarFont     'Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+  kde_set General smallestReadableFont 'Adwaita Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+  kde_set General fixed           'CaskaydiaMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+  # Dolphin's "Open Terminal Here" and every Terminal=true app it opens (nvim for
+  # text files): KDE calls "<terminal> -e <cmd>" and defaults to konsole, which is
+  # not installed; arch-kterm translates for xdg-terminal-exec (xdg-terminals.list).
+  kde_set General TerminalApplication arch-kterm
+  kde_set General TerminalService kitty.desktop
+  gray "  kdeglobals: stone colours, breeze-dark icons, fonts, terminal (arch-kterm)"
+else
+  red "  kwriteconfig6 missing (comes with dolphin, bootstrap.sh) — Qt apps keep their default look"
+fi
+
+# The running session (uwsm/env sets these from the next login): the KDE platform
+# theme, and the menu file behind Dolphin's "Open With" (uwsm's hyprland- has none).
+systemctl --user set-environment QT_QPA_PLATFORMTHEME=kde XDG_MENU_PREFIX=arch- 2>/dev/null || true
+command -v dbus-update-activation-environment >/dev/null 2>&1 &&
+  dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME=kde XDG_MENU_PREFIX=arch- 2>/dev/null || true
+# KDE reads its own service cache for "Open With" and default apps, not mimeapps.list
+# directly: rebuild it with the new menu prefix.
+if command -v kbuildsycoca6 >/dev/null 2>&1; then
+  XDG_MENU_PREFIX=arch- kbuildsycoca6 --noincremental >/dev/null 2>&1 \
+    && gray "  KDE service cache rebuilt (Open With)" \
+    || gray "  kbuildsycoca6 failed (harmless; Dolphin rebuilds it when it starts)"
+fi
+[[ -f /etc/xdg/menus/arch-applications.menu ]] ||
+  red "  /etc/xdg/menus/arch-applications.menu missing (package archlinux-xdg-menu): Open With stays empty"
+# Open/save dialogs moved to the KDE portal (xdg-desktop-portal/hyprland-portals.conf):
+# a running portal keeps the old one until it restarts.
+systemctl --user try-restart xdg-desktop-portal.service 2>/dev/null &&
+  gray "  xdg-desktop-portal restarted (open/save dialogs: Dolphin's)" || true
+
 # A default of ours, only for types you have not chosen an application for
 # (menu → System → Default apps): running install.sh again keeps your choices.
 unset_default() { # <desktop file> <type>...
@@ -190,17 +250,25 @@ unset_default() { # <desktop file> <type>...
   (( ${#types[@]} == 0 )) || xdg-mime default "$app" "${types[@]}"
 }
 
-# Route folders / PDFs / images at yazi, zathura and swayimg
+# Route folders / PDFs / images at Dolphin, zathura and swayimg
 if command -v xdg-mime >/dev/null 2>&1; then
   # drop leftovers that point at removed KDE apps, before filling the gaps
   if [[ -f $HOME/.config/mimeapps.list ]]; then
-    sed -i -E '/org\.kde\.(dolphin|okular|gwenview|ark|kcalc)/d' "$HOME/.config/mimeapps.list"
+    sed -i -E '/org\.kde\.(okular|gwenview|ark|kcalc)/d' "$HOME/.config/mimeapps.list"
   fi
-  unset_default yazi.desktop inode/directory || true
+  # Folders: Dolphin, also where yazi was the default (yazi was the setup's choice
+  # until Dolphin came back, not yours); another app you picked stays.
+  if [[ -f /usr/share/applications/org.kde.dolphin.desktop ]]; then
+    [[ $(xdg-mime query default inode/directory 2>/dev/null) == yazi.desktop ]] &&
+      xdg-mime default org.kde.dolphin.desktop inode/directory
+    unset_default org.kde.dolphin.desktop inode/directory || true
+  else
+    unset_default yazi.desktop inode/directory || true
+  fi
   unset_default org.pwmt.zathura.desktop application/pdf application/epub+zip || true
   unset_default swayimg.desktop \
     image/png image/jpeg image/gif image/webp image/bmp image/tiff image/x-xpixmap || true
-  gray "  default apps → yazi / zathura / swayimg (where none was chosen)"
+  gray "  default apps → Dolphin / zathura / swayimg (where none was chosen)"
 
   # Spreadsheets / office docs → OnlyOffice (else Krita hijacks text/csv, etc.)
   # Flatpak build preferred; the native onlyoffice-bin entry is the fallback.

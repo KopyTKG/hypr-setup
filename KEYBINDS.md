@@ -16,7 +16,8 @@ spot get keybinds.markdown --json --fresh | python3 -I -c 'import json,sys; prin
 | `SUPER + B` | Browser |
 | `SUPER + D` | Discord |
 | `SUPER + E` | Email |
-| `SUPER + F` | File manager (yazi) |
+| `SUPER + F` | File manager (Dolphin) |
+| `SUPER + SHIFT + F` | File manager in the terminal (yazi) |
 | `SUPER + M` | Music |
 | `SUPER + N` | Editor |
 | `SUPER + T` | Terminal |

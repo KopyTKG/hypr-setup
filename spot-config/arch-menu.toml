@@ -191,8 +191,8 @@ keywords = "space usage gdu"
 
 [[page.system.entry]]
 label    = "  Files"
-exec     = "arch-floatterm yazi yazi"
-keywords = "yazi folders"
+exec     = "uwsm app -- dolphin --new-window"
+keywords = "dolphin yazi folders file manager"
 
 [[page.system.entry]]
 label    = "  Default apps"

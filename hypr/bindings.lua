@@ -69,8 +69,13 @@ bind("SUPER + B", exec(browser), "Browser")
 bind("SUPER + SHIFT + B", exec(browser .. " --incognito"), "Browser (private)")
 bind(
   "SUPER + F",
+  exec 'uwsm app -- dolphin --new-window "$(arch-cmd-terminal-cwd)"',
+  "File manager (Dolphin)"
+)
+bind(
+  "SUPER + SHIFT + F",
   exec 'arch-floatterm yazi yazi "$(arch-cmd-terminal-cwd)"',
-  "File manager (yazi)"
+  "File manager in the terminal (yazi)"
 )
 
 -- Apps

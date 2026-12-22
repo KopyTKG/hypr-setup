@@ -5,6 +5,12 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Force all apps to use Wayland
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+-- Qt/KDE apps (Dolphin) read the stone colours in kdeglobals only through the KDE
+-- platform theme; and "Open With" needs a menu file uwsm's hyprland- prefix lacks.
+-- Also in uwsm/env (D-Bus-started apps); here for what Hyprland launches, which
+-- otherwise keeps the environment it had at login.
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
+hl.env("XDG_MENU_PREFIX", "arch-")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("OZONE_PLATFORM", "wayland")

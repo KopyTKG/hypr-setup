@@ -23,7 +23,7 @@ image_quality  = 90
 image_alloc    = 536870912          # 512 MiB for big images
 suppress_preload = false
 
-# --- openers: what Enter opens (the KDE apps are gone) ------------------------
+# --- openers: what Enter opens ------------------------------------------------
 # %h / %s, never inside quotes (see the top of keymap.toml).
 [opener]
 edit    = [{ run = 'nvim %s',                         desc = "nvim",              block  = true, for = "unix" }]
@@ -34,6 +34,7 @@ play    = [{ run = 'mpv %s',                          desc = "mpv",             
 browse  = [{ run = '~/.config/yazi/archive.sh open %s1',    desc = "Look inside",          block = true, for = "unix" }]
 extract = [{ run = '~/.config/yazi/archive.sh extract %s', desc = "Extract to a folder",  block = true, for = "unix" }]
 browser = [{ run = 'chromium %s',                     desc = "Chromium",          orphan = true, for = "unix" }]
+folder  = [{ run = 'dolphin --new-window %s',        desc = "Dolphin",           orphan = true, for = "unix" }]
 
 [open]
 prepend_rules = [
@@ -44,6 +45,8 @@ prepend_rules = [
   { mime = "audio/*",                  use = ["play", "reveal"] },
   { mime = "application/{zip,x-tar,gzip,x-bzip*,x-xz,zstd,x-7z-compressed,vnd.rar,x-rar}", use = ["browse", "extract", "reveal"] },
   { url = "*.html",                    use = ["browser", "edit"] },
+  # o on a folder: Dolphin (nvim stays second in the open-with list, O)
+  { url = "*/",                        use = ["folder", "edit", "reveal"] },
 ]
 
 # --- previews -----------------------------------------------------------------

@@ -105,6 +105,14 @@ PACMAN_PKGS=(
   # viewers: PDF (zathura) · images (swayimg); archives via the `extract` fish function / yazi
   zathura zathura-pdf-mupdf swayimg
   qrencode                       # spot-config/qr.toml
+  # Dolphin (folders, SUPER+F; open/save dialogs through the KDE portal) and what it needs outside Plasma:
+  # kio-extras = previews and sftp/smb; thumbnailers for images, PDFs, video; kimageformats = webp/avif/psd;
+  # kio-admin = "Open as Administrator"; archlinux-xdg-menu = the application tree behind "Open With";
+  # breeze + plasma-integration = the style and the Qt platform theme that reads the colours in kdeglobals
+  dolphin kio-extras kdegraphics-thumbnailers ffmpegthumbs kimageformats kio-admin archlinux-xdg-menu
+  xdg-desktop-portal-kde breeze breeze-icons plasma-integration
+  # konsole: only for Dolphin's F4 terminal panel (its part); "Open Terminal Here" stays kitty (arch-kterm)
+  konsole
   kdeconnect sshfs               # spot-config/phone.toml (sshfs: browse the phone's files)
   # yazi power-ups: image/PDF/video previews (kitty graphics protocol + chafa fallback + ffmpegthumbnailer + poppler),
   # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag)
