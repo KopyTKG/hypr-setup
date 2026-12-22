@@ -1,0 +1,34 @@
+# Phone (Menu > Phone), through KDE Connect: battery, ring, send the clipboard, files,
+# links and text, SMS, calls, browse its files, pair. See phone.sh. The first row is the phone;
+# picking it sends a ping.
+#
+#   spot ~/.config/spot/phone.toml
+#
+# Needs kdeconnect (sshfs to browse) and TCP + UDP 1714:1764 open in the firewall
+# (System > Firewall has a KDE Connect template).
+
+title    = "Phone"
+anchor   = "center"
+width    = 440
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[menu]
+height      = 480
+placeholder = "Filter…"
+
+[page.main]
+title   = "Phone"
+run     = '"$SPOT_CONFIG_DIR/phone.sh" rows'
+exec    = '"$SPOT_CONFIG_DIR/phone.sh" pick "$SPOT_VALUE"'
+refresh = 5000
+
+[[page.main.entry]]
+label = "󰌸  Unpair…"
+page  = "unpair"
+
+[page.unpair]
+title = "Unpair"
+run   = '"$SPOT_CONFIG_DIR/phone.sh" unpair-rows'
+exec  = '"$SPOT_CONFIG_DIR/phone.sh" pick "$SPOT_VALUE"'

@@ -1,0 +1,18 @@
+# The phone's SMS conversations (Phone > Messages): ● unread, → you wrote last. Enter
+# opens one to read and reply. phone.sh opens this, with the phone in PHONE_ID.
+
+title    = "Messages"
+anchor   = "center"
+width    = 640
+style    = "spot.css"
+keyboard = "exclusive"
+
+[menu]
+height      = 460
+placeholder = "Filter by name or text…"
+
+[page.main]
+title   = "Messages"
+run     = '"$SPOT_CONFIG_DIR/phone-sms.py" threads "$PHONE_ID"'
+exec    = '"$SPOT_CONFIG_DIR/phone-sms.py" open "$PHONE_ID" "$SPOT_VALUE"'
+refresh = 5000

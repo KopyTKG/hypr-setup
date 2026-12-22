@@ -1,0 +1,18 @@
+# Whom to call or write to (Phone > Call…, New SMS…): type a name or a number.
+# phone.sh opens this, with the phone in PHONE_ID and call or sms in PHONE_DO.
+
+title    = "Who"
+anchor   = "center"
+width    = 480
+style    = "spot.css"
+keyboard = "exclusive"
+
+[menu]
+height      = 360
+placeholder = "Name or number…"
+
+[page.main]
+run       = '"$SPOT_CONFIG_DIR/phone-sms.py" people "$PHONE_ID"'
+live      = true
+min_chars = 2
+exec      = '"$SPOT_CONFIG_DIR/phone-sms.py" to "$PHONE_ID" "$PHONE_DO" "$SPOT_VALUE"'

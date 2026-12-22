@@ -105,6 +105,7 @@ PACMAN_PKGS=(
   # viewers: PDF (zathura) · images (swayimg); archives via the `extract` fish function / yazi
   zathura zathura-pdf-mupdf swayimg
   qrencode                       # spot-config/qr.toml
+  kdeconnect sshfs               # spot-config/phone.toml (sshfs: browse the phone's files)
   # yazi power-ups: image/PDF/video previews (kitty graphics protocol + chafa fallback + ffmpegthumbnailer + poppler),
   # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag)
   chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool ripdrag

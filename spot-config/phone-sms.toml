@@ -1,0 +1,22 @@
+# One SMS conversation, newest first, and a reply: Enter sends it. Opened and sent by
+# phone-sms.py, which sets the title (who it goes to).
+
+anchor   = "center"
+width    = 640
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type        = "field"
+id          = "reply"
+placeholder = "Reply…  (Enter sends)"
+required    = true
+
+[[items]]
+type   = "list"
+id     = "past"
+stdin  = true
+height = 420
+
+[submit]
+stdout = "{reply}"

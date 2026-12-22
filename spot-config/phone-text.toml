@@ -1,0 +1,17 @@
+# A link or text for the phone (Phone > Send a link or text…); printed, and sent by
+# phone.sh. A link opens there, text goes to its clipboard.
+
+title    = "Send to the phone"
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type        = "field"
+id          = "text"
+placeholder = "https://…  or any text"
+required    = true
+
+[submit]
+stdout = "{text}"

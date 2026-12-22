@@ -56,6 +56,12 @@ run  = 'shell --block -- ~/.config/yazi/archive.sh close'
 desc = "Close (unmount) the archives you looked into"
 
 [[mgr.prepend_keymap]]
+on   = ["c", "p"]
+run  = 'shell -- ~/.config/spot/phone.sh send %s'
+orphan = true
+desc = "Send the selection to the phone (KDE Connect)"
+
+[[mgr.prepend_keymap]]
 on   = "E"
 run  = 'shell -- nvim %s'
 for  = "unix"

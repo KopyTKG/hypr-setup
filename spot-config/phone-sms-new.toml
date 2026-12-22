@@ -1,0 +1,16 @@
+# A new SMS: Enter sends it. Opened and sent by phone-sms.py, which sets the title
+# (who it goes to).
+
+anchor   = "center"
+width    = 520
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type        = "field"
+id          = "reply"
+placeholder = "Message…  (Enter sends)"
+required    = true
+
+[submit]
+stdout = "{reply}"

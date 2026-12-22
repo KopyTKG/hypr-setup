@@ -57,6 +57,11 @@ label = "󰍹  Display"
 page = "display"
 
 [[page.main.entry]]
+label    = "󰄜  Phone"
+dialog   = "phone.toml"
+keywords = "kde connect ring battery clipboard send files pair"
+
+[[page.main.entry]]
 label = "  System"
 page = "system"
 
