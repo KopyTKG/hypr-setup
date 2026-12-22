@@ -1,0 +1,5 @@
+# The Flatpak Secret portal (KWallet's): same as org.freedesktop.secrets.service,
+# wait for the ksecretd the login started instead of starting a second one.
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.kwallet
+Exec=/bin/sh -c 'exec "$HOME/.local/bin/arch-ksecretd"'

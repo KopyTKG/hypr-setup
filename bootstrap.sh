@@ -94,8 +94,8 @@ PACMAN_PKGS=(
   ttf-cascadia-mono-nerd
   # git / net basics
   git openssh curl tar wl-clipboard
-  # keyring + SSH agent
-  gnome-keyring libsecret gcr-4
+  # passwords: KWallet (ksecretd) unlocked at login by kwallet-pam · libsecret (secret-tool) · gcr-4 (SSH agent)
+  kwallet kwallet-pam libsecret gcr-4
   # shell QoL (referenced by .bashrc)
   lazygit eza bat fd ripgrep git-delta tree net-tools lsof
   # dev toolchains

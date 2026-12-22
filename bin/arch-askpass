@@ -3,7 +3,7 @@
 #
 # Flow:
 #   1. Parse the keyfile path out of openssh's prompt ("Enter passphrase for /…:").
-#   2. Look up the passphrase in the gnome-keyring (via libsecret / secret-tool).
+#   2. Look up the passphrase in the Secret Service, i.e. KWallet (libsecret / secret-tool).
 #   3. Hit → print it on stdout, exit. Caller never sees a prompt.
 #   4. Miss → TUI gum prompt. Inline if we have a TTY; else a floating
 #      `arch-askpass`-class terminal (sized in hypr/windows.lua). Store the

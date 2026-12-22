@@ -1,0 +1,19 @@
+# Opens KWallet with the login password: pam_kwallet5 started ksecretd at the SDDM
+# login with a key made from it, and ksecretd waits for this to hand it the session.
+# ksecretd is a Qt program: it crashes if it gets the session before Hyprland's
+# display exists, so this runs once Hyprland is ready (uwsm exported WAYLAND_DISPLAY).
+# What asks for passwords before that waits for it (bin/arch-ksecretd, the D-Bus
+# activation of the Secret Service). Plasma's plasma-kwallet-pam.service, for uwsm.
+[Unit]
+Description=Unlock KWallet from the login (pam_kwallet_init)
+After=wayland-wm@hyprland.desktop.service
+Before=graphical-session.target
+ConditionPathExists=/usr/lib/pam_kwallet_init
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/pam_kwallet_init
+Slice=background.slice
+
+[Install]
+WantedBy=graphical-session.target

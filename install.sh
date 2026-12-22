@@ -150,7 +150,9 @@ fi
 # linked above and never enabled.
 # Not --now: in a session that started them the old way they already run, and
 # a second copy would join them; they start as services at the next login.
-for unit in spot.service hypridle.service waybar.service; do
+# arch-kwallet-pam moved from graphical-session-pre to graphical-session: reenable drops the old link
+systemctl --user reenable arch-kwallet-pam.service >/dev/null 2>&1 || true
+for unit in arch-kwallet-pam.service spot.service hypridle.service waybar.service; do
   systemctl --user enable "$unit" 2>/dev/null \
     && gray "  $unit enabled (from the next login)" \
     || gray "  $unit: enable failed (check 'systemctl --user status $unit')"
@@ -217,6 +219,37 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
   gray "  kdeglobals: stone colours, breeze-dark icons, fonts, terminal (arch-kterm)"
 else
   red "  kwriteconfig6 missing (comes with dolphin, bootstrap.sh) — Qt apps keep their default look"
+fi
+
+# Passwords: KWallet (ksecretd) is the Secret Service, for Chromium, IntelliJ, the SSH
+# agent + arch-askpass, SMB, Nextcloud and the Flatpak portal. pam_kwallet5 starts and
+# unlocks it at the SDDM login (hypr/autostart.lua runs pam_kwallet_init). Moving the
+# secrets out of gnome-keyring is a one-time step, kde/keyring-to-kwallet.py; until
+# then gnome-keyring keeps answering and KWallet only translates to it.
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file kwalletrc --group Wallet --key "First Use" false   # no wizard
+  for key in "Default Wallet" "Local Wallet"; do                          # the wizard's "__1_"
+    [[ $(kreadconfig6 --file kwalletrc --group Wallet --key "$key") == __*_ ]] &&
+      kwriteconfig6 --file kwalletrc --group Wallet --key "$key" --delete
+  done
+  ss_pid=$(busctl --user status org.freedesktop.secrets 2>/dev/null | sed -n 's/^PID=//p')
+  ss_owner=$( [[ -n $ss_pid ]] && cat "/proc/$ss_pid/comm" 2>/dev/null )
+  if [[ $ss_owner == ksecretd ]] || ! command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    kwriteconfig6 --file kwalletrc --group KSecretD --key Enabled true
+    # A user D-Bus file wins over gnome-keyring's: asking for the Secret Service starts KWallet.
+    mkdir -p "$HOME/.local/share/dbus-1/services"
+    for f in "$REPO"/dbus-1/services/*.service; do
+      link_to "$f" "$HOME/.local/share/dbus-1/services/$(basename "$f")"
+    done
+    gray "  KWallet holds the passwords (Secret Service: ksecretd)"
+  else
+    kwriteconfig6 --file kwalletrc --group KSecretD --key Enabled false
+    # a KDE wallet daemon started with the other setting (it starts again on demand)
+    if pgrep -u "$UID" -x ksecretd >/dev/null; then
+      pkill -u "$UID" -x kwalletd6; pkill -u "$UID" -x ksecretd
+    fi
+    red "  passwords still in gnome-keyring: move them once with kde/keyring-to-kwallet.py (see README → Passwords)"
+  fi
 fi
 
 # Saved SMB shares (yazi's ~/.config/smb-shares.conf) as Places in Dolphin: they open
