@@ -365,3 +365,8 @@
 .spot-detail .spot-app-name { font-weight: bold; }
 .spot-list row:selected .spot-detail .spot-app-name { font-size: 11pt; }
 .spot-list row:selected .spot-detail .spot-app-comment { font-size: 9pt; }
+
+/* The value after a menu row's label (arch-menu.toml: Phone, Power, Battery…):
+   dimmer than the label, but readable; "…" while it cannot be read. */
+.spot-menu-value { color: #a8a29e; font-size: 9pt; margin: 0 10px 0 12px; }
+.spot-menu-value.spot-unknown { color: #57534e; }

@@ -4,6 +4,7 @@
 #
 #   phone.sh pick KEY        do it (KEY is ACTION:DEVICE)
 #   phone.sh send FILE...    send files to the connected phone (yazi: c p)
+#   phone.sh status          one line for the menu's Phone row: "73% ↑" or "not connected"
 #
 # SMS and calls are in phone-sms.py.
 #
@@ -109,6 +110,17 @@ which_phone() {
   sed -n "${pick%%.*}p" <<<"$list" | cut -f1
 }
 
+# The Phone row's value in arch-menu.toml: the first connected phone's battery.
+# No wait for phones to answer (look): the row is read every time the menu shows.
+status() {
+  local id
+  id=$(devices | awk -F'\t' '$2 == "on" && !f { print $1; f = 1 }')
+  [[ -n $id ]] || { echo "not connected"; return; }
+  props "$id" battery | jq -r '
+    if (.charge // -1) >= 0 then "\(.charge)%" + (if .isCharging then " ↑" else "" end)
+    else "connected" end'
+}
+
 send() {
   local id
   (( $# )) || fail "no files given"
@@ -195,5 +207,6 @@ case ${1-} in
   pick)        pick "${2-}" ;;
   send)        shift; send "$@" ;;
   choose)      choose "${2:?}" ;;
-  *)           echo "usage: phone.sh pick KEY | send FILE..." >&2; exit 2 ;;
+  status)      status ;;
+  *)           echo "usage: phone.sh pick KEY | send FILE... | status" >&2; exit 2 ;;
 esac

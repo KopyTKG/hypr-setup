@@ -1,4 +1,5 @@
-# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.9).
+# The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.9; the values beside
+# Phone, Power, Nightlight temperature, VPN, Battery and Update need spot >= 0.20.0).
 #
 #   spot arch-menu.toml                  the menu
 #   spot --page packages arch-menu.toml     one page of it
@@ -59,6 +60,7 @@ page = "display"
 [[page.main.entry]]
 label    = "󰄜  Phone"
 dialog   = "phone.toml"
+value_run = "~/.config/spot/phone.sh status"   # battery of the connected phone (spot >= 0.20.0)
 keywords = "kde connect ring battery clipboard send files pair"
 
 [[page.main.entry]]
@@ -88,6 +90,7 @@ page = "work"
 [[page.main.entry]]
 label = "  Power"
 dialog = "power.toml"
+value_run = "/usr/bin/python3 /usr/bin/powerprofilesctl get"   # the profile in use; system Python, as in power.toml
 keywords = "shutdown reboot restart logout suspend lock"
 
 [page.capture]
@@ -158,6 +161,7 @@ keywords = "background"
 [[page.display.entry]]
 label    = "  Nightlight temperature"
 dialog   = "nightlight.toml"
+value_run = """t=$(hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+' | head -n 1); [ -n "$t" ] && [ "$t" -lt 6000 ] && echo "${t}K" || echo off"""   # 6000 K is Off, as in nightlight.toml
 keywords = "kelvin"
 
 [page.system]
@@ -174,6 +178,7 @@ keywords = "ufw rules ports"
 [[page.system.entry]]
 label    = "󰖂  VPN"
 dialog   = "vpn.toml"
+value_run = """spot get vpn.bar --json | jq -r 'if type == "object" then .tooltip | split("\\n") | map(sub("^[^:]*: "; "")) | join(", ") else "off" end'"""   # the tunnels up
 keywords = "wireguard openvpn tunnel connect"
 
 [[page.system.entry]]
@@ -219,6 +224,7 @@ heading = "Machine"
 [[page.system.entry]]
 label    = "  Battery"
 exec     = "arch-floatterm arch-jolt jolt"
+value_run = "spot get battery.text | sed 's/^Battery //; s/ · [0-9.]*W$//'"   # "87% · 2:10 left", without the watts
 keywords = "jolt power"
 
 [[page.system.entry]]
@@ -246,6 +252,7 @@ title = "Packages"
 [[page.packages.entry]]
 label    = "  Update"
 terminal = "fish -c update"
+value_run = """n=$(head -n 1 ~/.cache/arch-update-check/count 2>/dev/null); [ "${n:-0}" -gt 0 ] && echo "$n waiting" || echo "up to date""""   # arch-update-check's last count
 hold     = true
 keywords = "upgrade"
 

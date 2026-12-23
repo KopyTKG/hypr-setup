@@ -153,7 +153,7 @@ Host *
 
 ## The menu (SUPER+ALT+SPACE)
 
-One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.9; [`spot-config/daemon.toml`](spot-config/daemon.toml) puts every dialog above fullscreen windows, spot ≥ 0.18.0): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · Phone · System · Packages · Config · Links · Remote · Work · Power**.
+One `spot` menu, [`spot-config/arch-menu.toml`](spot-config/arch-menu.toml) (needs spot ≥ 0.10.9; [`spot-config/daemon.toml`](spot-config/daemon.toml) puts every dialog above fullscreen windows, spot ≥ 0.18.0): pages in one window, filtered as you type (smart matching: `rmt` → Remote). Top level: **Apps · Capture · Toggle · Display · Phone · System · Packages · Config · Links · Remote · Work · Power**. Some rows say what they are set to after their label (spot ≥ 0.20.0): **Phone** the phone's battery, **Power** the profile, **Nightlight temperature**, **VPN** the tunnels up, **Battery** the charge and time left, **Update** how many updates are waiting.
 
 Typing shows the matches on the page first, then those on pages below it with the way to them (*Packages › Install fonts*), also by words that are not shown (`uninstall`, `screenshot`). **‹ Back** (also **Backspace** on an empty search, **Alt+Left**) returns to the entry you came through; **Esc** closes. Dialogs the menu opens (Toggle, Display, Wallpaper, Power, Firewall, Sockets) have a Back to their page. `spot --page packages ~/.config/spot/arch-menu.toml` opens one page.
 
