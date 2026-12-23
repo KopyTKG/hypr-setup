@@ -1,0 +1,6 @@
+# spot's daemon (read once when it starts: systemctl --user restart spot).
+# Every key: https://github.com/KopyTKG/spot/blob/main/docs/daemon.md
+
+# Dialogs above fullscreen windows (a game, a video), not under them: the menu,
+# the password prompt, the phone. A dialog's own `layer` would win. spot >= 0.18.0.
+layer = "overlay"
