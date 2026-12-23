@@ -52,7 +52,9 @@ label   = "Battery"
 type    = "tiles"
 id      = "battery"
 columns = 3
-default_run = "powerprofilesctl get"   # opens on the profile in use
+# powerprofilesctl is a system Python script (#!/usr/bin/env python3). mise's global
+# Python comes first on PATH and has no python-gobject, so run it with the system one.
+default_run = "/usr/bin/python3 /usr/bin/powerprofilesctl get"   # opens on the profile in use
 current = "default"   # badged "active" (spot >= 0.10.13)
 
 [[items.tiles]]
@@ -75,7 +77,7 @@ value = "performance"
 spawn = true
 exec  = '''
 case $SPOT_ACTIVE in
-  battery) powerprofilesctl set "$SPOT_VALUE_BATTERY"; exit ;;
+  battery) /usr/bin/python3 /usr/bin/powerprofilesctl set "$SPOT_VALUE_BATTERY"; exit ;;
   session) action=$SPOT_VALUE_SESSION ;;
   *)       action=$SPOT_VALUE_ACTION ;;
 esac
