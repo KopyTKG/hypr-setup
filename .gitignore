@@ -28,3 +28,8 @@
 # Written by the old bin/arch-display (per-machine monitor layout); still read by
 # hypr/monitors.lua until the display spot mod keeps one in ~/.local/state/hypr-display
 /hypr/display.lua
+
+# thefuck writes its default settings.py on first run (~/.config/thefuck links here);
+# the rules in thefuck/rules/ stay tracked
+/thefuck/settings.py
+**/__pycache__/
