@@ -1,6 +1,7 @@
 # Phone (Menu > Phone), through KDE Connect: battery, ring, send the clipboard, files,
-# links and text, SMS, calls, browse its files, pair. See phone.sh. The first row is the phone;
-# picking it sends a ping.
+# links and text, SMS, calls, browse its files, pair. The first row is the phone;
+# picking it sends a ping. The rows come from phone-live.py, which follows KDE Connect
+# and updates them as soon as something changes (spot >= 0.19.0); picking one is phone.sh.
 #
 #   spot ~/.config/spot/phone.toml
 #
@@ -14,15 +15,21 @@ style    = "spot.css"
 keyboard = "exclusive"
 toggle   = true
 
+[backend]
+name = "phone"
+run  = '"$SPOT_CONFIG_DIR/phone-live.py"'
+
 [menu]
 height      = 480
 placeholder = "Filter…"
 
 [page.main]
 title   = "Phone"
-run     = '"$SPOT_CONFIG_DIR/phone.sh" rows'
+from    = "phone.rows"
 exec    = '"$SPOT_CONFIG_DIR/phone.sh" pick "$SPOT_VALUE"'
-refresh = 5000
+# A menu page reads its value again only on refresh: here that is the value phone-live.py
+# last published, no command and no D-Bus call (it publishes when KDE Connect changes).
+refresh = 1000
 
 [[page.main.entry]]
 label = "󰌸  Unpair…"
@@ -30,5 +37,5 @@ page  = "unpair"
 
 [page.unpair]
 title = "Unpair"
-run   = '"$SPOT_CONFIG_DIR/phone.sh" unpair-rows'
+from  = "phone.unpair"
 exec  = '"$SPOT_CONFIG_DIR/phone.sh" pick "$SPOT_VALUE"'

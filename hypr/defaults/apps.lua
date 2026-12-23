@@ -38,6 +38,9 @@ rule({ match = { title = ".*is sharing.*" }, workspace = "special silent" })
 -- Remove 1px border around hyprshot screenshots
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "spot" }, no_anim = true })
+-- spot dialogs shown as normal windows (window = true) have the class dev.kopy.spot.c_<file name>.
+-- An SMS conversation comes back after each reply: float it in the middle, same size every time.
+rule({ match = { class = "^dev\\.kopy\\.spot\\.c_phone_sms$" }, float = true, center = true, size = { 660, 640 } })
 
 ---- Dev ----
 rule({ name = "jetbrains-focus", match = { class = "^(jetbrains-.*)$" }, no_follow_mouse = true })

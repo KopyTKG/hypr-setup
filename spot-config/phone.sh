@@ -1,9 +1,7 @@
 #!/bin/bash
-# phone.sh — the phone menu's rows and what picking one does (spot-config/phone.toml),
-# through KDE Connect.
+# phone.sh — what picking a row of the phone menu does (spot-config/phone.toml),
+# through KDE Connect. The rows themselves come from phone-live.py.
 #
-#   phone.sh rows            "LABEL<TAB>KEY" lines
-#   phone.sh unpair-rows     the paired phones, for the Unpair page
 #   phone.sh pick KEY        do it (KEY is ACTION:DEVICE)
 #   phone.sh send FILE...    send files to the connected phone (yazi: c p)
 #
@@ -72,59 +70,6 @@ look() {
 
 name_of() { props "$1" | jq -r '.name | gsub("[[:cntrl:]]"; " ") | .[:60]'; }
 code_of() { props "$1" | jq -r '.verificationKey // ""'; }
-
-battery() {
-  props "$1" battery | jq -r 'select(.charge >= 0) | "   \(.charge)%" + (if .isCharging then " ↑" else "" end)'
-}
-
-# Ports 1714-1764 missing from ufw's rules (world-readable; absent: no ufw).
-firewall_shut() {
-  [[ -r /etc/ufw/user.rules && -r /etc/ufw/ufw.conf ]] || return 1
-  grep -qi '^ENABLED=yes' /etc/ufw/ufw.conf && ! grep -q '1714:1764' /etc/ufw/user.rules
-}
-
-rows() {
-  local list id state name plugins suffix on
-  command -v kdeconnectd >/dev/null || { printf 'KDE Connect is not installed\tnone\n'; return; }
-  list=$(look)
-  on=$(grep -c $'\ton\t' <<<"$list")
-  while IFS=$'\t' read -r id state name; do
-    case $state in
-      on)
-        suffix=; (( on > 1 )) && suffix="  ·  $name"
-        plugins=$(dev_call "$id" "" loadedPlugins 2>/dev/null | jq -r '.data[0][]')
-        has() { grep -qx "kdeconnect_$1" <<<"$plugins"; }
-        printf '󰄜  %s%s\tping:%s\n' "$name" "$(battery "$id")" "$id"
-        has findmyphone && printf '󰂞  Ring it%s\tring:%s\n' "$suffix" "$id"
-        has clipboard   && printf '󰆒  Send the clipboard%s\tclip:%s\n' "$suffix" "$id"
-        has share       && printf '󰈪  Send files…%s\tfile:%s\n󰍩  Send a link or text…%s\ttext:%s\n' "$suffix" "$id" "$suffix" "$id"
-        has sms         && printf '󰊌  Messages…%s\tsms:%s\n󰙓  New SMS…%s\tnewsms:%s\n' "$suffix" "$id" "$suffix" "$id"
-        has telephony   && has share && printf '󰏲  Call…%s\tcall:%s\n' "$suffix" "$id"
-        has sftp        && printf '󰉋  Browse its files%s\tbrowse:%s\n' "$suffix" "$id"
-        has lockdevice  && printf '󰌾  Lock it%s\tlock:%s\n' "$suffix" "$id" ;;
-      asks)
-        printf '󰄬  Accept %s, if it shows %s\taccept:%s\n' "$name" "$(code_of "$id")" "$id"
-        printf '󰅖  Refuse %s\trefuse:%s\n' "$name" "$id" ;;
-      asked) printf '…  Waiting for %s to accept %s\tnone\n' "$name" "$(code_of "$id")" ;;
-      new)   printf '󰌹  Pair with %s\tpair:%s\n' "$name" "$id" ;;
-      off)   printf '○  %s   not connected\tnone\n' "$name" ;;
-    esac
-  done <<<"$list"
-  [[ -n $list ]] || printf 'No phone found: open KDE Connect on it, same Wi-Fi\tnone\n'
-  if ! (( on )) && firewall_shut; then
-    printf '󰻌  The firewall has no KDE Connect rule: open it\tfirewall\n'
-  fi
-}
-
-unpair_rows() {
-  local id state name any=
-  while IFS=$'\t' read -r id state name; do
-    [[ $state == on || $state == off ]] || continue
-    any=1
-    printf '󰌸  Unpair %s\tunpair:%s\n' "$name" "$id"
-  done < <(devices)
-  [[ -n $any ]] || printf 'No paired phone\tnone\n'
-}
 
 # wait_pair DEVICE: until it is paired (0), or refused or timed out (1)
 wait_pair() {
@@ -247,10 +192,8 @@ pick() {
 }
 
 case ${1-} in
-  rows)        rows ;;
-  unpair-rows) unpair_rows ;;
   pick)        pick "${2-}" ;;
   send)        shift; send "$@" ;;
   choose)      choose "${2:?}" ;;
-  *)           echo "usage: phone.sh rows | unpair-rows | pick KEY | send FILE..." >&2; exit 2 ;;
+  *)           echo "usage: phone.sh pick KEY | send FILE..." >&2; exit 2 ;;
 esac

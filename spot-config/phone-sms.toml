@@ -1,10 +1,16 @@
-# One SMS conversation, newest first, and a reply: Enter sends it. Opened and sent by
-# phone-sms.py, which sets the title (who it goes to).
+# One SMS conversation, newest first, and a reply: Enter sends it. A normal window
+# (spot >= 0.19.0) to keep beside your work: phone-sms.py opens it again after each
+# reply, and its backend (phone-sms.py live) adds messages as they come. Esc closes it.
+# phone-sms.py sets the title (who it goes to), PHONE_ID and PHONE_THREAD.
 
-anchor   = "center"
-width    = 640
-style    = "spot.css"
-keyboard = "exclusive"
+window = true
+width  = 640
+height = 620
+style  = "spot.css"
+
+[backend]
+name = "sms"
+run  = '"$SPOT_CONFIG_DIR/phone-sms.py" live "$PHONE_ID" "$PHONE_THREAD"'
 
 [[items]]
 type        = "field"
@@ -13,10 +19,9 @@ placeholder = "Reply…  (Enter sends)"
 required    = true
 
 [[items]]
-type   = "list"
-id     = "past"
-stdin  = true
-height = 420
+type = "list"
+id   = "past"
+from = "sms.thread"
 
 [submit]
 stdout = "{reply}"

@@ -2,7 +2,8 @@
 """SMS and calls for the phone menu (spot-config/phone.sh), through KDE Connect.
 
   phone-sms.py threads DEVICE            the conversations, as menu rows
-  phone-sms.py open DEVICE KEY           one of them: read it and reply
+  phone-sms.py open DEVICE KEY           one of them: read it and reply, in a window
+  phone-sms.py live DEVICE THREAD        that window's backend: its messages, as they come
   phone-sms.py people DEVICE             contacts matching $SPOT_QUERY, as menu rows
   phone-sms.py to DEVICE call|sms KEY    call or write to one of them
 
@@ -13,6 +14,7 @@ A call is only prepared: the phone opens its dialer with the number, you press c
 """
 
 import glob
+import json
 import os
 import quopri
 import re
@@ -195,19 +197,33 @@ def threads(phone):
         print(f"{mark} {who(m['from'], names)}   {when(m['date'])}   {clean(body(m), 60)}\tt:{m['thread']}")
 
 
-def ask(title, rows=()):
-    """The reply dialog: what was typed, or None."""
+def ask(title, phone=None, thread=None):
+    """The reply dialog (a conversation's window when thread is given): what was typed, or None."""
     env = dict(os.environ, SPOT_TITLE=title)
     for name in ("SPOT_BACK", "SPOT_QUERY", "SPOT_DEFAULT", "SPOT_PLACEHOLDER"):
         env.pop(name, None)
-    config = os.path.join(HERE, "phone-sms.toml" if rows else "phone-sms-new.toml")
-    done = subprocess.run(["spot", config], input="".join(r + "\n" for r in rows), stdout=subprocess.PIPE, text=True, env=env)
+    if thread is None:
+        config = "phone-sms-new.toml"
+    else:
+        config = "phone-sms.toml"
+        env.update(PHONE_ID=phone.device, PHONE_THREAD=str(thread))
+    done = subprocess.run(["spot", os.path.join(HERE, config)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, env=env)
     return done.stdout.strip() or None if done.returncode == 0 else None
 
 
 def notify(title, text=""):
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     subprocess.run(["notify-send", "-a", "spot", "--", title, text])
+
+
+def lines(messages):
+    """A conversation's rows, newest first (next to the reply), long ones wrapped."""
+    rows = []
+    for m in messages:
+        mark = "✗" if m["failed"] else "→" if m["sent"] else "←"
+        first, *rest = textwrap.wrap(body(m), 58) or [""]
+        rows += [f"{mark} {when(m['date'])}  {first}"] + ["      " + line for line in rest]
+    return rows
 
 
 def open_thread(phone, key):
@@ -222,15 +238,63 @@ def open_thread(phone, key):
     if not messages:
         raise Fail("the phone did not send that conversation")
     name = who(messages[0]["from"], names_of(phone))
-    rows = []
-    for m in messages:  # newest first, next to the reply
-        mark = "✗" if m["failed"] else "→" if m["sent"] else "←"
-        first, *rest = textwrap.wrap(body(m), 58)
-        rows += [f"{mark} {when(m['date'])}  {first}"] + ["      " + line for line in rest]
-    reply = ask(name, rows)
-    if reply:
+    # The window closes when a reply is sent: hand it to the phone and open it again,
+    # until Esc. What was sent shows up in it once the phone has sent it.
+    while True:
+        reply = ask(name, phone, number)
+        if not reply:
+            return
         phone.call(CONV, "replyToConversation", GLib.Variant("(xsav)", (number, reply, [])))
-        notify("SMS handed to the phone", "to " + name)
+
+
+def live(phone, thread):
+    """Backend of a conversation's window (spot's [backend], JSON lines): publish its
+    rows now and whenever a message of it comes, until spot closes stdin."""
+    if not re.fullmatch(r"-?[0-9]+", thread):
+        raise Fail("unknown conversation")
+    number, loop = int(thread), GLib.MainLoop()
+
+    def say(line):
+        sys.stdout.write(json.dumps(line, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+    say({"protocol": 1})
+    try:
+        shown = {m["id"]: m for m in phone.thread(number)}
+    except GLib.Error:
+        shown = None
+    if shown:
+        say({"publish": "thread", "data": lines(sorted(shown.values(), key=lambda m: m["date"], reverse=True))})
+    else:
+        say({"publish": "thread", "error": "the phone did not send this conversation"})
+        shown = {}
+
+    def signal(_bus, _from, _path, _iface, name, args):
+        if name not in ("conversationCreated", "conversationUpdated"):
+            return
+        m = message(args.unpack()[0])
+        if m["thread"] != number or shown.get(m["id"]) == m:
+            return
+        shown[m["id"]] = m
+        newest = sorted(shown.values(), key=lambda m: m["date"], reverse=True)[:SHOWN]
+        say({"publish": "thread", "data": lines(newest)})
+
+    def request(_fd, _cond):
+        line = sys.stdin.readline()
+        if not line:  # the window was closed
+            loop.quit()
+            return False
+        try:
+            asked = json.loads(line)
+        except ValueError:
+            return True
+        if isinstance(asked, dict) and "request" in asked:
+            say({"reply": asked["request"], "error": "this window takes no requests"})
+        return True
+
+    phone.bus.signal_subscribe(BUS, CONV, None, phone.path, None, 0, signal)
+    GLib.io_add_watch(sys.stdin.fileno(), GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, request)
+    loop.run()
 
 
 def people(phone):
@@ -273,7 +337,7 @@ def to(phone, do, key):
 
 
 def main():
-    commands = {"threads": (threads, 1), "open": (open_thread, 2), "people": (people, 1), "to": (to, 3)}
+    commands = {"threads": (threads, 1), "open": (open_thread, 2), "live": (live, 2), "people": (people, 1), "to": (to, 3)}
     run, count = commands.get(sys.argv[1] if len(sys.argv) > 1 else "", (None, 0))
     if not run or len(sys.argv) != 2 + count:
         sys.exit(__doc__)
@@ -281,6 +345,9 @@ def main():
         run(Phone(sys.argv[2]), *sys.argv[3:])
     except (Fail, GLib.Error) as e:
         why = str(e) if isinstance(e, Fail) else "KDE Connect did not answer, or SMS is off for this phone"
+        if sys.argv[1] == "live":
+            print(why, file=sys.stderr)  # the window says it (stderr's last line)
+            sys.exit(1)
         if sys.argv[1] in ("threads", "people"):
             sys.exit(why)  # the menu says it
         subprocess.run(["notify-send", "-u", "critical", "-a", "spot", "--", "Phone: not done", why])
