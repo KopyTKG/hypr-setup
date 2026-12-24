@@ -107,10 +107,13 @@ PACMAN_PKGS=(
   qrencode                       # spot-config/qr.toml
   # Dolphin (folders, SUPER+F; open/save dialogs through the KDE portal) and what it needs outside Plasma:
   # kio-extras = previews and sftp/smb; thumbnailers for images, PDFs, video; kimageformats = webp/avif/psd;
-  # kio-admin = "Open as Administrator"; archlinux-xdg-menu = the application tree behind "Open With";
+  # kio-admin = "Open as Administrator"; ark = Extract and Compress in the right-click menu;
+  # archlinux-xdg-menu = the application tree behind "Open With";
   # breeze + plasma-integration = the style and the Qt platform theme that reads the colours in kdeglobals
-  dolphin kio-extras kdegraphics-thumbnailers ffmpegthumbs kimageformats kio-admin archlinux-xdg-menu
+  dolphin kio-extras kdegraphics-thumbnailers ffmpegthumbs kimageformats kio-admin ark archlinux-xdg-menu
   xdg-desktop-portal-kde breeze breeze-icons plasma-integration
+  # ark's formats beyond zip/tar (libarchive): RAR (unrar, unarchiver), ARJ, LRZ, LZO; 7Z is 7zip (yazi's line)
+  unrar unarchiver arj lrzip lzop
   # konsole: only for Dolphin's F4 terminal panel (its part); "Open Terminal Here" stays kitty (arch-kterm)
   konsole
   # FTP / SFTP client
