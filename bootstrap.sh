@@ -102,8 +102,9 @@ PACMAN_PKGS=(
   jdk-openjdk kotlin maven gradle texlive-meta bun go
   # default-keybind apps
   chromium
-  # viewers: PDF (zathura) · images (swayimg); archives via the `extract` fish function / yazi
-  zathura zathura-pdf-mupdf swayimg
+  # viewers, KDE like Dolphin (the stone colours from kdeglobals): documents (PDF, EPUB, DjVu,
+  # comics) in okular, images in gwenview; archives in ark (below) or the `extract` fish function
+  okular gwenview
   qrencode                       # spot-config/qr.toml
   # Dolphin (folders, SUPER+F; open/save dialogs through the KDE portal) and what it needs outside Plasma:
   # kio-extras = previews and sftp/smb; thumbnailers for images, PDFs, video; kimageformats = webp/avif/psd;
