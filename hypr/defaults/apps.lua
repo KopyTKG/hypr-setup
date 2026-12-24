@@ -82,7 +82,7 @@ rule({ name = "moonlight", match = { class = "com.moonlight_stream.Moonlight" },
 -- Floating windows
 rule({ match = { tag = "floating-window" }, float = true, center = true, size = { 875, 600 } })
 
-rule({ match = { class = "(org.codeberg.dnkl.foot|org.pwmt.zathura|com.gabm.satty|swayimg|mpv)" }, tag = "+floating-window" })
+rule({ match = { class = "(org.codeberg.dnkl.foot|com.gabm.satty|mpv)" }, tag = "+floating-window" })
 rule({
     match = {
         class = "(xdg-desktop-portal-gtk|org.freedesktop.impl.portal.desktop.kde|sublime_text|DesktopEditors|ONLYOFFICE)",
@@ -92,7 +92,7 @@ rule({
 })
 
 -- No transparency on media windows
-opaque({ class = "^(zoom|vlc|mpv|org.kde.kdenlive|com.obsproject.Studio|com.github.PintaProject.Pinta|swayimg)$" })
+opaque({ class = "^(zoom|vlc|mpv|org.kde.kdenlive|com.obsproject.Studio|com.github.PintaProject.Pinta|org.kde.gwenview)$" })
 
 -- Popped window rounding
 rule({ match = { tag = "pop" }, rounding = 8 })
@@ -120,5 +120,18 @@ rule({
     pin = true,
     no_initial_focus = true,
     no_dim = true,
+    move = { "(monitor_w-window_w-40)", "(monitor_h-window_h-40)" },
+})
+
+---- Ark's progress dialog (Dolphin's Extract / Compress) ----
+-- A small window in the bottom-right corner that takes no focus, instead of one in the
+-- middle of the screen. Only the progress dialog ("Extracting Files (50%) — Ark"): its
+-- questions ("File Already Exists", where to compress to) still open in the middle.
+rule({
+    match = { class = "^org\\.kde\\.ark$", title = "^(Extracting|Compressing|Adding|Creating|Testing)\\b.*Ark$" },
+    float = true,
+    pin = true,
+    no_initial_focus = true,
+    size = { 380, 150 },
     move = { "(monitor_w-window_w-40)", "(monitor_h-window_h-40)" },
 })

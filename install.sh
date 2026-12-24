@@ -287,11 +287,12 @@ unset_default() { # <desktop file> <type>...
   (( ${#types[@]} == 0 )) || xdg-mime default "$app" "${types[@]}"
 }
 
-# Route folders / PDFs / images at Dolphin, zathura and swayimg
+# Route folders / documents / images at Dolphin, Okular and Gwenview
 if command -v xdg-mime >/dev/null 2>&1; then
-  # drop leftovers that point at removed KDE apps, before filling the gaps
+  # zathura and swayimg were the setup's viewers until Okular and Gwenview, not your
+  # choice: drop them, so the gaps below are filled with the new ones
   if [[ -f $HOME/.config/mimeapps.list ]]; then
-    sed -i -E '/org\.kde\.(okular|gwenview|ark|kcalc)/d' "$HOME/.config/mimeapps.list"
+    sed -i -E '/=(org\.pwmt\.zathura|swayimg)\.desktop;?$/d' "$HOME/.config/mimeapps.list"
   fi
   # Folders: Dolphin, also where yazi was the default (yazi was the setup's choice
   # until Dolphin came back, not yours); another app you picked stays.
@@ -302,10 +303,12 @@ if command -v xdg-mime >/dev/null 2>&1; then
   else
     unset_default yazi.desktop inode/directory || true
   fi
-  unset_default org.pwmt.zathura.desktop application/pdf application/epub+zip || true
-  unset_default swayimg.desktop \
-    image/png image/jpeg image/gif image/webp image/bmp image/tiff image/x-xpixmap || true
-  gray "  default apps → Dolphin / zathura / swayimg (where none was chosen)"
+  unset_default okularApplication_pdf.desktop application/pdf || true
+  unset_default okularApplication_epub.desktop application/epub+zip || true
+  unset_default org.kde.gwenview.desktop \
+    image/png image/jpeg image/gif image/webp image/bmp image/tiff image/x-xpixmap \
+    image/svg+xml image/avif image/heif image/jxl || true
+  gray "  default apps → Dolphin / Okular / Gwenview (where none was chosen)"
 
   # Spreadsheets / office docs → OnlyOffice (else Krita hijacks text/csv, etc.)
   # Flatpak build preferred; the native onlyoffice-bin entry is the fallback.

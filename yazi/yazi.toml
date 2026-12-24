@@ -27,8 +27,8 @@ suppress_preload = false
 # %h / %s, never inside quotes (see the top of keymap.toml).
 [opener]
 edit    = [{ run = 'nvim %s',                         desc = "nvim",              block  = true, for = "unix" }]
-pdf     = [{ run = 'zathura %s',                      desc = "zathura",           orphan = true, for = "unix" }]
-image   = [{ run = 'swayimg %s',                      desc = "swayimg",           orphan = true, for = "unix" }]
+pdf     = [{ run = 'okular %s',                       desc = "Okular",            orphan = true, for = "unix" }]
+image   = [{ run = 'gwenview %s',                     desc = "Gwenview",          orphan = true, for = "unix" }]
 play    = [{ run = 'mpv %s',                          desc = "mpv",               orphan = true, for = "unix" }]
 # Archives (yazi/archive.sh): Enter walks inside; extracting makes a folder of its own.
 browse  = [{ run = '~/.config/yazi/archive.sh open %s1',    desc = "Look inside",          block = true, for = "unix" }]
