@@ -12,7 +12,7 @@ input   = "turn the touchpad on or off"
 
 [permissions.app]
 "com.spotify.Client.desktop"      = "start Spotify on SUPER+M when it is not open"
-"com.discordapp.Discord.desktop"  = "start Discord on SUPER+D when it is not open"
+"dev.vencord.Vesktop.desktop"     = "start Vesktop (Discord) on SUPER+D when it is not open"
 "org.mozilla.thunderbird.desktop" = "start Thunderbird on SUPER+E when it is not open"
 "arch-passwords.desktop"          = "open the Nextcloud passwords extension's popup on SUPER+ALT+P (Chromium with the extension's page)"
 "arch-otp.desktop"                = "open the Nextcloud OTP extension's popup on SUPER+ALT+O (Chromium with the extension's page)"

@@ -5,7 +5,7 @@
 #   [0/6] sudo check + keepalive
 #   [1/6] yay (AUR helper)
 #   [2/6] pacman -S the extra/multilib stack (Hyprland, audio, Wayland, dev tools)
-#   [3/6] yay -S the AUR / chaotic-aur bits (spot, mpvpaper, AUR-only TUIs)
+#   [3/6] yay -S the AUR / chaotic-aur bits (spot, keycap, mpvpaper, AUR-only TUIs)
 #   [4/6] GPU drivers (interactive — gum choose AMD/Intel/Nvidia/skip)
 #   [5/6] Enable + configure system services (sddm, bluetooth, iwd, resolved)
 #   [6/6] Hand off to ./install.sh (symlink configs, enable gcr-ssh-agent, …)
@@ -158,6 +158,8 @@ AUR_PKGS=(
   xdg-desktop-portal-termfilechooser
   # spot: TOML+CSS layer-shell dialog runtime (prebuilt release; spot-git builds from head)
   spot-bin
+  # keybinds drawn on a keyboard (SUPER+F1)
+  keycap-bin
   # drag & drop out of yazi (prebuilt where chaotic-aur is set up, built from the AUR elsewhere)
   ripdrag
   # package installs and removals (menu -> Packages, the `update` command)

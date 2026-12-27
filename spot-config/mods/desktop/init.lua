@@ -235,7 +235,7 @@ end
 -- mod.toml's [permissions.app] lists.
 local APPS = {
   spotify     = { classes = { "spotify" },            entry = "com.spotify.Client.desktop" },
-  discord     = { classes = { "discord", "vesktop" }, entry = "com.discordapp.Discord.desktop" },
+  discord     = { classes = { "discord", "vesktop" }, entry = "dev.vencord.Vesktop.desktop" },
   thunderbird = { classes = { "thunderbird" },        entry = "org.mozilla.thunderbird.desktop" },
 }
 
