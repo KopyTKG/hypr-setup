@@ -402,4 +402,10 @@ mods_notice() {
 mkdir -p "$HOME/.local/state/hypr-display"   # the display spot mod's grant: must exist when it starts
 mkdir -p "$HOME/.cache/spot-vpn"             # the vpn spot mod's grants: must exist when it starts
 mkdir -p "$HOME/.cache/yay"                  # the cache spot mod's grants: must exist when it starts
+
+# The same for the setup itself (setup.toml): until it is approved, no menu or launcher opens.
+if command -v spot >/dev/null 2>&1 &&
+   spot configs "$REPO" 2>/dev/null | head -n 1 | grep -q "will not open"; then
+  red "spot will not open the menus and the launcher until you approve this setup:  spot configs allow"
+fi
 mods_notice
