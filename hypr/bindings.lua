@@ -1,7 +1,7 @@
 -- Application bindings
 local exec = hl.dsp.exec_cmd
 
-local terminal = "uwsm app -- $TERMINAL"
+local terminal = "uwsm app -- ${TERMINAL:-xdg-terminal-exec}"
 local browser = "chromium"
 
 local function bind(keys, action, desc)
