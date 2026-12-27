@@ -2,7 +2,8 @@
 # arch-waybar — start waybar with the bar for workspaces 1-5 on the main screen
 # (systemd/user/waybar.service.d). waybar/config.jsonc names the laptop panel; on a
 # machine without one, the main monitor chosen with arch-monitors takes its place, or
-# the first one when it is not there (as in hypr/machine.lua and workspaces.lua).
+# the first one when it is not there (as in hypr/machine.lua and workspaces.lua). The
+# battery module goes too: it would show a wireless mouse's or headset's battery.
 for panel in /sys/class/drm/card*-{eDP,LVDS,DSI}-*; do
   [[ -e $panel ]] && exec /usr/bin/waybar
 done
@@ -10,6 +11,8 @@ done
 main=$(cat "$HOME/.local/state/hypr-display/main" 2>/dev/null)
 main=$(hyprctl monitors -j | jq -r --arg m "$main" 'sort_by(.id) | (map(select(.name == $m)) + .)[0].name // empty')
 [[ $main =~ ^[A-Za-z0-9-]+$ ]] || exec /usr/bin/waybar
-out=${XDG_RUNTIME_DIR:?}/arch-waybar.jsonc
-sed -E "s/^( *\"output\": \"!?)eDP-1\"/\1$main\"/" "$HOME/.config/waybar/config.jsonc" > "$out"
+out=${XDG_RUNTIME_DIR:?}/arch-waybar.jsonc modules=$XDG_RUNTIME_DIR/arch-waybar-modules.jsonc
+sed -E '/"modules":/s/, *"battery"//' "$HOME/.config/waybar/modules.jsonc" > "$modules"
+sed -E -e "s/^( *\"output\": \"!?)eDP-1\"/\1$main\"/" \
+  -e "s|~/\.config/waybar/modules\.jsonc|$modules|" "$HOME/.config/waybar/config.jsonc" > "$out"
 exec /usr/bin/waybar -c "$out"

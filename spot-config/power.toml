@@ -48,7 +48,7 @@ label = "Shutdown"
 value = "shutdown"
 
 [[items]]
-label   = "Battery"
+label   = "Power profile"
 type    = "tiles"
 id      = "battery"
 columns = 3

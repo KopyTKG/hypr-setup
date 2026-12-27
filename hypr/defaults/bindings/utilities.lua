@@ -1,5 +1,7 @@
 local exec = hl.dsp.exec_cmd
 
+local laptop = require("machine").laptop   -- battery and panel keys: not on a desktop
+
 local function bind(keys, action, desc, opts)
     opts = opts or {}
     opts.description = desc
@@ -33,7 +35,7 @@ bind("SUPER + SHIFT + ALT + COMMA", exec("makoctl restore"), "Restore last notif
 -- Toggles
 bind("SUPER + CTRL + I", exec("spot call desktop.idle"), "Toggle locking on idle")
 bind("SUPER + CTRL + N", exec("spot call desktop.nightlight"), "Toggle nightlight")
-bind("SUPER + CTRL + Delete", exec("spot call desktop.internal"), "Toggle laptop display")
+if laptop then bind("SUPER + CTRL + Delete", exec("spot call desktop.internal"), "Toggle laptop display") end
 
 -- ==== Screenshots ====
 -- Captures
@@ -45,14 +47,14 @@ bind("SUPER + PRINT", exec("pkill hyprpicker || hyprpicker -a"), "Color picker")
 -- ==== Menus & system ====
 -- Waybar-less information
 bind("SUPER + CTRL + ALT + T", exec([[notify-send -u low "$(date +"%A %H:%M  ·  %d %B %Y  ·  Week %V")"]]), "Show time")
-bind("SUPER + CTRL + ALT + B", exec("spot call battery.status"), "Show battery remaining")
+if laptop then bind("SUPER + CTRL + ALT + B", exec("spot call battery.status"), "Show battery remaining") end
 
 -- Control panels (TUI, in floating terminal)
 bind("SUPER + CTRL + A", exec("arch-floatterm arch-wiremix wiremix"), "Audio controls")
 bind("SUPER + CTRL + B", exec("arch-floatterm arch-bluetui sh -c 'rfkill unblock bluetooth; exec bluetui'"),
     "Bluetooth controls")
 bind("SUPER + CTRL + W", exec("arch-floatterm arch-impala sh -c 'rfkill unblock wifi; exec impala'"), "Wifi controls")
-bind("SUPER + CTRL + P", exec("arch-floatterm arch-jolt jolt"), "Battery / power")
+if laptop then bind("SUPER + CTRL + P", exec("arch-floatterm arch-jolt jolt"), "Battery / power") end
 bind("SUPER + CTRL + T", exec("arch-floatterm arch-btop btop"), "Activity")
 
 -- ==== Display ====
