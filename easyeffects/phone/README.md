@@ -4,7 +4,7 @@
 Wavelet accepts only AutoEq's exact 127 frequencies, so the `* GraphicEQ.txt` files
 (other equalizers) are rejected there.
 
-In use with the Fairbuds 2: **`fairbuds-phone-v3 Wavelet.txt`**
+In use with the Fairbuds 2: **`fairbuds-phone-v4 Wavelet.txt`**
 
 | Wavelet setting | Value |
 |---|---|
@@ -20,4 +20,5 @@ and top boosts go over full scale and clip.
 |---|---|
 | `fairbuds-stable-v2` | same curve as the laptop preset; too loud and sharp on the phone |
 | `fairbuds-phone-v1` | v2 with 5 dB less deep bass |
-| `fairbuds-phone-v3` | bass halfway between those two, 2.5 dB less from 4.5 kHz up |
+| `fairbuds-phone-v3` | bass halfway between those two, 2.5 dB less from 4.5 kHz up; bass drowned the instruments |
+| `fairbuds-phone-v4` | v3 with 1.5 dB less deep bass, and instruments up: 1.5 dB at 230-650 Hz, 2 dB at 1.9-3.6 kHz |
