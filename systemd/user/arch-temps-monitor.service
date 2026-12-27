@@ -3,6 +3,8 @@ Description=Warn when a sensor stays at its critical temperature
 
 Requisite=graphical-session.target
 After=graphical-session.target
+# Not in a Plasma session on the same machine.
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=KDE
 
 [Service]
 Type=oneshot

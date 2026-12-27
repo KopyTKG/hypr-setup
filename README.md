@@ -80,6 +80,8 @@ One-shot bootstrap — `./bootstrap.sh` takes a vanilla Arch box (post-`pacstrap
 5. **Services + network** — enables `sddm`, `bluetooth`, `iwd`, `systemd-resolved`; writes `/etc/iwd/main.conf` (DHCP+DNS via systemd) and points `/etc/resolv.conf` at the systemd stub; on a btrfs root creates the snapper `root` config, enables `snapper-cleanup.timer` (prunes the `update` snapshots), and (on limine) installs + enables `limine-snapper-sync`; runs `xdg-user-dirs-update`
 6. **install.sh** — symlink configs, browser policy, systemd user env, gcr-ssh-agent, SDDM + Plymouth themes
 
+On a machine that already has a desktop (CachyOS with Plasma, say) it leaves alone what is there: NetworkManager (no `iwd`, no `resolv.conf`), another login manager than SDDM, and an LTS kernel. With Secure Boot on it adds no kernel, no Plymouth theme and no `limine-snapper-sync`. The bar, hypridle and spot do not start in Plasma; `kdeglobals` is shared with it, the original is kept as `kdeglobals.before-hypr-setup`.
+
 The package lists are inline at the top of `bootstrap.sh`. Re-running is safe: pacman/yay use `--needed`, services are `is-enabled`-checked, config files are only written when missing.
 
 `linux-lts` is installed alongside whatever kernel you pacstrapped with. mkinitcpio's pacman hook auto-generates `initramfs-linux-lts.img`. The bootloader entry depends on what you use:

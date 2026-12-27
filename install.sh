@@ -7,6 +7,7 @@ REPO=$(dirname "$(readlink -f "$0")")
 TS=$(date +%s)
 
 source "$REPO/lib/colors.sh"
+source "$REPO/lib/machine.sh"
 
 link_to() {
   local src=$1 dst=$2
@@ -137,7 +138,13 @@ if [[ -d "$REPO/systemd/user" ]]; then
   rm -rf "$HOME/.cache/arch-keybinds"   # what arch-keybinds cached (it is gone)
   systemctl --user daemon-reload 2>/dev/null || true
   mkdir -p "$HOME/.cache/arch-update-check"   # the updates spot mod's grant: must exist when it starts
-  for timer in arch-update-check.timer arch-battery-monitor.timer arch-temps-monitor.timer; do
+  timers=(arch-update-check.timer arch-temps-monitor.timer)
+  if has_battery; then
+    timers+=(arch-battery-monitor.timer)
+  else
+    gray "  no battery: arch-battery-monitor.timer left off"
+  fi
+  for timer in "${timers[@]}"; do
     systemctl --user enable --now "$timer" 2>/dev/null \
       && gray "  $timer enabled" \
       || gray "  $timer: enable failed (check 'systemctl --user status $timer')"
@@ -187,6 +194,12 @@ gray "  gtk-3.0 + gtk-4.0 settings.ini written"
 mkdir -p "$HOME/.local/share/color-schemes"
 link_to "$REPO/kde/Stone.colors" "$HOME/.local/share/color-schemes/Stone.colors"
 if command -v kwriteconfig6 >/dev/null 2>&1; then
+  # Plasma reads the same file: keep the one from before the first run
+  kdeglobals=${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals
+  if [[ -f $kdeglobals && ! -e $kdeglobals.before-hypr-setup ]]; then
+    cp -p "$kdeglobals" "$kdeglobals.before-hypr-setup"
+    gray "    backup: $kdeglobals.before-hypr-setup"
+  fi
   # kde_set GROUP KEY VALUE; a sub-group is written as in the file, Colors:Header][Inactive
   kde_set() {
     local args=() g
@@ -339,7 +352,9 @@ fi
 
 cyan "[6/7] Install SDDM stone theme (login screen)"
 SDDM_INSTALLER=$REPO/sddm-theme-stone/install.sh
-if [[ -x $SDDM_INSTALLER ]]; then
+if dm=$(other_login_manager); then
+  gray "  login manager is $dm: left alone"
+elif [[ -x $SDDM_INSTALLER ]]; then
   if sudo -n true 2>/dev/null || [[ -t 0 ]]; then
     sudo bash "$SDDM_INSTALLER" || red "  SDDM theme install failed (run manually: sudo bash $SDDM_INSTALLER)"
   else
@@ -351,7 +366,9 @@ fi
 
 cyan "[7/7] Install Arch Stone Plymouth theme (boot/shutdown splash)"
 PLYMOUTH_INSTALLER=$REPO/plymouth-theme-arch-stone/install.sh
-if [[ -x $PLYMOUTH_INSTALLER ]]; then
+if secure_boot; then
+  gray "  Secure Boot is on: skipped (it would rebuild the initramfs)"
+elif [[ -x $PLYMOUTH_INSTALLER ]]; then
   if sudo -n true 2>/dev/null || [[ -t 0 ]]; then
     sudo bash "$PLYMOUTH_INSTALLER" || red "  Plymouth theme install failed (run manually: sudo bash $PLYMOUTH_INSTALLER)"
   else

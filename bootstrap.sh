@@ -18,6 +18,7 @@ set -e
 REPO=$(dirname "$(readlink -f "$0")")
 
 source "$REPO/lib/colors.sh"
+source "$REPO/lib/machine.sh"
 
 if [[ $EUID -eq 0 ]]; then
   red "Don't run as root. yay refuses, and install.sh expects to write into \$HOME."
@@ -35,6 +36,10 @@ sudo -v
 ( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
 SUDO_KEEPALIVE_PID=$!
 trap 'kill $SUDO_KEEPALIVE_PID 2>/dev/null || true' EXIT
+
+# Secure Boot: what is unsigned before anything is installed, to compare at the end.
+unsigned_before=
+if uses_sbctl; then unsigned_before=$(unsigned_boot_files); fi
 
 # ============================================================================
 # [1/6] yay
@@ -126,11 +131,18 @@ PACMAN_PKGS=(
   chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool ripdrag
   # installer/migrator helpers
   mise snapper
-  # LTS kernel (in addition to whatever the user pacstrapped with)
-  linux-lts linux-lts-headers
   # auto-mount + user dirs + manuals + pacman QoL + hw inspect
   udisks2 xdg-user-dirs man-db man-pages pacman-contrib pciutils usbutils
 )
+# LTS kernel, in addition to the one installed. Not under Secure Boot (it would need
+# signing), nor where there is an LTS kernel already (linux-cachyos-lts).
+if secure_boot; then
+  gray "  Secure Boot is on: no extra kernel"
+elif pacman -Qq | grep -E '^linux-.*lts$' | grep -qvx linux-lts; then
+  gray "  an LTS kernel is already installed"
+else
+  PACMAN_PKGS+=(linux-lts linux-lts-headers)
+fi
 sudo pacman -S --needed --noconfirm "${PACMAN_PKGS[@]}"
 
 # ============================================================================
@@ -225,12 +237,22 @@ enable_unit() {
   fi
 }
 
-enable_unit sddm.service
+if dm=$(other_login_manager); then
+  gray "  login manager is $dm: left alone (choose Hyprland (uwsm) there)"
+else
+  enable_unit sddm.service
+fi
 enable_unit bluetooth.service
-enable_unit iwd.service
-enable_unit systemd-resolved.service
 enable_unit power-profiles-daemon.service
 enable_unit ufw.service            # does nothing until `ufw enable` (menu -> System -> Firewall)
+
+# NetworkManager already runs the network (CachyOS, a Plasma install): iwd with its own
+# DHCP would fight it, and resolv.conf is its business.
+if uses_networkmanager; then
+  gray "  NetworkManager runs the network: iwd and resolv.conf left alone"
+else
+enable_unit iwd.service
+enable_unit systemd-resolved.service
 
 # Tell iwd to handle DHCP + DNS itself (so wifi just works after `iwctl connect`).
 IWD_CONF=/etc/iwd/main.conf
@@ -261,6 +283,7 @@ else
   sudo ln -sf "$STUB" "$RESOLV"
   green "  → $RESOLV → $STUB"
 fi
+fi   # uses_networkmanager
 
 # .local names (the NAS for Dolphin's / yazi's SMB, printers) over mDNS, IPv4 only.
 # nss-mdns' mdns_minimal also asks for an IPv6 address, which most LAN boxes never
@@ -309,7 +332,9 @@ if [[ "$(findmnt -no FSTYPE /)" == btrfs ]]; then
 
   # limine-snapper-sync (chaotic-aur) rewrites limine.conf with snapshot entries;
   # only meaningful when limine is the bootloader.
-  if [[ -f /boot/limine.conf ]]; then
+  if secure_boot; then
+    gray "  Secure Boot is on: limine.conf left alone (no limine-snapper-sync)"
+  elif [[ -f /boot/limine.conf ]]; then
     yay -S --needed --noconfirm limine-snapper-sync
     enable_unit limine-snapper-sync.service
   else
@@ -342,6 +367,12 @@ FISH_BIN=$(command -v fish || true)
 if [[ -n $FISH_BIN && "$SHELL" != "$FISH_BIN" ]]; then
   grep -qxF "$FISH_BIN" /etc/shells || echo "$FISH_BIN" | sudo tee -a /etc/shells >/dev/null
   chsh -s "$FISH_BIN" && green "  → login shell set to fish (re-login to take effect)"
+fi
+
+# Packages may have rebuilt boot files: sign them again and compare.
+if uses_sbctl; then
+  cyan "Secure Boot"
+  resign_boot "$unsigned_before"
 fi
 
 green "bootstrap complete."

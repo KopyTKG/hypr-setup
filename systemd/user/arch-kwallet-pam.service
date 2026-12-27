@@ -9,6 +9,8 @@ Description=Unlock KWallet from the login (pam_kwallet_init)
 After=wayland-wm@hyprland.desktop.service
 Before=graphical-session.target
 ConditionPathExists=/usr/lib/pam_kwallet_init
+# Not in a Plasma session on the same machine.
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=KDE
 
 [Service]
 Type=oneshot

@@ -5,6 +5,8 @@ Description=Warn when the battery is low
 # to show to before it.
 Requisite=graphical-session.target
 After=graphical-session.target
+# Not in a Plasma session on the same machine.
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=KDE
 
 [Service]
 Type=oneshot
