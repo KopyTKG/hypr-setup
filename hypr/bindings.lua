@@ -2,7 +2,7 @@
 local exec = hl.dsp.exec_cmd
 
 local terminal = "uwsm app -- ${TERMINAL:-xdg-terminal-exec}"
-local browser = "chromium"
+local browser = "zen-browser"
 
 local function bind(keys, action, desc)
   hl.bind(keys, action, { description = desc })
@@ -12,11 +12,27 @@ end
 -- Keybinds: Hyprland's on a keyboard (keycap, TheKrewApp/keycap: `just install`; the
 -- table instead while it is not installed), and the table of every keybind of the setup
 -- (the keybinds spot mod)
-bind("SUPER + F1", exec "command -v keycap >/dev/null && exec keycap || exec spot ~/.config/spot/keybinds.toml", "Keybinds on a keyboard")
-bind("SUPER + SHIFT + F1", exec "spot ~/.config/spot/keybinds.toml", "Keybinds table")
+bind(
+  "SUPER + F1",
+  exec "command -v keycap >/dev/null && exec keycap || exec spot ~/.config/spot/keybinds.toml",
+  "Keybinds on a keyboard"
+)
+bind(
+  "SUPER + SHIFT + F1",
+  exec "spot ~/.config/spot/keybinds.toml",
+  "Keybinds table"
+)
 
-bind("SUPER + ALT + SPACE", exec "spot ~/.config/spot/arch-menu.toml", "Arch menu")
-bind("SUPER + SHIFT + P", exec "spot ~/.config/spot/display.toml", "Display settings")
+bind(
+  "SUPER + ALT + SPACE",
+  exec "spot ~/.config/spot/arch-menu.toml",
+  "Arch menu"
+)
+bind(
+  "SUPER + SHIFT + P",
+  exec "spot ~/.config/spot/display.toml",
+  "Display settings"
+)
 
 -- ==== Windows ====
 -- Cleanup: drop defaults that get rebound below
@@ -53,8 +69,8 @@ bind(
 -- would drop this SUPER+W too, leaving a submap Hyprland refuses to enter.
 hl.define_submap("keycap", function()
   hl.bind("SUPER + W", function()
-    hl.dispatch(hl.dsp.submap("reset"))
-    hl.dispatch(exec("pkill -TERM -x keycap"))
+    hl.dispatch(hl.dsp.submap "reset")
+    hl.dispatch(exec "pkill -TERM -x keycap")
   end, { description = "Close keycap" })
 end)
 
@@ -79,17 +95,9 @@ bind(
 )
 
 -- Apps
-bind(
-  "SUPER + M",
-  exec "spot call desktop.open spotify",
-  "Music"
-)
+bind("SUPER + M", exec "spot call desktop.open spotify", "Music")
 bind("SUPER + N", exec "uwsm-app -- xdg-terminal-exec nvim", "Editor")
-bind(
-  "SUPER + D",
-  exec "spot call desktop.open discord",
-  "Discord"
-)
+bind("SUPER + D", exec "spot call desktop.open discord", "Discord")
 
 -- Password extensions as floating windows over any webapp; again to close
 -- (the desktop mod's passwords, applications/arch-passwords.desktop and arch-otp.desktop)
@@ -104,8 +112,4 @@ bind(
   "One-time codes (Nextcloud OTP popup)"
 )
 
-bind(
-  "SUPER + E",
-  exec "spot call desktop.open thunderbird",
-  "Email"
-)
+bind("SUPER + E", exec "spot call desktop.open thunderbird", "Email")
