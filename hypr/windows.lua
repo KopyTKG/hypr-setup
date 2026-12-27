@@ -9,7 +9,7 @@ hl.window_rule({ match = { class = "^app\\.thekrew\\.keycap$" }, float = true, c
 -- The password extensions' popups as windows (the desktop mod's passwords): small, floating, centred.
 hl.window_rule({ match = { class = "^chrome-(mhajlicjhgoofheldnmollgbgjheenbi|ljbdflkioncfbcncbnijleofalpakhlf)__.*popup\\.html-Default$" }, float = true, center = true, size = { 400, 640 } })
 
--- Steam games auto-fullscreen so they draw above the floating Steam client window
+-- Steam games auto-fullscreen so they draw above the Steam client window
 hl.window_rule({ match = { class = "steam_app_.*" }, fullscreen = true })
 
 -- Keep the Steam client window on its own workspace so it never sits over a game

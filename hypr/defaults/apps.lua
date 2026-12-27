@@ -71,7 +71,7 @@ rule({ match = { class = "com.libretro.RetroArch" }, fullscreen = true, idle_inh
 opaque({ class = "com.libretro.RetroArch" })
 
 rule({ match = { class = "steam" }, float = true, idle_inhibit = "fullscreen" })
-rule({ match = { class = "steam", title = "Steam" }, center = true, size = { 1100, 700 } })
+rule({ match = { class = "steam", title = "Steam" }, tile = true })   -- the main window; its dialogs float
 rule({ match = { class = "steam", title = "Friends List" }, size = { 460, 800 } })
 opaque({ class = "steam.*" })
 
