@@ -221,6 +221,11 @@ case "$gpu_pick" in
     ;;
 esac
 
+# Which monitor is the main one, resolution, refresh rate, scale and place. Asked once,
+# and only on a machine without a laptop panel.
+cyan "      Monitors"
+"$REPO/bin/arch-monitors" --first || true
+
 # ============================================================================
 # [5/6] System services + iwd network config
 # ============================================================================

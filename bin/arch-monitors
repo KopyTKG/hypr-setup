@@ -1,0 +1,142 @@
+#!/usr/bin/env -S python3 -I
+"""arch-monitors: choose the main monitor of a desktop, and each one's resolution, refresh
+rate, scale and place (gum). bootstrap.sh runs it once; run it again after changing monitors.
+
+  arch-monitors           ask, show the result, write it once confirmed
+  arch-monitors --first   the same, but do nothing where it was already answered
+
+Writes ~/.local/state/hypr-display/: `layout` (read by hypr/monitors.lua, also kept by
+Menu > Display) and `main` (workspaces 1-5 and their bar: hypr/machine.lua, bin/arch-waybar).
+A laptop has its panel as the main screen: nothing to ask there."""
+import glob, os, re, subprocess, sys
+
+STATE = os.path.expanduser("~/.local/state/hypr-display")
+SCALES = [(1, "1"), (1.25, "1.25"), (4 / 3, "1.33"), (1.5, "1.5"), (5 / 3, "1.67"), (2, "2")]
+
+
+def ask(header, options, default=None):
+    """One of options [(label, value)]; Esc or Ctrl+C ends without writing anything."""
+    labels = [o[0] for o in options]
+    first = next((l for l, v in options if v == default), labels[0])
+    r = subprocess.run(["gum", "choose", "--header", header, "--selected", first, "--", *labels],
+                       stdout=subprocess.PIPE, text=True)
+    pick = r.stdout.strip()
+    if r.returncode or pick not in labels:
+        sys.exit("  monitors: nothing changed (run arch-monitors to choose)")
+    return dict(options)[pick]
+
+
+def edid_name(port):
+    for path in glob.glob(f"/sys/class/drm/card*-{port}/edid"):
+        with open(path, "rb") as f:
+            e = f.read()
+        for at in (54, 72, 90, 108):
+            if e[at:at + 5] == b"\0\0\0\xfc\0":
+                name = e[at + 5:at + 18].split(b"\n")[0].decode("ascii", "replace").strip()
+                return "".join(c for c in name if c.isprintable())
+    return ""
+
+
+def connected():
+    """[(port, {(w, h): [rates, highest first]}, preferred size)]"""
+    text = ""
+    for cmd in (["modetest", "-c"], ["sudo", "modetest", "-c"]):   # over SSH the GPU needs root
+        try:
+            text = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout
+        except FileNotFoundError:
+            sys.exit("  monitors: modetest is missing (package libdrm)")
+        if re.search(r"^\d+\s+\d+\s+connected\s", text, re.M):
+            break
+    found, now = [], None
+    for line in text.splitlines():
+        c = re.match(r"\d+\s+\d+\s+(\w+)\s+([\w-]+)\s", line)
+        if c:
+            now = (c[2], {}, []) if c[1] == "connected" else None
+            if now:
+                found.append(now)
+            continue
+        m = re.match(r"\s+#\d+ (\S+) ([\d.]+) (\d+) \d+ \d+ \d+ (\d+) ", line)
+        if now and m and not m[1].endswith("i"):      # no interlaced modes
+            size = int(m[3]), int(m[4])
+            rates = now[1].setdefault(size, [])
+            if m[2] not in rates:
+                rates.append(m[2])
+            if "preferred" in line:
+                now[2].append(size)
+    for _, modes, _ in found:
+        for rates in modes.values():
+            rates.sort(key=float, reverse=True)
+    return [(p, m, pref[0] if pref else max(m)) for p, m, pref in found if m]
+
+
+def main():
+    if any(glob.glob(f"/sys/class/drm/card*-{p}-*") for p in ("eDP", "LVDS", "DSI")):
+        print("  laptop: its panel is the main screen (other screens: Menu > Display)")
+        return
+    if "--first" in sys.argv[1:] and os.path.exists(f"{STATE}/main"):
+        print("  monitors already chosen (run arch-monitors to change them)")
+        return
+    if not sys.stdin.isatty():
+        sys.exit("  monitors: no terminal to ask on (run arch-monitors later)")
+    mons = connected()
+    if not mons:
+        sys.exit("  monitors: none found (run arch-monitors later)")
+
+    # no comma in a label: gum's --selected splits on it
+    label = {p: f"{edid_name(p) or 'Monitor'} ({p} {max(m)[0]}x{max(m)[1]})" for p, m, _ in mons}
+    first = mons[0][0]
+    if len(mons) > 1:
+        first = ask("Which monitor is the main one? (workspaces 1-5)", [(label[p], p) for p, _, _ in mons])
+    mons.sort(key=lambda m: m[0] != first)
+
+    placed, lines = {}, []
+    for port, modes, preferred in mons:
+        sizes = sorted(modes, key=lambda s: (s[0] * s[1], s), reverse=True)
+        w, h = ask(f"{label[port]}: resolution", [(f"{a}x{b}", (a, b)) for a, b in sizes], preferred)
+        rate = ask(f"{label[port]}: refresh rate", [(f"{r} Hz", r) for r in modes[w, h]])
+        # only scales that give whole pixels: Hyprland refuses the others
+        ok = [(n, s) for s, n in SCALES
+              if all(abs(d / s - round(d / s)) < 1e-6 for d in (w, h))]
+        fit = [s for _, s in ok if s <= (1.5 if w >= 3840 else 1)]
+        scale = ask(f"{label[port]}: scale (bigger = larger text)", ok, fit[-1])
+        lw, lh = round(w / scale), round(h / scale)
+        if port == first:
+            x = y = 0
+            vrr = ask(f"{label[port]}: adaptive sync (FreeSync / G-Sync)",
+                      [("In fullscreen only (games)", "2"), ("Off", "0"), ("Always", "1")])
+        else:
+            side = ask(f"{label[port]}: where is it, seen from the main one?",
+                       [(s, s) for s in ("Right", "Left", "Above", "Below")])
+            x0 = min(p[0] for p in placed.values())
+            y0 = min(p[1] for p in placed.values())
+            x1 = max(p[0] + p[2] for p in placed.values())
+            y1 = max(p[1] + p[3] for p in placed.values())
+            x, y = {"Right": (x1, 0), "Left": (x0 - lw, 0), "Above": (0, y0 - lh), "Below": (0, y1)}[side]
+            vrr = "-"
+        placed[port] = (x, y, lw, lh)
+        lines.append((port, f"{w}x{h}@{rate}", scale, vrr))
+
+    # start at 0,0: X11 games misplace the mouse at negative positions
+    x0 = min(p[0] for p in placed.values())
+    y0 = min(p[1] for p in placed.values())
+    print()
+    for port, mode, scale, _ in lines:
+        x, y = placed[port][0] - x0, placed[port][1] - y0
+        print(f"  {label[port]}: {mode} Hz, scale {scale:.4g}, at {x},{y}" + ("  <- main" if port == first else ""))
+    if not ask("Keep this?", [("Yes", True), ("No", False)]):
+        sys.exit("  monitors: nothing changed (run arch-monitors to choose)")
+
+    os.makedirs(STATE, exist_ok=True)
+    layout = "".join(f"{port} {mode} {placed[port][0] - x0} {placed[port][1] - y0} {scale:.6f} 0 {vrr} -\n"
+                     for port, mode, scale, vrr in lines)
+    for name, text in (("layout", layout), ("main", first + "\n")):
+        with open(f"{STATE}/{name}.new", "w") as f:
+            f.write(text)
+        os.replace(f"{STATE}/{name}.new", f"{STATE}/{name}")
+    print("  monitors saved: used from the next Hyprland login")
+
+
+try:
+    main()
+except KeyboardInterrupt:
+    sys.exit("  monitors: nothing changed (run arch-monitors to choose)")

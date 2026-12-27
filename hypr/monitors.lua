@@ -3,9 +3,16 @@
 -- You must relaunch Hyprland after changing any envs (use Super+Esc, then Relaunch)
 
 -- Optimized for retina-class 2x displays, like 13" 2.8K, 27" 5K, 32" 6K.
-hl.env("GDK_SCALE", "2")
-hl.monitor({ output = "", mode = "2560x1600@60", position = "auto", scale = 1.3333334 })
-hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1.3333334 })
+if require("machine").laptop then
+  hl.env("GDK_SCALE", "2")
+  hl.monitor({ output = "", mode = "2560x1600@60", position = "auto", scale = 1.3333334 })
+  hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1.3333334 })
+else
+  -- A desktop: the monitors chosen with bin/arch-monitors are in the kept layout, read
+  -- below; this is for one that is not in it.
+  hl.env("GDK_SCALE", "1")
+  hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+end
 
 -- Good compromise for 27" or 32" 4K monitors (but fractional!)
 -- hl.env("GDK_SCALE", "1.75")

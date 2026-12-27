@@ -3,9 +3,11 @@
 -- Both halves are pinned, otherwise a workspace opened from the other screen
 -- (say Super+5 while focused on the external) just stays there. With no
 -- external connected, rules for a missing monitor simply fall back to the
--- panel, so nothing is stranded.
+-- panel, so nothing is stranded. On a machine without a panel, its main screen
+-- (machine.lua), or else the first monitor, takes the panel's place.
 
-local INTERNAL = { "eDP", "LVDS", "DSI" }
+local machine = require("machine")
+local INTERNAL = machine.laptop and { "eDP", "LVDS", "DSI" } or { machine.main }   -- {} when none is chosen
 
 local function is_internal(name)
     for _, p in ipairs(INTERNAL) do
@@ -16,6 +18,7 @@ end
 
 local function pin(mon)
     if not mon then return end
+    if #INTERNAL == 0 then INTERNAL[1] = mon.name end
     local first, last = 6, 10
     if is_internal(mon.name) then first, last = 1, 5 end
     for i = first, last do
