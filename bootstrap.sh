@@ -127,8 +127,8 @@ PACMAN_PKGS=(
   kdeconnect sshfs               # spot-config/phone.toml (sshfs: browse the phone's files)
   avahi nss-mdns                 # .local names (NAS, printers) and finding SMB servers; nsswitch set in [5/6]
   # yazi power-ups: image/PDF/video previews (kitty graphics protocol + chafa fallback + ffmpegthumbnailer + poppler),
-  # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag)
-  chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool ripdrag
+  # archives (ouch, 7zip), Markdown/media info previews, drag & drop out of yazi (ripdrag, AUR: below)
+  chafa ffmpegthumbnailer ouch 7zip ratarmount gvfs gvfs-smb python-gobject glow mediainfo perl-image-exiftool
   # installer/migrator helpers
   mise snapper
   # auto-mount + user dirs + manuals + pacman QoL + hw inspect
@@ -158,6 +158,8 @@ AUR_PKGS=(
   xdg-desktop-portal-termfilechooser
   # spot: TOML+CSS layer-shell dialog runtime (prebuilt release; spot-git builds from head)
   spot-bin
+  # drag & drop out of yazi (prebuilt where chaotic-aur is set up, built from the AUR elsewhere)
+  ripdrag
   # package installs and removals (menu -> Packages, the `update` command)
   shelly
 )
