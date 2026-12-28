@@ -101,6 +101,8 @@ PACMAN_PKGS=(
   git openssh curl tar wl-clipboard
   # passwords: KWallet (ksecretd) unlocked at login by kwallet-pam · libsecret (secret-tool) · gcr-4 (SSH agent)
   kwallet kwallet-pam libsecret gcr-4
+  # FIDO2 security keys (browser, ed25519-sk SSH, pam-u2f); set up with arch-fido
+  libfido2 pam-u2f
   # shell QoL (referenced by .bashrc)
   lazygit eza bat fd ripgrep git-delta tree net-tools lsof
   # dev toolchains
@@ -376,6 +378,16 @@ if [[ ! -x $REPO/install.sh ]]; then
   exit 1
 fi
 "$REPO/install.sh"
+
+# A FIDO2 key that is plugged in: offer to set it up (bin/arch-fido; off unless confirmed).
+if [[ -n $(fido2-token -L 2>/dev/null) ]] &&
+   gum confirm --default=false "FIDO2 key found: use it for sudo, polkit, login and the lock screen? (the password keeps working)"; then
+  if grep -qs "^$USER:" /etc/u2f_mappings || "$REPO/bin/arch-fido" register; then
+    "$REPO/bin/arch-fido" pam on || red "  ! arch-fido pam on failed"
+  else
+    red "  ! key not registered: run arch-fido register later"
+  fi
+fi
 
 # Make fish the login shell (bash config stays as fallback).
 FISH_BIN=$(command -v fish || true)

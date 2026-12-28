@@ -1,0 +1,164 @@
+#!/bin/bash
+# arch-fido — FIDO2 security key: login with a touch, SSH keys, disk unlock.
+# Nothing here is switched on by install.sh or bootstrap.sh; run it with the key plugged in.
+#
+#   arch-fido status
+#   arch-fido register                 add the plugged-in key for this user (again for a backup key)
+#   arch-fido pam on|off [what...]     what: sudo polkit login lock (default: all)
+#   arch-fido ssh [file]               new ed25519-sk SSH key (default ~/.ssh/id_ed25519_sk)
+#   arch-fido luks add|remove [dev]    unlock a LUKS disk with the key
+#
+# The key is always "sufficient": without it, or if it fails, the password works as before.
+# A login by key gives KWallet no password (the wallet of this setup has an empty one).
+set -euo pipefail
+
+# For trying the PAM edits out on copies: with any of these set, sudo is not used.
+PAM_DIR=${ARCH_FIDO_PAM_DIR:-/etc/pam.d}
+VENDOR_DIR=${ARCH_FIDO_VENDOR_DIR:-/usr/lib/pam.d}
+MAP=${ARCH_FIDO_MAP:-/etc/u2f_mappings}
+DROPIN=${ARCH_FIDO_DROPIN:-/etc/systemd/system/polkit-agent-helper@.service.d/arch-fido.conf}
+SUDO=sudo
+[[ -z ${ARCH_FIDO_PAM_DIR:-} ]] || SUDO=
+
+LINE="auth sufficient pam_u2f.so cue authfile=$MAP # arch-fido"
+
+die() { echo "arch-fido: $*" >&2; exit 1; }
+need() { command -v "$1" >/dev/null || die "$1 missing — sudo pacman -S $2"; }
+
+services() {
+  case $1 in
+    sudo)   echo sudo ;;
+    polkit) echo polkit-1 ;;
+    login)  echo sddm plasmalogin ;;
+    lock)   echo hyprlock ;;
+    *)      die "unknown target '$1' (sudo polkit login lock)" ;;
+  esac
+}
+
+registered() { [[ -f $MAP ]] && grep -q "^$USER:" "$MAP"; }
+
+register() {
+  need pamu2fcfg pam-u2f
+  local new tmp
+  tmp=$(mktemp)
+  [[ -f $MAP ]] && cp "$MAP" "$tmp"
+  echo "Touch the key when it blinks (PIN first, if it has one)."
+  if registered; then
+    new=$(pamu2fcfg -n) || die "registration failed"
+    sed -i "/^$USER:/ s|\$|$new|" "$tmp"
+  else
+    new=$(pamu2fcfg -u "$USER") || die "registration failed"
+    printf '%s\n' "$new" >>"$tmp"
+  fi
+  $SUDO install -m 644 "$tmp" "$MAP"
+  rm -f "$tmp"
+  echo "Key registered in $MAP."
+}
+
+pam_on() {
+  local svc=$1 file=$PAM_DIR/$1 tmp
+  if [[ ! -f $file ]]; then
+    # polkit ships its file in /usr/lib only: ours goes over it in /etc
+    [[ -f $VENDOR_DIR/$svc ]] || return 0
+    $SUDO install -m 644 "$VENDOR_DIR/$svc" "$file"
+  fi
+  grep -q '# arch-fido$' "$file" && { echo "  $svc: already on"; return 0; }
+  grep -qE '^-?auth[[:space:]]' "$file" || die "$file has no auth line, left alone"
+  tmp=$(mktemp)
+  awk -v line="$LINE" '!done && /^-?auth[[:space:]]/ { print line; done=1 } { print }' "$file" >"$tmp"
+  $SUDO install -m 644 "$tmp" "$file"; rm -f "$tmp"
+  echo "  $svc: on"
+}
+
+pam_off() {
+  local svc=$1 file=$PAM_DIR/$1
+  [[ -f $file ]] && grep -q '# arch-fido$' "$file" || return 0
+  $SUDO sed -i '/# arch-fido$/d' "$file"
+  if [[ -f $VENDOR_DIR/$svc ]] && cmp -s "$file" "$VENDOR_DIR/$svc"; then $SUDO rm "$file"; fi
+  echo "  $svc: off"
+}
+
+# polkit's helper runs without devices: let it reach the key (hidraw).
+polkit_dropin() {
+  if [[ $1 == on ]]; then
+    $SUDO mkdir -p "${DROPIN%/*}"
+    printf '%s\n' '[Service]' 'PrivateDevices=no' 'DeviceAllow=/dev/null rw' \
+      'DeviceAllow=/dev/urandom r' 'DeviceAllow=char-hidraw rw' | $SUDO tee "$DROPIN" >/dev/null
+  else
+    $SUDO rm -f "$DROPIN"
+  fi
+  [[ -n $SUDO ]] && sudo systemctl daemon-reload
+  return 0
+}
+
+pam() {
+  local mode=${1:-} what svc
+  [[ $mode == on || $mode == off ]] || die "pam on|off [sudo polkit login lock]"
+  shift
+  (( $# )) || set -- sudo polkit login lock
+  for what; do services "$what" >/dev/null; done
+  if [[ $mode == on ]]; then
+    [[ -n ${SUDO} ]] && { [[ -e /usr/lib/security/pam_u2f.so ]] || die "pam-u2f missing — sudo pacman -S pam-u2f"; }
+    registered || die "no key registered for $USER — run: arch-fido register"
+    echo "Keep a root shell open (sudo -s) until you have tried it."
+  fi
+  for what; do
+    for svc in $(services "$what"); do "pam_$mode" "$svc"; done
+    [[ $what != polkit ]] || polkit_dropin "$mode"
+  done
+}
+
+ssh_key() {
+  local file=${1:-$HOME/.ssh/id_ed25519_sk}
+  [[ ! -e $file ]] || die "$file exists"
+  ssh-keygen -t ed25519-sk -f "$file" -C "$USER@$(uname -n)"
+}
+
+luks_devices() { lsblk -rpno NAME,FSTYPE | awk '$2 == "crypto_LUKS" { print $1 }'; }
+
+luks() {
+  local mode=${1:-} dev=${2:-}
+  [[ $mode == add || $mode == remove ]] || die "luks add|remove [device]"
+  if [[ -z $dev ]]; then
+    mapfile -t devs < <(luks_devices)
+    (( ${#devs[@]} )) || die "no LUKS disk on this machine"
+    (( ${#devs[@]} == 1 )) || die "several LUKS disks, name one: ${devs[*]}"
+    dev=${devs[0]}
+  fi
+  if [[ $mode == remove ]]; then
+    sudo systemd-cryptenroll "$dev" --wipe-slot=fido2
+    echo "Take fido2-device=auto out of the kernel command line / crypttab."
+    return
+  fi
+  # only systemd's initramfs can ask the key; the busybox "encrypt" hook cannot
+  if command -v mkinitcpio >/dev/null &&
+     ! grep -rhE '^HOOKS' /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d 2>/dev/null | grep -q 'sd-encrypt'; then
+    die "the initramfs has no sd-encrypt hook. Switch HOOKS to systemd + sd-encrypt and rd.luks.name= first."
+  fi
+  sudo systemd-cryptenroll "$dev" --fido2-device=auto
+  cat <<MSG
+Enrolled; the passphrase still works. Now, for boot to ask the key:
+  add rd.luks.options=fido2-device=auto to the kernel command line
+  (limine: /etc/default/limine, then sudo limine-update)
+MSG
+}
+
+status() {
+  need fido2-token libfido2
+  echo "Keys plugged in:"; fido2-token -L | sed 's/^/  /'
+  registered && echo "Registered for $USER: yes" || echo "Registered for $USER: no"
+  local svc
+  for svc in sudo polkit-1 sddm plasmalogin hyprlock; do
+    grep -qs '# arch-fido$' "$PAM_DIR/$svc" && echo "  $svc: on" || echo "  $svc: off"
+  done
+  echo "LUKS disks: $(luks_devices | tr '\n' ' ')"
+}
+
+case ${1:-} in
+  status)   status ;;
+  register) register ;;
+  pam)      shift; pam "$@" ;;
+  ssh)      shift; ssh_key "$@" ;;
+  luks)     shift; luks "$@" ;;
+  *)        sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

@@ -88,7 +88,7 @@ case $action in
   # screen is locked here first, so the machine never wakes unlocked.
   suspend)  pidof hypridle >/dev/null || { pidof hyprlock >/dev/null || setsid -f hyprlock; sleep 1; }
             systemctl suspend ;;
-  logout)   uwsm stop ;;
+  logout)   if systemctl --user is-active -q "wayland-wm@*.service"; then uwsm stop; else hyprctl dispatch 'hl.dsp.exit()'; fi ;;
   restart)  systemctl reboot --no-wall ;;
   shutdown) systemctl poweroff --no-wall ;;
 esac
