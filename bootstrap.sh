@@ -107,6 +107,8 @@ PACMAN_PKGS=(
   jdk-openjdk kotlin maven gradle texlive-meta bun go
   # default-keybind apps
   chromium
+  # Flatpak apps (installed after the AUR step)
+  flatpak
   # viewers, KDE like Dolphin (the stone colours from kdeglobals): documents (PDF, EPUB, DjVu,
   # comics) in okular, images in gwenview; archives in ark (below) or the `extract` fish function
   okular gwenview
@@ -168,6 +170,10 @@ AUR_PKGS=(
 # screen sharing's window picker (hypr/xdph.conf); skipped if any build of it is there
 command -v hyprland-preview-share-picker >/dev/null || AUR_PKGS+=(hyprland-preview-share-picker-git)
 yay -S --needed --noconfirm "${AUR_PKGS[@]}"
+
+# Flatpak apps, from Flathub
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install -y --noninteractive --or-update flathub com.bitwarden.desktop
 
 # ============================================================================
 # [4/6] GPU drivers (interactive)

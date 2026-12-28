@@ -75,7 +75,7 @@ One-shot bootstrap — `./bootstrap.sh` takes a vanilla Arch box (post-`pacstrap
 
 1. **yay** — `base-devel` + `git`, build `yay-bin` from AUR if missing
 2. **pacman** — `--needed` install of the extra/multilib stack (Hyprland session, pipewire+wireplumber, qt6-wayland, xorg-xwayland, terminals, fonts, dev toolchains, keyring, tray TUIs `bluetui`/`impala`/`wiremix`, `linux-lts` + headers, …)
-3. **AUR** — `spot-bin`, `keycap-bin`, `mpvpaper`, `xdg-desktop-portal-termfilechooser`, `xdg-terminal-exec-git` (prefers `-bin`/stable variants when upstream offers them; only `xdg-terminal-exec` is `-git` because no stable release exists)
+3. **AUR** — `spot-bin`, `keycap-bin`, `mpvpaper`, `xdg-desktop-portal-termfilechooser`, `xdg-terminal-exec-git` (prefers `-bin`/stable variants when upstream offers them; only `xdg-terminal-exec` is `-git` because no stable release exists); then Bitwarden from Flathub (`com.bitwarden.desktop`)
 4. **GPU** — `lspci` detect, then `gum choose` between **AMD** / **Intel** / **Nvidia open** / **Nvidia closed** / **Skip**. Then, on a desktop, **monitors** — `arch-monitors`: main monitor, resolution, refresh rate, scale, place; run it again after changing monitors
 5. **Services + network** — enables `sddm`, `bluetooth`, `iwd`, `systemd-resolved`; writes `/etc/iwd/main.conf` (DHCP+DNS via systemd) and points `/etc/resolv.conf` at the systemd stub; on a btrfs root creates the snapper `root` config, enables `snapper-cleanup.timer` (prunes the `update` snapshots), and (on limine) installs + enables `limine-snapper-sync`; runs `xdg-user-dirs-update`
 6. **install.sh** — symlink configs, browser policy, systemd user env, gcr-ssh-agent, SDDM + Plymouth themes

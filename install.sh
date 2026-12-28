@@ -157,8 +157,9 @@ fi
 # linked above and never enabled.
 # Not --now: in a session that started them the old way they already run, and
 # a second copy would join them; they start as services at the next login.
-# arch-kwallet-pam moved from graphical-session-pre to graphical-session: reenable drops the old link
-systemctl --user reenable arch-kwallet-pam.service >/dev/null 2>&1 || true
+# arch-kwallet-pam moved from graphical-session-pre to graphical-session: drop the old
+# .wants link by hand (reenable would also remove the linked unit file itself)
+rm -f "$HOME/.config/systemd/user/graphical-session-pre.target.wants/arch-kwallet-pam.service"
 for unit in arch-kwallet-pam.service spot.service hypridle.service waybar.service; do
   systemctl --user enable "$unit" 2>/dev/null \
     && gray "  $unit enabled (from the next login)" \
