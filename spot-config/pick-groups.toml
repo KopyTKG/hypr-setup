@@ -1,0 +1,21 @@
+# The kernel picker, in folding groups: rows are "GROUP<TAB>ROW", from kernels.sh
+# rows, run after the window opens. Prints the
+# selected row, without the group (spot
+# cannot tick rows in a folding list: one at a time). Used by kernels.sh.
+
+anchor   = "center"
+width    = 620
+style    = "spot.css"
+keyboard = "exclusive"
+
+[[items]]
+type        = "list"
+id          = "pick"
+match       = "smart"
+collapsible = true
+collapsed   = true
+run         = '"$SPOT_CONFIG_DIR/kernels.sh" rows'
+height      = 460
+
+[submit]
+stdout = "{pick}"

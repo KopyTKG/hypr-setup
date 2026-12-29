@@ -1,17 +1,19 @@
 #!/bin/bash
 # kernels.sh — install and remove kernels, picked in spot (menu → Packages).
 #
-#   kernels.sh install | remove          pick one or more
+#   kernels.sh install | remove          pick one (remove: one or more)
 #   kernels.sh do-install <package>...   what the terminal then runs
 #   kernels.sh do-remove <package>...
 #
+# The list is grouped by source (repositories of pacman.conf, then the AUR).
 # A kernel comes with its headers, which out-of-tree modules need. The running
 # kernel is never removed, nor the last one; when the running one cannot be told
 # (its files went with an update: reboot first), nothing is removed.
 
 self=$(readlink -f "$0")
-# Only these, and only from the official repositories (core and extra).
-known=(linux linux-lts linux-zen linux-hardened linux-rt linux-rt-lts)
+# Repository kernels are whatever has a "-headers" package beside it. The AUR is too
+# big to list that way: these are the ones offered from it.
+aur=(linux-xanmod linux-xanmod-lts linux-lqx linux-mainline linux-ck)
 modules=${KERNEL_MODULES:-/usr/lib/modules}
 
 about() {
@@ -25,48 +27,79 @@ about() {
   esac
 }
 
-is_known() { local k; for k in "${known[@]}"; do [[ $1 == "$k" ]] && return 0; done; return 1; }
+# "group<TAB>repo<TAB>name<TAB>version" of every kernel on offer. A name in several
+# places is listed once, from the first: pacman.conf's order, then the AUR.
+catalog() {
+  {
+    pacman -Sl | awk '
+      { ver[$1 " " $2] = $3; if ($2 ~ /^linux(-[a-z0-9]+)*$/ && $2 != "linux-api") { r[++n] = $1; p[n] = $2 } }
+      END { for (i = 1; i <= n; i++) if ((r[i] " " p[i] "-headers") in ver) {
+              g = r[i]; if (g ~ /^cachyos/) g = "cachyos"
+              print g "\t" r[i] "\t" p[i] "\t" ver[r[i] " " p[i]] } }'
+    command -v yay >/dev/null &&
+      LC_ALL=C timeout 15 yay -Si --aur "${aur[@]}" 2>/dev/null |
+        awk '$1 == "Name" { n = $3 } $1 == "Version" { print "aur\taur\t" n "\t" $3 }'
+  } | awk -F '\t' '!seen[$3]++'
+}
+
+# the kernels that are installed, from AUR or anywhere else
+kernels_here() {
+  local f
+  for f in "$modules"/*/pkgbase; do [[ -r $f ]] && cat "$f"; done | sort -u
+}
+
+is_kernel() { kernels_here | grep -qxF -- "$1"; }
 installed() { pacman -Qq "$1" >/dev/null 2>&1; }
 running() { cat "$modules/$(uname -r)/pkgbase" 2>/dev/null; }
 say() { notify-send "Kernels" "$1"; echo "kernels.sh: $1" >&2; }
 
-# pick_many <title>: the ticked "name<TAB>detail" rows of stdin, or the selected one
-pick_many() { SPOT_TITLE=$1 SPOT_PLACEHOLDER="Tab ticks several" spot "$(dirname "$self")/pick-detail.toml"; }
+# pick_many <dialog> <title>: the selected row of stdin (or the ticked ones)
+pick_many() {
+  local hint="Tab ticks several"
+  [[ $1 == pick-groups.toml ]] && hint="Type to search, Enter installs"
+  SPOT_TITLE=$2 SPOT_PLACEHOLDER=$hint spot "$(dirname "$self")/$1"
+}
 
-# The rows of what the repositories have, then of what can be removed.
+# What can be installed, grouped by where it comes from, then what can be removed.
 install_rows() {
-  local k version mark now
+  local group repo k version note now
   now=$(running)
-  for k in "${known[@]}"; do
-    version=$(LC_ALL=C pacman -Si "core/$k" 2>/dev/null | awk '$1 == "Version" { print $3; exit }')
-    [[ -n $version ]] || version=$(LC_ALL=C pacman -Si "extra/$k" 2>/dev/null | awk '$1 == "Version" { print $3; exit }')
-    [[ -n $version ]] || continue
-    mark=""
-    installed "$k" && mark="✓ installed · "
-    [[ $k == "$now" ]] && mark="✓ running · "
-    printf '%s\t%s%s · %s\n' "$k" "$mark" "$version" "$(about "$k")"
-  done
+  local -A have=()
+  while read -r k; do have[$k]=1; done < <(pacman -Qq)   # once, not per row
+  while IFS=$'\t' read -r group repo k version; do
+    note=$(about "$k")
+    [[ $group == aur ]] && note="built from source, can take hours"
+    if [[ $k == "$now" ]]; then
+      note="✓ running${note:+ · $note}"
+    elif [[ -n ${have[$k]:-} ]]; then
+      note="✓ installed${note:+ · $note}"
+    fi
+    printf '%s\t%s  %s%s\n' "$group" "$k" "$version" "${note:+ · $note}"
+  done < <(catalog)
 }
 
 remove_rows() {
   local k now
   now=$(running)
-  for k in "${known[@]}"; do
-    installed "$k" && [[ $k != "$now" ]] && printf '%s\t%s · %s\n' "$k" "$(LC_ALL=C pacman -Q "$k" | awk '{ print $2 }')" "$(about "$k")"
-  done
+  while read -r k; do
+    [[ -n $k && $k != "$now" ]] && installed "$k" &&
+      printf '%s\t%s\n' "$k" "$(LC_ALL=C pacman -Q "$k" | awk '{ print $2 }')"
+  done < <(kernels_here)
 }
 
-# picked <title> <rows> <command>: pick, then run the command in a terminal
+# picked <dialog> <title> <rows> <command>: pick, then run the command in a terminal
 picked() {
   local rows name rest args=()
-  rows=$(pick_many "$1" <<<"$2") || exit 0
-  while read -r name rest; do
-    [[ -n $name ]] || continue
-    is_known "$name" || { say "not a kernel: $name"; exit 1; }
-    args+=("$name")
+  if [[ -n $3 ]]; then
+    rows=$(pick_many "$1" "$2" <<<"$3") || exit 0
+  else   # the dialog reads its own rows
+    rows=$(pick_many "$1" "$2" </dev/null) || exit 0
+  fi
+  while IFS=$' \t' read -r name rest; do
+    [[ -n $name ]] && args+=("$name")
   done <<<"$rows"
   (( ${#args[@]} )) || exit 0
-  exec uwsm-app -- xdg-terminal-exec "$self" "$3" "${args[@]}"
+  exec uwsm-app -- xdg-terminal-exec "$self" "$4" "${args[@]}"
 }
 
 # may_remove <package>...: say why not, or succeed
@@ -75,7 +108,7 @@ may_remove() {
   now=$(running)
   [[ -n $now ]] || { echo "Cannot tell which kernel is running (was it just updated?). Reboot first."; return 1; }
   for k in "$@"; do
-    is_known "$k" && installed "$k" || { echo "Not an installed kernel: $k"; return 1; }
+    is_kernel "$k" && installed "$k" || { echo "Not an installed kernel: $k"; return 1; }
     [[ $k != "$now" ]] || { echo "$k is the running kernel. Boot another one first."; return 1; }
   done
   for f in "$modules"/*/pkgbase; do
@@ -89,34 +122,40 @@ may_remove() {
 hold() { echo; read -r -p "Press Enter to close."; }
 
 case ${1:-} in
-  install) picked "Install kernel" "$(install_rows)" do-install ;;
+  rows) install_rows ;;   # what pick-groups.toml lists, read once its window is up
+  install) picked pick-groups.toml "Install kernel" "" do-install ;;
   remove)
     [[ -n $(running) ]] || { say "cannot tell which kernel is running: reboot first"; exit 1; }
     rows=$(remove_rows)
     [[ -n $rows ]] || { say "only the running kernel is installed: nothing to remove"; exit 0; }
-    picked "Remove kernel" "$rows" do-remove ;;
+    picked pick-detail.toml "Remove kernel" "$rows" do-remove ;;
   do-install)
     shift
     (( $# )) || exit 2
-    packages=()
+    list=$(catalog)
+    packages=() from_aur=()
     for k in "$@"; do
-      is_known "$k" || { echo "kernels.sh: not a kernel: $k" >&2; exit 2; }
-      repo=core
-      pacman -Si "core/$k" >/dev/null 2>&1 || repo=extra
-      packages+=("$repo/$k" "$repo/$k-headers")
+      repo=$(awk -F '\t' -v k="$k" '$3 == k { print $2 }' <<<"$list")
+      [[ -n $repo ]] || { echo "kernels.sh: not a kernel on offer: $k" >&2; hold; exit 2; }
+      if [[ $repo == aur ]]; then
+        from_aur+=("aur/$k" "aur/$k-headers")
+      else
+        packages+=("$repo/$k" "$repo/$k-headers")
+      fi
     done
-    echo "Installing: ${packages[*]}"
+    echo "Installing: ${packages[*]} ${from_aur[*]}"
     echo "Free on /boot: $(df -h --output=avail /boot 2>/dev/null | tail -n 1 | tr -d ' ')"
     echo
-    if shelly install standard "${packages[@]}"; then
-      echo
-      if installed limine-mkinitcpio-hook; then
-        echo "Done. Limine got a boot entry for it: choose it in the boot menu at the next start."
-      else
-        echo "Done. Check that your boot loader has an entry for it before relying on it."
-      fi
+    ok=1
+    if (( ${#packages[@]} )); then shelly install standard "${packages[@]}" || ok=0; fi
+    if (( ok && ${#from_aur[@]} )); then yay -S "${from_aur[@]}" || ok=0; fi
+    echo
+    if (( ! ok )); then
+      echo "Install failed."
+    elif installed limine-mkinitcpio-hook; then
+      echo "Done. Limine got a boot entry for it: choose it in the boot menu at the next start."
     else
-      echo "shelly failed (exit $?)"
+      echo "Done. Check that your boot loader has an entry for it before relying on it."
     fi
     hold ;;
   do-remove)
