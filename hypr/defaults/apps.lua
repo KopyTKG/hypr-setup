@@ -59,6 +59,8 @@ rule { match = { title = ".*is sharing.*" }, workspace = "special silent" }
 -- Remove 1px border around hyprshot screenshots
 hl.layer_rule { match = { namespace = "selection" }, no_anim = true }
 hl.layer_rule { match = { namespace = "spot" }, no_anim = true }
+-- frosted glass behind spot's translucent dialogs (spot-config/spot.css)
+hl.layer_rule { match = { namespace = "spot" }, blur = true, ignore_alpha = 0.5 }
 -- spot dialogs shown as normal windows (window = true) have the class dev.kopy.spot.c_<file name>.
 -- An SMS conversation comes back after each reply: float it in the middle, same size every time.
 rule {
