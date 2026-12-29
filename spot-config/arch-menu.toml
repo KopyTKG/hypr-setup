@@ -215,7 +215,7 @@ keywords = "restart hyprland waybar mako hypridle wallpaper"
 
 [[page.system.entry]]
 label    = "  Keybinds"
-dialog   = "keybinds.toml"
+exec     = "keycap"
 keywords = "shortcuts keys bindings"
 
 [[page.system.entry]]

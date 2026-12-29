@@ -9,19 +9,8 @@ local function bind(keys, action, desc)
 end
 
 -- ==== Menus & system ====
--- Keybinds: Hyprland's on a keyboard (keycap, TheKrewApp/keycap: `just install`; the
--- table instead while it is not installed), and the table of every keybind of the setup
--- (the keybinds spot mod)
-bind(
-  "SUPER + F1",
-  exec "command -v keycap >/dev/null && exec keycap || exec spot ~/.config/spot/keybinds.toml",
-  "Keybinds on a keyboard"
-)
-bind(
-  "SUPER + SHIFT + F1",
-  exec "spot ~/.config/spot/keybinds.toml",
-  "Keybinds table"
-)
+-- Keybinds drawn on a keyboard (keycap, AUR keycap-bin)
+bind("SUPER + F1", exec "keycap", "Keybinds on a keyboard")
 
 bind(
   "SUPER + ALT + SPACE",
