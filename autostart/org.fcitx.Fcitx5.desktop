@@ -1,0 +1,7 @@
+[Desktop Entry]
+# Not autostarted in Hyprland: hypr/defaults/autostart.lua starts fcitx5 itself,
+# without its tray icon (the bar already shows the keyboard layout).
+Type=Application
+Name=Fcitx 5
+Exec=/usr/bin/fcitx5
+NotShowIn=Hyprland;

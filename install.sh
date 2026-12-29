@@ -83,6 +83,12 @@ for l in "$HOME/.local/bin"/arch-*; do
   [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
 done
 
+# XDG autostart overrides (uwsm runs ~/.config/autostart)
+mkdir -p "$HOME/.config/autostart"
+for f in "$REPO/autostart"/*.desktop; do
+  link_to "$f" "$HOME/.config/autostart/$(basename "$f")"
+done
+
 # Launchers (.desktop) shipped by the repo: the spot launcher lists them.
 mkdir -p "$HOME/.local/share/applications"
 for f in "$REPO/applications"/*.desktop; do
