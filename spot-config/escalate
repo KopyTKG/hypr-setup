@@ -1,0 +1,116 @@
+#!/bin/bash -p
+# An escalator for spot: the one way anything of spot's gets root. spot does not
+# install it. Read it, change it if you like, and install it yourself:
+#
+#   sudo install -D -m 755 -o root -g root spot-config/escalate /etc/spot/escalate
+#
+# This is /usr/share/spot/escalate.example plus the security key part at the end
+# (bin/arch-fido): sudo then waits for a touch before it asks for a password, and
+# without a terminal nothing would say so, nor for which command.
+#
+# spot refuses it unless it, and every folder above it, belong to root and no
+# one else can write them.
+#
+#   escalate <requester> <reason> -- <program> <arguments...>
+#
+# Its whole job: say who asks, why and for exactly what, ask for the password
+# that time, run that one command, and end with its status. The requester is
+# "spot" (approving at a terminal) or a mod's name (its root command).
+#
+# -p above: bash reads no BASH_ENV and takes no functions from the environment.
+set -u
+
+# Root's folders only, whoever calls: sudo keeps the caller's PATH unless
+# sudoers sets secure_path (Arch's default does; an edited sudoers, or another
+# system's, may not), and a root command that is a script runs others by name
+# (paccache runs find, xargs, rm). With your PATH, a program in ~/.local/bin or
+# a shim folder would run as root.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+if (($# < 4)) || [[ $3 != -- || $4 != /* ]]; then
+	echo 'usage: escalate <requester> <reason> -- <program> <arguments...>' >&2
+	exit 2
+fi
+requester=$1 reason=$2
+shift 3
+
+# What is shown, the command first, with nothing that could move, hide or
+# reorder text: in the C locale every byte that is not plain printable text is
+# replaced or written out, and spaces in a row are one.
+said=$(
+	LC_ALL=C
+	reason=${reason//[[:space:]]/ }
+	reason=${reason//[![:print:]]/?}
+	while [[ $reason == *'  '* ]]; do reason=${reason//  / }; done
+	printf 'It will run, as root:\n '
+	printf ' %q' "$@"
+	printf '\n\nAsked by %s, to: %s\n' "${requester//[![:print:]]/?}" "$reason"
+)
+
+if [[ -t 0 ]]; then
+	# At a terminal: said there, and the password typed there. Nothing the
+	# caller set chooses another way to ask.
+	unset SUDO_ASKPASS SUDO_PROMPT
+	printf '\n%s\n\nRefuse by pressing Ctrl+C if you did not ask for this.\n' "$said" >&2
+	# -k: the password every time, whatever sudo remembers.
+	exec /usr/bin/sudo -k -- "$@"
+fi
+
+# No terminal (a mod's root command, asked by spot's daemon): the password is
+# asked in spot's popup, in the middle of the screen, which shows the same. Its
+# program is fixed here, never the SUDO_ASKPASS the caller set. sudo runs it as
+# you and reads the password from it: the password goes to sudo alone.
+#
+# sudo reads % in a prompt as its own escapes (%u, %h...): each is doubled.
+prompt="$said"$'\nYour password, if you asked for this:'
+export SUDO_ASKPASS=/usr/lib/spot/spot-askpass
+ask=(/usr/bin/sudo -k -A -p "${prompt//[%]/%%}" -- "$@")
+
+# No security key for sudo, or none plugged in: straight to the password.
+if ! grep -qsE '^[^#]*pam_u2f\.so' /etc/pam.d/sudo ||
+	[[ -z $(/usr/bin/fido2-token -L 2>/dev/null) ]]; then
+	exec "${ask[@]}"
+fi
+
+# sudo waits for a touch first: a notification shows the same text meanwhile.
+# Not touching is refusing: the key gives up and the password popup comes.
+# (quoted: a bare & in the replacement would mean the text it replaces)
+body=${said//&/"&amp;"} body=${body//</"&lt;"} body=${body//>/"&gt;"}
+
+# The notification is up while sudo has no child (it waits for the key), and
+# down while the password popup or the command runs. A child counts once seen
+# twice: sudo's fork is not yet the popup when it starts. After one, none must be
+# seen twice too: sudo has none for a moment as it ends.
+watch_key() {
+	local pid=$1 id='' kids last=''
+	hide() {
+		[[ -z $id ]] || /usr/bin/busctl --user call org.freedesktop.Notifications \
+			/org/freedesktop/Notifications org.freedesktop.Notifications \
+			CloseNotification u "$id" >/dev/null 2>&1
+		id=''
+	}
+	trap 'hide; exit 0' TERM
+	while [[ -d /proc/$pid ]]; do
+		kids=$(/usr/bin/pgrep -l -P "$pid")
+		if [[ -z $kids ]]; then
+			[[ -n $id || -n $last ]] || id=$(/usr/bin/notify-send -p -a arch-fido -u critical -t 120000 \
+				-- 'Touch your security key' "$body"$'\n\nDo not touch it if you did not ask for this.' 2>/dev/null)
+		else
+			hide
+			[[ $kids == *spot-askpass* || $kids != "$last" ]] || break
+		fi
+		last=$kids
+		sleep 0.2
+	done
+	hide
+}
+
+"${ask[@]}" &
+sudo_pid=$!
+watch_key "$sudo_pid" >/dev/null 2>&1 &
+watcher=$!
+wait "$sudo_pid"
+code=$?
+kill "$watcher" 2>/dev/null
+wait "$watcher" 2>/dev/null
+exit "$code"
