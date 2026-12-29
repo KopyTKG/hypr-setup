@@ -111,7 +111,10 @@ Rectangle {
     }
 
     function doLogin() {
+        // lastUser is empty until SDDM has logged someone in once: take the first user
+        // then (role UserRole + 1 is the login name).
         const user = userModel.lastUser
+            || userModel.data(userModel.index(0, 0), Qt.UserRole + 1)
         if (user && passwordField.text.length > 0) {
             sddm.login(user, passwordField.text, sessionModel.lastIndex)
         }
