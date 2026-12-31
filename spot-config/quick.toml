@@ -52,6 +52,7 @@ on_change = "~/.config/spot/quick.sh set notifications {value}"
 [[items.tiles]]
 icon      = ""
 label     = "Touchpad"
+show_if = 'grep -qiE "touchpad|trackpad" /proc/bus/input/devices'
 value     = "touchpad"
 state     = "~/.config/spot/quick.sh state touchpad"
 on_change = "~/.config/spot/quick.sh set touchpad {value}"
@@ -66,6 +67,7 @@ on_change = "~/.config/spot/quick.sh set gaps {value}"
 [[items.tiles]]
 icon      = ""
 label     = "On battery"
+show_if = 'ls /sys/class/power_supply/BAT* >/dev/null 2>&1'
 value     = "battery-wallpaper"
 state     = "~/.config/spot/quick.sh state battery-wallpaper"
 on_change = "~/.config/spot/quick.sh set battery-wallpaper {value}"
@@ -78,6 +80,7 @@ value = "transparency"
 [[items]]
 type   = "meter"
 label  = "Battery"
+show_if = 'ls /sys/class/power_supply/BAT* >/dev/null 2>&1'
 state  = "cat /sys/class/power_supply/BAT0/capacity"
 format = "{value} %"
 

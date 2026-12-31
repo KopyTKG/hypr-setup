@@ -37,10 +37,12 @@ exec  = "spot call display.layout mirror"
 
 [[page.main.entry]]
 label = "󰌢  Laptop only"
+show_if = 'for p in /sys/class/drm/card*-eDP-* /sys/class/drm/card*-LVDS-* /sys/class/drm/card*-DSI-*; do [ -e "$p" ] && exit 0; done; exit 1'
 exec  = "spot call display.layout internal"
 
 [[page.main.entry]]
 label = "󰍹  External only"
+show_if = 'for p in /sys/class/drm/card*-eDP-* /sys/class/drm/card*-LVDS-* /sys/class/drm/card*-DSI-*; do [ -e "$p" ] && exit 0; done; exit 1'
 exec  = "spot call display.layout external"
 
 [[page.main.entry]]

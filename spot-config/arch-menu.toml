@@ -1,5 +1,6 @@
 # The system menu, SUPER+ALT+SPACE (needs spot >= 0.10.9; the values beside
-# Phone, Power, Nightlight temperature, VPN, Battery and Update need spot >= 0.20.0).
+# Phone, Power, Nightlight temperature, VPN, Battery and Update need spot >= 0.20.0; show_if, which leaves out what this machine
+# does not have, 0.21.0).
 #
 #   spot arch-menu.toml                  the menu
 #   spot --page packages arch-menu.toml     one page of it
@@ -138,6 +139,7 @@ keywords  = "blue light warm sunset"
 
 [[page.display.entry]]
 label     = "  Wallpaper on battery"
+show_if = 'ls /sys/class/power_supply/BAT* >/dev/null 2>&1'
 state     = "~/.config/spot/quick.sh state battery-wallpaper"
 on_change = "~/.config/spot/quick.sh set battery-wallpaper {value}"
 on        = "on"
@@ -223,6 +225,7 @@ heading = "Machine"
 
 [[page.system.entry]]
 label    = "  Battery"
+show_if = 'ls /sys/class/power_supply/BAT* >/dev/null 2>&1'
 exec     = "arch-floatterm arch-jolt jolt"
 value_run = "spot get battery.text | sed 's/^Battery //; s/ · [0-9.]*W$//'"   # "87% · 2:10 left", without the watts
 keywords = "jolt power"
