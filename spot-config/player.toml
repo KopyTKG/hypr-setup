@@ -1,0 +1,57 @@
+# Desktop widget: what Spotify plays, a sound wave and previous / play / next, under
+# the clock in the column on the right of workspace 6 (spot >= 0.24.0).
+#
+#   spot player.toml      # off, or on again
+#
+# player.py pushes the song (playerctl) and the wave (cava; without it, no wave).
+
+placement    = "reserve"
+workspace    = 6
+order        = 2              # under the clock
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "player.css"   # loaded after spot.css
+
+[backend]
+name = "player"
+run  = "\"$SPOT_CONFIG_DIR/player.py\""
+
+[[items]]
+type = "info"
+id   = "title"
+from = "player.title"
+
+[[items]]
+type = "info"
+id   = "artist"
+from = "player.artist"
+
+[[items]]
+type = "info"
+id   = "wave"
+from = "player.wave"
+
+[[items]]
+type  = "row"
+items = ["prev", "play", "next"]
+
+[[items]]
+type  = "button"
+id    = "prev"
+label = "󰒮"
+exec  = "playerctl -p spotify previous"
+
+[[items]]
+type  = "button"
+id    = "play"
+label = "󰐎"
+exec  = "playerctl -p spotify play-pause"
+
+[[items]]
+type  = "button"
+id    = "next"
+label = "󰒭"
+exec  = "playerctl -p spotify next"

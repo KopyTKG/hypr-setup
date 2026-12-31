@@ -6,7 +6,7 @@
 layer = "overlay"
 
 # Desktop widgets put up when the daemon starts.
-widgets = ["clock"]
+widgets = ["clock", "player"]
 
 # Moves in a dialog that takes another's place, menu pages and tabs, and grows the
 # launcher's selected icon (spot >= 0.22.0). A table: keep it after the other keys.

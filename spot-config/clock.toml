@@ -1,12 +1,15 @@
-# Desktop widget: clock and date in the top right corner of the second screen
-# (spot >= 0.22.0). Under the windows; running it again turns it off.
+# Desktop widget: clock and date at the top of a column on the right of workspace 6
+# (spot >= 0.24.0). Windows are laid out around the column; other widgets with
+# placement = "reserve" on the same edge stack in it by `order`.
 #
-#   spot clock.toml
+#   spot clock.toml      # off, or on again
 #
 # `monitor` names this desktop's second screen; where there is no such monitor the
 # widget is hidden.
 
-layer        = "bottom"
+placement    = "reserve"
+workspace    = 6
+order        = 1
 monitor      = "HDMI-A-1"
 anchor       = "top right"
 margin_top   = 16

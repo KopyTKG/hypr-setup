@@ -81,6 +81,8 @@ PACMAN_PKGS=(
   btop yazi libnotify brightnessctl fcitx5 bluetui impala wiremix jolt s-tui
   # audio (pipewire stack — wireplumber is REQUIRED on modern Arch)
   pipewire pipewire-alsa pipewire-pulse wireplumber
+  # the Spotify widget (spot-config/player.toml): song and controls, sound wave
+  playerctl cava
   # EasyEffects (equalizer and effects on the whole output) + the plugins behind its effects, which are
   # only optional dependencies: lsp = equalizer, compressor, delay, loudness; calf = limiter, exciter,
   # bass enhancer; mda = bass loudness; x42 = autotune; zam = maximizer
