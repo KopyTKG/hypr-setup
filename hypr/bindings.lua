@@ -88,17 +88,4 @@ bind("SUPER + M", exec "spot call desktop.open spotify", "Music")
 bind("SUPER + N", exec "uwsm-app -- xdg-terminal-exec nvim", "Editor")
 bind("SUPER + D", exec "spot call desktop.open discord", "Vesktop")
 
--- Password extensions as floating windows over any webapp; again to close
--- (the desktop mod's passwords, applications/arch-passwords.desktop and arch-otp.desktop)
-bind(
-  "SUPER + ALT + P",
-  exec "spot call desktop.passwords",
-  "Passwords (Nextcloud extension popup)"
-)
-bind(
-  "SUPER + ALT + O",
-  exec "spot call desktop.passwords otp",
-  "One-time codes (Nextcloud OTP popup)"
-)
-
 bind("SUPER + E", exec "spot call desktop.open thunderbird", "Email")
