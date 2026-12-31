@@ -46,7 +46,7 @@ bind(
 -- held a moment between dialogs; closing then would close the window under the popup.
 bind(
   "SUPER + W",
-  exec "spot --dismiss; [ $? -eq 1 ] && ! hyprctl layers | grep -q 'namespace: spot' && hyprctl dispatch 'hl.dsp.window.close()'",
+  exec "spot --dismiss; [ $? -eq 1 ] && ! hyprctl layers | grep -q 'namespace: spot,' && hyprctl dispatch 'hl.dsp.window.close()'",
   "Close (or dismiss a spot dialog)"
 )
 
