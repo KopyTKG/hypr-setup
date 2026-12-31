@@ -17,4 +17,6 @@
 
 # Host-specific override, loaded last if present (parity with ~/.bashrc.local)
 test -f ~/.config/fish/local.fish; and source ~/.config/fish/local.fish
+# fix_file offers to open /bin/sh in the editor for any mistyped command
+set -gx THEFUCK_EXCLUDE_RULES fix_file
 type -q thefuck; and thefuck --alias | source
