@@ -15,9 +15,8 @@ hl.window_rule({ match = { class = "^chrome-(mhajlicjhgoofheldnmollgbgjheenbi|lj
 -- Steam games auto-fullscreen so they draw above the Steam client window
 hl.window_rule({ match = { class = "steam_app_.*" }, fullscreen = true })
 
--- The games workspace (SUPER+`, not on the bar): Steam opens there quietly, a game
--- takes you there
-hl.window_rule({ match = { class = "steam", title = "Steam" }, workspace = "name:games silent" })
+-- The games workspace (SUPER+`, not on the bar): a game opens there and takes you
+-- with it. Steam has no rule, so it opens where you are, apart from the game.
 hl.window_rule({ match = { class = "steam_app_.*|gamescope" }, workspace = "name:games" })
 
 -- Workspace 6 is for calls and chat
