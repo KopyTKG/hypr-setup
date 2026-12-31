@@ -19,5 +19,10 @@ hl.window_rule({ match = { class = "steam_app_.*" }, fullscreen = true })
 -- with it. Steam has no rule, so it opens where you are, apart from the game.
 hl.window_rule({ match = { class = "steam_app_.*|gamescope" }, workspace = "name:games" })
 
+-- Games outside Steam (EA's, through Lutris) are named after their .exe: the same
+-- for them, but not for the launchers and Wine's own windows, tagged first
+hl.window_rule({ match = { class = "(?i)(eadesktop|ealauncher|ealaunchhelper|eaappinstaller|link2ea|explorer|winecfg)\\.exe" }, tag = "+launcher" })
+hl.window_rule({ match = { class = "(?i).*\\.exe", tag = "negative:launcher" }, workspace = "name:games" })
+
 -- Workspace 6 is for calls and chat
 hl.window_rule({ match = { class = "dev.vencord.Vesktop|vesktop|discord|teams-for-linux|.*[Tt]eam[Ss]peak.*" }, workspace = "6" })
