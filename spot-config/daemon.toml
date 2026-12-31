@@ -4,3 +4,9 @@
 # Dialogs above fullscreen windows (a game, a video), not under them: the menu,
 # the password prompt, the phone. A dialog's own `layer` would win. spot >= 0.18.0.
 layer = "overlay"
+
+# Moves in a dialog that takes another's place, menu pages and tabs, and grows the
+# launcher's selected icon (spot >= 0.22.0). A table: keep it after the other keys.
+[animation]
+style    = "slide"
+duration = 150
