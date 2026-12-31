@@ -62,6 +62,8 @@ hl.layer_rule { match = { namespace = "selection" }, no_anim = true }
 hl.layer_rule { match = { namespace = "spot" }, animation = "popin 90%" }
 -- frosted glass behind spot's translucent launcher (spot-config/launcher.css)
 hl.layer_rule { match = { namespace = "spot" }, blur = true, ignore_alpha = 0.5 }
+-- frosted glass behind spot's desktop widgets (spot-config/clock.css)
+hl.layer_rule { match = { namespace = "spot-widget-.*" }, blur = true, ignore_alpha = 0.05 }
 -- spot dialogs shown as normal windows (window = true) have the class dev.kopy.spot.c_<file name>.
 -- An SMS conversation comes back after each reply: float it in the middle, same size every time.
 rule {

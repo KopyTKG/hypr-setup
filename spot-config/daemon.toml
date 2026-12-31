@@ -5,6 +5,9 @@
 # the password prompt, the phone. A dialog's own `layer` would win. spot >= 0.18.0.
 layer = "overlay"
 
+# Desktop widgets put up when the daemon starts.
+widgets = ["clock"]
+
 # Moves in a dialog that takes another's place, menu pages and tabs, and grows the
 # launcher's selected icon (spot >= 0.22.0). A table: keep it after the other keys.
 [animation]

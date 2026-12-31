@@ -1,0 +1,22 @@
+# Desktop widget: clock and date in the top right corner of the second screen
+# (spot >= 0.22.0). Under the windows; running it again turns it off.
+#
+#   spot clock.toml
+#
+# `monitor` names this desktop's second screen; where there is no such monitor the
+# widget is hidden.
+
+layer        = "bottom"
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 16
+margin_right = 16
+width        = 320            # 1/8 of 2560
+style        = "clock.css"    # loaded after spot.css
+
+[[items]]
+type = "clock"
+
+[[items]]
+type   = "clock"
+format = "%A %e %B"
