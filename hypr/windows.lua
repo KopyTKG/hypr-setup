@@ -6,11 +6,19 @@ hl.window_rule({ match = { class = "arch-.*" }, float = true, center = true, siz
 -- keycap (SUPER+F1), the keybinds on a keyboard: floating, centred, at its own size.
 hl.window_rule({ match = { class = "^app\\.thekrew\\.keycap$" }, float = true, center = true })
 
+-- spot manage (SUPER+SHIFT+S): approve and switch widgets and mods; floating, centred
+hl.window_rule({ match = { class = "^dev\\.kopy\\.spot\\.manage$" }, float = true, center = true, size = { 1200, 800 } })
+
 -- The password extensions' popups as windows (the desktop mod's passwords): small, floating, centred.
 hl.window_rule({ match = { class = "^chrome-(mhajlicjhgoofheldnmollgbgjheenbi|ljbdflkioncfbcncbnijleofalpakhlf)__.*popup\\.html-Default$" }, float = true, center = true, size = { 400, 640 } })
 
 -- Steam games auto-fullscreen so they draw above the Steam client window
 hl.window_rule({ match = { class = "steam_app_.*" }, fullscreen = true })
 
--- Keep the Steam client window on its own workspace so it never sits over a game
-hl.window_rule({ match = { class = "steam", title = "Steam" }, workspace = "9 silent" })
+-- The games workspace (SUPER+`, not on the bar): Steam opens there quietly, a game
+-- takes you there
+hl.window_rule({ match = { class = "steam", title = "Steam" }, workspace = "name:games silent" })
+hl.window_rule({ match = { class = "steam_app_.*|gamescope" }, workspace = "name:games" })
+
+-- Workspace 6 is for calls and chat
+hl.window_rule({ match = { class = "dev.vencord.Vesktop|vesktop|discord|teams-for-linux|.*[Tt]eam[Ss]peak.*" }, workspace = "6" })

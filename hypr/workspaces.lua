@@ -20,13 +20,13 @@ local function pin(mon)
     if not mon then return end
     if #INTERNAL == 0 then INTERNAL[1] = mon.name end
     local first, last = 6, 10
-    if is_internal(mon.name) then first, last = 1, 5 end
+    if is_internal(mon.name) then
+        first, last = 1, 5
+        -- games (SUPER+`): a named workspace, on the main screen, which the bar leaves out
+        hl.workspace_rule({ workspace = "name:games", monitor = mon.name })
+    end
     for i = first, last do
-        local rule = { workspace = tostring(i), monitor = mon.name, default = (i == first) }
-        -- a free column at the right of 6, for desktop widgets (spot-config/clock.toml:
-        -- 320 wide, 16 from the edge)
-        if i == 6 then rule.gaps_out = { top = 10, right = 346, bottom = 10, left = 10 } end
-        hl.workspace_rule(rule)
+        hl.workspace_rule({ workspace = tostring(i), monitor = mon.name, default = (i == first) })
     end
 end
 

@@ -20,6 +20,7 @@
   "hyprland/workspaces": {
     "on-click": "activate",
     "format": "{icon}",
+    "ignore-workspaces": ["^games$"],
     "format-icons": {
       "default": "",
       "1": "1",
@@ -58,6 +59,7 @@
   "hyprland/workspaces": {
     "on-click": "activate",
     "format": "{icon}",
+    "ignore-workspaces": ["^games$"],
     "format-icons": {
       "default": "",
       "6": "6",

@@ -39,6 +39,10 @@ bind(
   "Fullscreen"
 )
 
+-- Not a menu entry: a config that is not approved does not open, and this is where
+-- it gets approved
+bind("SUPER + SHIFT + S", exec "spot manage", "Manage spot widgets and mods")
+
 -- Smart close: dismiss a spot dialog if one is showing, otherwise close the focused window.
 -- spot --dismiss exits 1 when the daemon had none (spot 0.14.1), 3 when it could not say.
 -- The window is closed only on 1 with no spot layer on screen: a password popup runs as
@@ -84,6 +88,10 @@ bind(
 )
 
 -- Apps
+-- The games workspace (workspaces.lua, windows.lua)
+bind("SUPER + grave", hl.dsp.focus({ workspace = "name:games" }), "Switch to games workspace")
+bind("SUPER + SHIFT + grave", hl.dsp.window.move({ workspace = "name:games", follow = true }), "Move window to games workspace")
+
 bind("SUPER + M", exec "spot call desktop.open spotify", "Music")
 bind("SUPER + N", exec "uwsm-app -- xdg-terminal-exec nvim", "Editor")
 bind("SUPER + D", exec "spot call desktop.open discord", "Vesktop")
