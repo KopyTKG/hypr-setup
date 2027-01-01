@@ -1,0 +1,15 @@
+/* The column widgets under the clock and player. */
+
+/* Glass: the theme's surface, thinned over the blurred wallpaper (the blur is the
+   layer rule in hypr/defaults/apps.lua), brighter along the top like light on a
+   pane. Corners and borders are the theme's. */
+.spot-root {
+  background: alpha(@surface, 0.55);
+  background-image: linear-gradient(160deg,
+      alpha(@text, 0.12), alpha(@text, 0.03) 40%, alpha(@text, 0.00));
+}
+
+/* Three tiles across 320: spot.css's are wider, and taller than the column has room for. */
+.spot-tile { min-width: 0; margin: 2px; }
+.spot-tile-body { padding: 8px 4px; }
+.spot-tile-icon { font-size: 20pt; }
