@@ -26,6 +26,8 @@ BLOCKS = "▁▂▃▄▅▆▇█"
 RANGE = 100
 LOG = 10        # steepness of the log curve: higher lifts the quiet bars more
 FITS = 26       # characters of a line: a longer one stretches the widget past its width
+STEP = 0.25     # seconds between two moves of a long title
+REST = 8        # moves it waits at its start
 CAVA = f"""
 [general]
 bars = {BARS}
@@ -46,6 +48,7 @@ channels = mono
 """
 
 lock = threading.Lock()
+title = "Nothing playing"
 children = []
 
 
@@ -68,11 +71,31 @@ def cut(text):
     return text if len(text) <= FITS else text[:FITS - 1].rstrip() + "…"
 
 
+def scroll():
+    """Show the title; one too long for its line goes round, after a rest at its start."""
+    shown, step = None, 0
+    while True:
+        text = title
+        if text != shown:
+            shown, step = text, 0
+            publish("title", cut(text))
+        elif len(text) > FITS:
+            step += 1
+            # no-break spaces: a space at either end of the line would be dropped
+            loop = (text + "   ·   ").replace(" ", "\u00a0")
+            at = max(0, step - REST) % len(loop)
+            if at == 0 and step > REST:
+                step = 0
+            publish("title", (loop + loop)[at:at + FITS])
+        time.sleep(STEP)
+
+
 def song():
+    global title
     child = start(["playerctl", "-p", PLAYER, "metadata", "--follow", "--format", "{{title}}\t{{artist}}"])
     for line in child.stdout:
-        title, _, artist = line.rstrip("\n").partition("\t")
-        publish("title", cut(title) or "Nothing playing")
+        name, _, artist = line.rstrip("\n").partition("\t")
+        title = name or "Nothing playing"
         publish("artist", cut(artist))
 
 
@@ -127,10 +150,9 @@ def wave():
 
 def main():
     send({"protocol": 1})
-    publish("title", "Nothing playing")
     publish("artist", "")
     publish("wave", BLOCKS[0] * BARS)
-    for job in (song, wave):
+    for job in (song, scroll, wave):
         threading.Thread(target=job, daemon=True).start()
     try:
         for _ in sys.stdin:  # spot asks nothing; its end means the widget is gone
