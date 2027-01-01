@@ -1,0 +1,61 @@
+# Desktop widget: your Twitch channel. Live state, viewers over time, uptime,
+# title, category, followers and subscribers.
+#
+#   spot twitch.toml                  # on, or off again
+#   ./twitch.py login                 # once; see the top of twitch.py
+#   spot widgets place twitch 8       # other workspaces, without editing this file
+
+placement    = "reserve"
+workspace    = 6
+order        = 7
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[[items]]
+type    = "info"
+label   = "Twitch"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" status'
+refresh = 30000
+
+[[items]]
+type    = "graph"
+label   = "Viewers"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" viewers'
+refresh = 30000
+height  = 40
+points  = 60
+min     = 0
+
+[[items]]
+type    = "info"
+label   = "Uptime"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" uptime'
+refresh = 30000
+
+[[items]]
+type    = "info"
+label   = "Title"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" title'
+refresh = 60000
+
+[[items]]
+type    = "info"
+label   = "Category"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" category'
+refresh = 60000
+
+[[items]]
+type    = "info"
+label   = "Followers"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" followers'
+refresh = 60000
+
+[[items]]
+type    = "info"
+label   = "Subs"
+state   = '"$SPOT_CONFIG_DIR/twitch.py" subs'
+refresh = 60000

@@ -1,0 +1,25 @@
+# Desktop widget: your Twitch channel's chat, to read (twitch-chat.py).
+# Log in first: ./twitch.py login
+#
+#   spot twitch-chat.toml                  # on, or off again
+#   spot widgets place twitch-chat 7       # other workspaces, without editing this file
+
+placement    = "reserve"
+workspace    = 6
+order        = 8
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[backend]
+name = "chat"
+run  = "\"$SPOT_CONFIG_DIR/twitch-chat.py\""
+
+[[items]]
+type   = "list"
+id     = "lines"
+from   = "chat.lines"
+height = 420
