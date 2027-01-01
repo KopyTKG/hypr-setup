@@ -1,0 +1,46 @@
+# Desktop widget: volume, microphone and which output sound goes to.
+# In the column on the right of workspace 6, under the clock and the player.
+#
+#   spot audio.toml      # off, or on again
+
+placement    = "reserve"
+workspace    = 6
+order        = 5
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[[items]]
+type      = "scale"
+id        = "volume"
+label     = "Volume"
+min       = 0
+max       = 100
+step      = 5
+state     = '"$SPOT_CONFIG_DIR/widgets.sh" volume'
+on_change = 'wpctl set-volume @DEFAULT_AUDIO_SINK@ {value}%'
+refresh   = 1000
+
+[[items]]
+type      = "switch"
+id        = "mic"
+label     = "Microphone"
+state     = '"$SPOT_CONFIG_DIR/widgets.sh" mic'
+on_change = '"$SPOT_CONFIG_DIR/widgets.sh" mic {value}'
+on        = "on"
+off       = "off"
+refresh   = 2000
+
+[[items]]
+type    = "info"
+label   = "Output"
+state   = '"$SPOT_CONFIG_DIR/widgets.sh" sink'
+refresh = 3000
+
+[[items]]
+type  = "button"
+label = "Next output"
+exec  = "spot call desktop.audio"

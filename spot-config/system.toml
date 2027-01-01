@@ -1,0 +1,81 @@
+# Desktop widget: processor, memory and temperature graphs, and disk use.
+# In the column on the right of workspace 6, under the clock and the player.
+#
+#   spot system.toml      # off, or on again
+
+placement    = "reserve"
+workspace    = 6
+order        = 3
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[[items]]
+type       = "graph"
+label      = "CPU"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" cpu'
+format     = "{value} %"
+refresh    = 2000
+height     = 28
+points     = 30
+max        = 100
+warn_above = 90
+
+[[items]]
+type       = "graph"
+label      = "RAM"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" ram'
+format     = "{value} %"
+refresh    = 2000
+height     = 28
+points     = 30
+max        = 100
+warn_above = 85
+
+[[items]]
+type       = "graph"
+label      = "CPU °C"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" cputemp'
+format     = "{value}°"
+refresh    = 2000
+height     = 28
+points     = 30
+min        = 30
+max        = 100
+warn_above = 80
+crit_above = 90
+
+[[items]]
+type       = "graph"
+label      = "GPU °C"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" gputemp'
+format     = "{value}°"
+refresh    = 2000
+height     = 28
+points     = 30
+min        = 30
+max        = 100
+warn_above = 85
+crit_above = 95
+
+[[items]]
+type       = "meter"
+label      = "Disk /"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" disk /'
+format     = "{value} %"
+refresh    = 60000
+warn_above = 80
+crit_above = 95
+
+[[items]]
+type       = "meter"
+label      = "Games"
+state      = '"$SPOT_CONFIG_DIR/widgets.sh" disk /games'
+format     = "{value} %"
+refresh    = 60000
+warn_above = 80
+crit_above = 95
+show_if    = 'mountpoint -q /games'

@@ -1,0 +1,71 @@
+# Desktop widget: quick switches and the power profile.
+# In the column on the right of workspace 6, under the clock and the player.
+#
+#   spot toggles.toml      # off, or on again
+
+placement    = "reserve"
+workspace    = 6
+order        = 4
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[[items]]
+type    = "tiles"
+id      = "q"
+columns = 3
+
+[[items.tiles]]
+icon      = "\uf1eb"
+label     = "Wi-Fi"
+value     = "wifi"
+state     = '"$SPOT_CONFIG_DIR/widgets.sh" wifi'
+on_change = '"$SPOT_CONFIG_DIR/widgets.sh" wifi {value}'
+
+[[items.tiles]]
+icon      = "\uf294"
+label     = "Bluetooth"
+value     = "bluetooth"
+state     = '"$SPOT_CONFIG_DIR/widgets.sh" bluetooth'
+on_change = '"$SPOT_CONFIG_DIR/widgets.sh" bluetooth {value}'
+
+[[items.tiles]]
+icon      = "\uf1f6"
+label     = "Notify"
+value     = "notifications"
+state     = '"$SPOT_CONFIG_DIR/quick.sh" state notifications'
+on_change = '"$SPOT_CONFIG_DIR/quick.sh" set notifications {value}'
+
+[[items.tiles]]
+icon      = "\uf186"
+label     = "Night"
+value     = "nightlight"
+state     = '"$SPOT_CONFIG_DIR/quick.sh" state nightlight'
+on_change = '"$SPOT_CONFIG_DIR/quick.sh" set nightlight {value}'
+
+[[items.tiles]]
+icon      = "\uf023"
+label     = "Idle lock"
+value     = "idle"
+state     = '"$SPOT_CONFIG_DIR/quick.sh" state idle'
+on_change = '"$SPOT_CONFIG_DIR/quick.sh" set idle {value}'
+
+[[items.tiles]]
+icon      = "\uf2d0"
+label     = "Top bar"
+value     = "waybar"
+state     = '"$SPOT_CONFIG_DIR/quick.sh" state waybar'
+on_change = '"$SPOT_CONFIG_DIR/quick.sh" set waybar {value}'
+
+[[items]]
+type      = "segmented"
+id        = "profile"
+options   = ["power-saver", "balanced", "performance"]
+labels    = ["Saver", "Balanced", "Fast"]
+state     = "powerprofilesctl get"
+on_change = "powerprofilesctl set {value}"
+refresh   = 5000
+show_if   = "command -v powerprofilesctl"

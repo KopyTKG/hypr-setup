@@ -1,0 +1,31 @@
+# Desktop widget: waiting updates, the last upgrade and a button that runs `update`.
+# In the column on the right of workspace 6, under the clock and the player.
+#
+#   spot updates.toml      # off, or on again
+
+placement    = "reserve"
+workspace    = 6
+order        = 6
+monitor      = "HDMI-A-1"
+anchor       = "top right"
+margin_top   = 8
+margin_right = 16
+width        = 320
+style        = "glass.css"
+
+[[items]]
+type    = "info"
+label   = "Updates"
+state   = '"$SPOT_CONFIG_DIR/widgets.sh" pending'
+refresh = 60000
+
+[[items]]
+type    = "info"
+label   = "Last upgrade"
+state   = '"$SPOT_CONFIG_DIR/widgets.sh" last-upgrade'
+refresh = 60000
+
+[[items]]
+type  = "button"
+label = "Update now"
+exec  = '"$SPOT_CONFIG_DIR/widgets.sh" update'
