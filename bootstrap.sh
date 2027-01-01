@@ -89,6 +89,8 @@ PACMAN_PKGS=(
   easyeffects lsp-plugins-lv2 calf mda.lv2 x42-plugins-lv2 zam-plugins-lv2
   # patchbay: see and draw the connections between apps, effects and devices
   qpwgraph
+  # streaming and recording; its browser source (alerts, overlays) comes with it
+  obs-studio
   # wayland fallbacks for Qt + X11 apps
   qt6-wayland xorg-xwayland
   # bluetooth + wifi backends
@@ -168,6 +170,8 @@ AUR_PKGS=(
   keycap-bin
   # drag & drop out of yazi (prebuilt where chaotic-aur is set up, built from the AUR elsewhere)
   ripdrag
+  # OBS source per application (game, voice chat, music), relinked when it restarts
+  obs-pipewire-audio-capture
   # package installs and removals (menu -> Packages, the `update` command)
   shelly
 )
