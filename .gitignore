@@ -33,3 +33,6 @@
 # the rules in thefuck/rules/ stay tracked
 /thefuck/settings.py
 **/__pycache__/
+
+# Written by bin/arch-waybar-theme from the spot theme in use
+/waybar/theme.css

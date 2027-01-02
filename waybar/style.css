@@ -1,6 +1,9 @@
+/* Colours and corners follow the spot theme: theme.css (bin/arch-waybar-theme). */
+@import "theme.css";
+
 * {
   background-color: rgba(50, 50, 50, 0);
-  color: #fafaf9;            /* stone-50 */
+  color: @text;
   border: none;
   min-height: 0;
   font-family: "CaskaydiaMono Nerd Font";
@@ -19,10 +22,8 @@
 .modules-left,
 .modules-center,
 .modules-right {
-  background-color: rgba(28, 25, 23, 0.7);  /* stone-900 @ 70% */
+  background-color: alpha(@surface, 0.7);
   padding: 0.5rem 1rem;
-  border-radius: 1rem;
-  border: 1px rgba(245, 245, 244, 0.5) solid;  /* stone-100 @ 50% */
 }
 
 #workspaces {
@@ -33,6 +34,12 @@
 #workspaces button {
   all: initial;
   padding: 0 0.5rem;
+}
+
+#workspaces button.active,
+#workspaces button.active label,
+#workspaces button.visible label {
+  color: @accent;
 }
 
 #workspaces button.empty {
@@ -56,14 +63,12 @@
 }
 
 tooltip {
-  background-color: rgba(28, 25, 23, 0.95);   /* stone-900 @ 95% */
-  border: 1px solid rgba(245, 245, 244, 0.5); /* stone-100 @ 50% — matches pills */
-  border-radius: 8px;
+  background-color: alpha(@surface, 0.95);
   padding: 0.4rem 0.6rem;
 }
 
 tooltip label {
-  color: #fafaf9;                              /* stone-50 */
+  color: @text;
   padding: 0;
 }
 
@@ -73,11 +78,11 @@ tooltip label {
 
 /* The temps mod's class: near a sensor's critical temperature, and at it. */
 #custom-temps.warning {
-  color: #fbbf24;                              /* amber-400 */
+  color: @warn;
 }
 
 #custom-temps.critical {
-  color: #f87171;                              /* red-400 */
+  color: @err;
 }
 
 #custom-idle-indicator,
@@ -91,7 +96,7 @@ tooltip label {
 
 #custom-idle-indicator.active,
 #custom-notification-silencing-indicator.active {
-  color: #a8a29e;            /* stone-400 — muted active indicator */
+  color: @muted;
 }
 
 /* Update indicator — hidden (empty text) when up to date; amber when pending */
@@ -101,7 +106,7 @@ tooltip label {
 }
 
 #custom-updates.updates {
-  color: #e0af68;            /* amber — matches the mise-active accent */
+  color: @warn;
 }
 
 /* VPN marker — hidden (empty text) with no tunnel */
@@ -111,36 +116,33 @@ tooltip label {
 }
 
 #custom-vpn.up {
-  color: #4ade80;            /* green-400 */
+  color: @ok;
 }
 
 /* Tray right-click context menus (Steam, Discord, etc.) */
 menu {
-  background-color: rgba(28, 25, 23, 0.97);     /* stone-900 @ 97% */
-  border: 1px solid rgba(245, 245, 244, 0.5);   /* stone-100 @ 50% — matches pills/tooltip */
-  border-radius: 10px;
+  background-color: alpha(@surface, 0.97);
   padding: 4px;
 }
 
 menu menuitem {
-  color: #fafaf9;                                /* stone-50 */
+  color: @text;
   padding: 6px 12px;
-  border-radius: 6px;
   min-height: 0;
 }
 
 menu menuitem:hover,
 menu menuitem:focus {
-  background-color: rgba(245, 245, 244, 0.1);    /* stone-100 @ 10% */
-  color: #fafaf9;
+  background-color: alpha(@text, 0.1);
+  color: @text;
 }
 
 menu menuitem:disabled {
-  color: #57534e;                                /* stone-600 — muted disabled */
+  color: alpha(@muted, 0.6);
 }
 
 menu separator {
-  background-color: rgba(245, 245, 244, 0.15);   /* stone-100 @ 15% — thin divider */
+  background-color: alpha(@text, 0.15);
   min-height: 1px;
   margin: 4px 6px;
 }

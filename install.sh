@@ -83,6 +83,9 @@ for l in "$HOME/.local/bin"/arch-*; do
   [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
 done
 
+# The bar's colours, from the spot theme in use: style.css imports what this writes.
+"$HOME/.local/bin/arch-waybar-theme"
+
 # XDG autostart overrides (uwsm runs ~/.config/autostart)
 mkdir -p "$HOME/.config/autostart"
 for f in "$REPO/autostart"/*.desktop; do

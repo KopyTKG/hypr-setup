@@ -1,0 +1,53 @@
+#!/bin/bash
+# arch-waybar-theme — write waybar/theme.css from the spot theme in use, and have
+# the bar load it. spot runs it at each switch (theme_hook in spot-config/daemon.toml, with
+# SPOT_THEME and SPOT_THEME_<COLOUR> set); by hand or from install.sh it asks spot.
+# With no theme (or no spot) the bar keeps the stone colours.
+
+set -e
+out=${XDG_CONFIG_HOME:-$HOME/.config}/waybar/theme.css
+
+if [[ -z ${SPOT_THEME+set} ]] && command -v spot >/dev/null 2>&1 && json=$(spot theme --json 2>/dev/null); then
+  SPOT_THEME=$(jq -r '.current // "none"' <<<"$json")
+  while IFS=$'\t' read -r name value; do
+    printf -v "SPOT_THEME_${name^^}" '%s' "$value"
+  done < <(jq -r --arg t "$SPOT_THEME" '.themes[] | select(.name == $t) | .colors | to_entries[] | [.key, .value] | @tsv' <<<"$json")
+fi
+
+# Corners and borders, as spot's own themes draw them; one of yours gets the usual.
+radius=1rem small=8px border=1px
+case ${SPOT_THEME:-none} in
+  block)    radius=0     small=0    border=2px ;;
+  phosphor) radius=0     small=0 ;;
+  redline)  radius=3px   small=1px ;;
+  graphite) radius=8px   small=5px ;;
+  paper)    radius=10px  small=7px ;;
+  ember)    radius=12px  small=8px ;;
+  glacier)  radius=18px  small=12px ;;
+esac
+
+cat > "$out.new" <<EOF
+/* Written by bin/arch-waybar-theme (theme: ${SPOT_THEME:-none}). Do not edit. */
+@define-color surface ${SPOT_THEME_SURFACE:-#1c1917};
+@define-color line    ${SPOT_THEME_LINE:-alpha(#f5f5f4, 0.5)};
+@define-color text    ${SPOT_THEME_TEXT:-#fafaf9};
+@define-color muted   ${SPOT_THEME_MUTED:-#a8a29e};
+@define-color accent  ${SPOT_THEME_ACCENT:-#fafaf9};
+@define-color ok      ${SPOT_THEME_OK:-#4ade80};
+@define-color warn    ${SPOT_THEME_WARN:-#fbbf24};
+@define-color err     ${SPOT_THEME_ERR:-#f87171};
+
+.cell,
+.modules-left,
+.modules-center,
+.modules-right { border-radius: $radius; border: $border solid @line; }
+tooltip, menu  { border-radius: $small; border: $border solid @line; }
+menu menuitem  { border-radius: $small; }
+EOF
+mv "$out.new" "$out"
+
+# Only the stylesheet is loaded again (reload_style_on_change in waybar/config.jsonc).
+# A full reload (SIGUSR2) takes the tray down, and Spotify, in the background with its
+# icon there, opens its window when the tray goes.
+style=${out%/*}/style.css
+[[ ! -e $style ]] || touch "$style"

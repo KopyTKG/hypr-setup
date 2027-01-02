@@ -8,6 +8,9 @@ layer = "overlay"
 # Desktop widgets put up when the daemon starts.
 widgets = ["clock", "player", "system", "toggles", "audio", "updates", "twitch", "twitch-chat"]
 
+# The bar follows `spot theme` (bin/arch-waybar-theme).
+theme_hook = '"$HOME/.local/bin/arch-waybar-theme"'
+
 # Moves in a dialog that takes another's place, menu pages and tabs, and grows the
 # launcher's selected icon (spot >= 0.22.0). A table: keep it after the other keys.
 [animation]
