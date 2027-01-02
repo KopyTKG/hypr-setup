@@ -1,0 +1,29 @@
+# Which applications the launcher shows (spot >= 0.26.0). Arch menu -> Pick apps, or
+#   spot app-center.toml
+#
+# The choice at the top: "Show only what I pick" makes the launcher show the
+# switched-on applications and no other; "Hide what I switch off" is the reverse.
+# Enter or a click switches one. The lists are yours, in ~/.local/share/spot, and
+# changing them needs no approval. Nothing is uninstalled.
+
+title    = "Pick apps"
+anchor   = "center"
+width    = 640
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[opacity]
+outside = 100
+
+[[items]]
+type        = "apps"
+id          = "app"
+manage      = true
+placeholder = "Search applications…"
+height      = 420
+
+# One line a row: names are enough to pick by.
+[apps]
+icon_size    = 24
+show_comment = false

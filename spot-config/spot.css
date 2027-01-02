@@ -219,3 +219,11 @@
 .spot-tile.spot-on { border-color: @ok; background: alpha(@ok, 0.16); }
 .spot-tile.spot-on .spot-tile-icon, .spot-tile.spot-on .spot-tile-state { color: @ok; }
 .spot-tile.spot-value-shutdown .spot-tile-icon, .spot-tile.spot-value-shutdown .spot-tile-label { color: @err; }
+
+/* Switches that read at a glance: a light knob on the accent when on. The theme's
+   knob on a switched-on track is the background's colour, which looks like two blocks. */
+.spot-root switch:checked slider { background: @text; }
+.spot-root .spot-list row:selected switch:checked slider { background: @accent; }
+
+/* The app picker's mode choice stands clear of the search box under it. */
+.spot-segment { margin-bottom: 8px; }

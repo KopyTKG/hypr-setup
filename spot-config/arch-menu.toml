@@ -46,6 +46,11 @@ dialog = "launcher.toml"
 keywords = "launcher run program"
 
 [[page.main.entry]]
+label = "󰄵  Pick apps"
+dialog = "app-center.toml"
+keywords = "app center launcher hide show choose"
+
+[[page.main.entry]]
 label = "  Capture"
 page = "capture"
 
