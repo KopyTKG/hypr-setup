@@ -1,0 +1,26 @@
+# The wallpaper picker (spot >= 0.26.0): `arch-wallpaper pick` pipes the rows in,
+# from ~/Pictures/Wallpapers/static and /animated, and reads the choice back. The
+# picture beside the list is the selected file's (a video: its first frame).
+
+title    = "Wallpaper"
+anchor   = "center"
+width    = 860
+style    = "spot.css"
+keyboard = "exclusive"
+toggle   = true
+
+[opacity]
+outside = 100
+
+[[items]]
+type          = "list"
+id            = "wallpaper"
+stdin         = true
+match         = "smart"
+height        = 360
+preview       = 'arch-wallpaper thumb "$SPOT_VALUE"'
+preview_type  = "image"
+preview_width = 480
+
+[submit]
+stdout = "{wallpaper}"
