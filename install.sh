@@ -83,6 +83,16 @@ for l in "$HOME/.local/bin"/arch-*; do
   [[ -L $l && ! -e $l && $(readlink "$l") == "$REPO/bin/"* ]] && rm -f "$l"
 done
 
+# spot-config's styles use the theme's colour names, so one has to be in use: with
+# none the menus look unstyled. A theme you chose stays.
+if command -v spot >/dev/null 2>&1 && json=$(spot theme --json 2>/dev/null); then
+  case $(jq -r '.current // "none"' <<<"$json" 2>/dev/null) in
+    none|'') spot theme redline >/dev/null && gray "  spot theme: redline (change: spot theme <name>)" || true ;;
+  esac
+else
+  red "  spot is missing or older than 0.26.0: upgrade it (yay -S spot-bin), its styles need it"
+fi
+
 # The bar's colours, from the spot theme in use: style.css imports what this writes.
 "$HOME/.local/bin/arch-waybar-theme"
 
