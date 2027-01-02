@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Emoji Picker
+Comment=Every emoji by category; a click copies and pastes it (search by name: SUPER+CTRL+E)
+Exec=spot --window emoji-grid
+Icon=face-smile
+Terminal=false
+Categories=Utility;
+Keywords=emoji;smiley;unicode;symbol;
+StartupNotify=false

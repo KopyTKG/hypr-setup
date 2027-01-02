@@ -1,0 +1,90 @@
+# The emoji grid, as a window (applications/arch-emoji.desktop): every emoji under
+# the title of its Unicode category, to look through with the mouse. A click copies
+# it and pastes it into the window you came from. To search by name instead, the
+# list of emoji.toml is on SUPER+CTRL+E. Skin tone variants are left to that list:
+# they double the tiles.
+#
+#   spot --window emoji-grid
+#
+# Folding the categories waits for spot's collapsible component (KopyTKG/spot#108).
+
+title  = "Emoji"
+width  = 720
+height = 640
+style  = "emoji-grid.css"
+toggle = true
+
+[[items]]
+type    = "tiles"
+id      = "g1"
+label   = "Smileys & Emotion"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Smileys & Emotion"'
+
+[[items]]
+type    = "tiles"
+id      = "g2"
+label   = "People & Body"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "People & Body"'
+
+[[items]]
+type    = "tiles"
+id      = "g3"
+label   = "Animals & Nature"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Animals & Nature"'
+
+[[items]]
+type    = "tiles"
+id      = "g4"
+label   = "Food & Drink"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Food & Drink"'
+
+[[items]]
+type    = "tiles"
+id      = "g5"
+label   = "Travel & Places"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Travel & Places"'
+
+[[items]]
+type    = "tiles"
+id      = "g6"
+label   = "Activities"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Activities"'
+
+[[items]]
+type    = "tiles"
+id      = "g7"
+label   = "Objects"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Objects"'
+
+[[items]]
+type    = "tiles"
+id      = "g8"
+label   = "Symbols"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Symbols"'
+
+[[items]]
+type    = "tiles"
+id      = "g9"
+label   = "Flags"
+columns = 12
+run     = '"$SPOT_CONFIG_DIR/emoji-grid.sh" "Flags"'
+
+# SPOT_ACTIVE is the id of the category last clicked. The window has closed when
+# this runs, and the focus is back where you came from: paste there.
+[submit]
+exec  = '''
+e=$(printenv "SPOT_VALUE_$(printf %s "$SPOT_ACTIVE" | tr a-z A-Z)")
+[ -n "$e" ] || exit 0
+printf '%s' "$e" | wl-copy || exit
+sleep 0.15
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" })' >/dev/null 2>&1
+'''
+spawn = true

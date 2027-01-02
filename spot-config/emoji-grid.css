@@ -1,0 +1,15 @@
+/* The emoji grid (emoji-grid.toml): small square tiles, the emoji large. */
+.spot-tile { min-width: 0; min-height: 0; margin: 1px; }
+.spot-tile-body { padding: 4px 0; }
+.spot-tile-label { font-size: 18pt; }
+/* No dot on the first tile of every category. */
+.spot-tile-pick { opacity: 0; font-size: 1px; }
+
+/* One highlight, and it goes where you are: under the pointer, or where the arrows
+   are. Every category also has a selected tile of its own (the first), which is
+   drawn like any other. */
+.spot-tile:selected, .spot-tile.spot-picked { background: @bg; border-color: @line; }
+.spot-tile:hover, .spot-tile.spot-cursor, .spot-tile:focus-visible {
+  background: @raised;
+  border-color: @accent;
+}
